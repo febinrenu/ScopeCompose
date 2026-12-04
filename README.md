@@ -13,6 +13,9 @@ and Smart Technology* (IRO Journals).
 
 ---
 
+> Case study: [febin-renu.vercel.app/work/scopecompose](https://febin-renu.vercel.app/work/scopecompose) · Paper: [febin-renu.vercel.app/research/beyond-source-selection](https://febin-renu.vercel.app/research/beyond-source-selection)  
+> Part of the portfolio of [Febin K Renu](https://febin-renu.vercel.app).
+
 ## Contents
 
 1. [The question](#1-the-question)
