@@ -1,0 +1,22 @@
+{
+ "fixed150": {
+  "embeddings_cached_before": true,
+  "index_seconds": 1.9,
+  "rank_seconds": 0.0
+ },
+ "rulex150": {
+  "embeddings_cached_before": true,
+  "index_seconds": 119.0,
+  "rank_seconds": 276.6
+ },
+ "section150": {
+  "embeddings_cached_before": true,
+  "index_seconds": 2.3,
+  "rank_seconds": 0.0
+ },
+ "semantic150": {
+  "embeddings_cached_before": true,
+  "index_seconds": 39.6,
+  "rank_seconds": 295.3
+ }
+}

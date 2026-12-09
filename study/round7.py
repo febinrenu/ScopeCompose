@@ -1,0 +1,727 @@
+"""Model-free analyses added for the journal revision (TCSST-26-797; exploratory).
+
+``chunking``      Chunking designs measured against the annotation (R1.3, R2.2): fixed 150-word packing
+                  (the study's baseline), section-aware, rule-exception association and semantic
+                  breakpoint chunking; separation, condition-only chunks, index size and condition
+                  coverage at the top 8's word budget.
+
+    python -m study.round7 breaks      # semantic breakpoints from the cached element embeddings
+    python -m study.round7 rankings    # hybrid rankings for the new chunkings (Contriever + BM25)
+
+Report sections are registered in ``study.report`` (``SECTIONS``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics as st
+import time
+
+import numpy as np
+
+from study import cqa, systems
+from study.retrieve import ARTIFACTS
+
+CHUNKING = ARTIFACTS / "chunking"
+INDEX_COST = CHUNKING / "index_cost.json"
+#: A neighbouring pair of elements whose embedding similarity falls in the lowest 2% of all such
+#: pairs in the corpus starts a new chunk (the percentile rule of common semantic chunkers), which
+#: gives chunks of about the size of the fixed and rule-exception chunkings.
+SEMANTIC_PERCENTILE = 2
+DESIGNS = (("fixed", 150), ("section", 150), ("rulex", 150), ("semantic", 150))
+
+
+# --------------------------------------------------------------------------- #
+# Semantic breakpoints and rankings
+# --------------------------------------------------------------------------- #
+
+
+def semantic_breaks(percentile: float = SEMANTIC_PERCENTILE) -> dict:
+    """Break before element ``i`` of a page when cos(e[i-1], e[i]) is below the corpus percentile.
+    Uses the element embeddings cached by ``study.baselines`` (same Contriever model as retrieval)."""
+    z = np.load(ARTIFACTS / "embeddings" / "cqa_elements.npz", allow_pickle=False)
+    emb = z["emb"].astype(np.float64)
+    emb /= np.linalg.norm(emb, axis=1, keepdims=True) + 1e-12
+    docs = cqa.documents()
+    if sum(len(d.elements) for d in docs) != len(emb):
+        raise RuntimeError("element embeddings do not match the corpus")
+    sims: list[tuple[int, int, float]] = []
+    pos = 0
+    for d in docs:
+        for i in range(1, len(d.elements)):
+            sims.append((d.index, i, float(emb[pos + i - 1] @ emb[pos + i])))
+        pos += len(d.elements)
+    cut = float(np.percentile([s for _, _, s in sims], percentile))
+    out: dict[str, list[int]] = {}
+    for doc, i, s in sims:
+        if s < cut:
+            out.setdefault(str(doc), []).append(i)
+    CHUNKING.mkdir(parents=True, exist_ok=True)
+    cqa.SEMANTIC_BREAKS.write_text(json.dumps(out, sort_keys=True), encoding="utf-8")
+    cqa._semantic_breaks.cache_clear()
+    return {"threshold": cut, "breaks": sum(len(v) for v in out.values()), "pairs": len(sims)}
+
+
+def build_rankings() -> dict:
+    """Hybrid rankings for the new chunkings, with the time to index each (BM25 + Contriever)."""
+    from study import retrieve
+
+    cost = json.loads(INDEX_COST.read_text(encoding="utf-8")) if INDEX_COST.exists() else {}
+    qs = cqa.eval_questions() + cqa.tuning_questions()
+    for strategy, words in DESIGNS:
+        tag = retrieve.tag(words, strategy)
+        if retrieve.rankings_path("hybrid", words, strategy).exists() and tag in cost:
+            continue
+        t0 = time.time()
+        r = retrieve.retriever(words, strategy)
+        _ = r.sparse, r.dense                      # build both indexes
+        t_index = time.time() - t0
+        cached = (ARTIFACTS / "embeddings" / f"cqa_{tag}.npz").exists()
+        t1 = time.time()
+        retrieve.build_rankings(qs, ranker="hybrid", words=words, strategy=strategy)
+        cost.setdefault(tag, {"index_seconds": round(t_index, 1), "embeddings_cached_before": cached,
+                              "rank_seconds": round(time.time() - t1, 1)})
+    CHUNKING.mkdir(parents=True, exist_ok=True)
+    INDEX_COST.write_text(json.dumps(cost, indent=1, sort_keys=True), encoding="utf-8")
+    return cost
+
+
+# --------------------------------------------------------------------------- #
+# Report sections
+# --------------------------------------------------------------------------- #
+
+
+def _budget_context(q: cqa.Question, env: systems.Env, budget: int) -> set[str]:
+    """Chunks in rank order while they fit the word budget (the first always does)."""
+    shown: set[str] = set()
+    used = 0
+    for c in env.ranked(q):
+        if used and used + c.n_words > budget:
+            break
+        shown |= set(c.elements)
+        used += c.n_words
+    return shown
+
+
+def chunking() -> dict:
+    base = systems.Env()
+    qs = cqa.eval_questions(["conditional"])
+    budgets = {q.id: sum(c.n_words for c in base.ranked(q)[:systems.DEFAULT_K]) for q in qs}
+    cost = json.loads(INDEX_COST.read_text(encoding="utf-8")) if INDEX_COST.exists() else {}
+    out: dict = {}
+    for strategy, words in DESIGNS:
+        chunks = cqa.chunks(words, strategy)
+        env = systems.Env(words, strategy, "hybrid")
+        from study.report import separation
+
+        sep_all = separation(words, strategy)["conditional"]       # as the paper: all labelled questions
+        cov = cov_tot = complete = 0
+        top8_cov = top8_tot = top8_words = 0
+        for q in qs:
+            shown = _budget_context(q, env, budgets[q.id])
+            c, a = set(q.conditions), set(q.answer_evidence)
+            cov, cov_tot = cov + len(c & shown), cov_tot + len(c)
+            complete += (c | a) <= shown
+            t8 = {el for ch in env.ranked(q)[:systems.DEFAULT_K] for el in ch.elements}
+            top8_cov, top8_tot = top8_cov + len(c & t8), top8_tot + len(c)
+            top8_words += sum(ch.n_words for ch in env.ranked(q)[:systems.DEFAULT_K])
+        tag = f"{strategy}{words}"
+        out[strategy] = {"separated": sep_all["separated"], "condition_only": sep_all["condition_only"],
+                         "n_chunks": len(chunks),
+                         "mean_words": st.fmean(c.n_words for c in chunks),
+                         "coverage_budget": cov / cov_tot, "complete_budget": complete / len(qs),
+                         "coverage_top8": top8_cov / top8_tot, "words_top8": top8_words / len(qs),
+                         "index_seconds": cost.get(tag, {}).get("index_seconds")}
+    out["budget_words"] = st.fmean(budgets.values())
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# A3: the contradiction filter across thresholds and NLI backbones
+# --------------------------------------------------------------------------- #
+
+NLI_SENS = ARTIFACTS / "operators" / "nli_sensitivity.json"
+NLI_BACKBONES = {
+    "deberta-v3-base": "cross-encoder/nli-deberta-v3-base",          # the study's filter
+    "deberta-v3-large": "cross-encoder/nli-deberta-v3-large",
+    "roberta-base": "cross-encoder/nli-roberta-base",
+    "deberta-v3-large-mfal": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+}
+NLI_THRESHOLDS = (0.3, 0.5, 0.7, 0.9)
+MNLI_N = 2000
+
+
+def _gold_pairs(q: cqa.Question, env: systems.Env) -> list[tuple[str, str]]:
+    """(condition-only chunk, answer chunk) pairs of the question's gold: a rule and its condition apart."""
+    g = env.gold(q)
+    return [(c, a) for c in sorted(g.condition_only_chunks) for a in sorted(g.answer_chunks)]
+
+
+def nli_scores(name: str) -> dict:
+    """Contradiction scores under one backbone: the top-8 pool of every conditional evaluation question
+    (both directions of every pair), its gold condition-answer chunk pairs, and MNLI accuracy."""
+    from detection.nli import CrossEncoderNLI
+    import dataclasses
+
+    from study import operators
+
+    have = json.loads(NLI_SENS.read_text(encoding="utf-8")) if NLI_SENS.exists() else {}
+    if name in have and "mnli" in have[name]:
+        return have[name]
+    nli = CrossEncoderNLI(model_name=NLI_BACKBONES[name])
+    nli.spec = dataclasses.replace(nli.spec, max_seq_length=512, batch_size=16)
+    env = systems.Env()
+    store = operators.load_store()
+    rec: dict = {"pools": {}, "gold": {}}
+    for q in cqa.eval_questions(["conditional"]):
+        if name == "deberta-v3-base":
+            rec["pools"][q.id] = store[q.id]["contradiction"]          # the study's own scores
+        else:
+            rec["pools"][q.id] = _matrix(nli, q, env)
+        pairs = _gold_pairs(q, env)
+        if pairs:
+            fwd = nli.score_batch([(env.chunk(c).text, env.chunk(a).text) for c, a in pairs])
+            bwd = nli.score_batch([(env.chunk(a).text, env.chunk(c).text) for c, a in pairs])
+            rec["gold"][q.id] = [[c, a, round(f.contradiction, 4), round(b.contradiction, 4)]
+                                 for (c, a), f, b in zip(pairs, fwd, bwd)]
+    rec["mnli"] = _mnli_accuracy(nli)
+    have[name] = rec
+    NLI_SENS.parent.mkdir(parents=True, exist_ok=True)
+    NLI_SENS.write_text(json.dumps(have), encoding="utf-8")
+    return rec
+
+
+def _matrix(nli, q: cqa.Question, env: systems.Env) -> list[list[float]]:
+    ps = env.ranked(q)[:systems.DEFAULT_K]
+    n = len(ps)
+    pairs = [(ps[i].text, ps[j].text) for i in range(n) for j in range(n) if i != j]
+    scores = iter(nli.score_batch(pairs))
+    return [[0.0 if i == j else round(next(scores).contradiction, 4) for j in range(n)] for i in range(n)]
+
+
+def _mnli_accuracy(nli) -> dict:
+    from datasets import load_dataset
+
+    ds = load_dataset("nyu-mll/glue", "mnli", split="validation_matched")
+    idx = sorted(np.random.default_rng(0).choice(len(ds), MNLI_N, replace=False).tolist())
+    rows = [ds[i] for i in idx]
+    scores = nli.score_batch([(r["premise"], r["hypothesis"]) for r in rows])
+    names = ("entailment", "neutral", "contradiction")          # GLUE MNLI label ids 0, 1, 2
+    pred = [max(range(3), key=lambda k: getattr(s, names[k])) for s in scores]
+    return {"n": MNLI_N, "accuracy": sum(p == r["label"] for p, r in zip(pred, rows)) / MNLI_N}
+
+
+def _survival(decide) -> dict:
+    """Share of the retrieved gold condition and answer chunks a reducer removes (as the paper's
+    operator survival), and the share of conditional questions whose top 8 it changes."""
+    env = systems.Env()
+    changed, cond, ans = [], [], []
+    for q in cqa.eval_questions(["conditional"]):
+        g = env.gold(q)
+        top8 = [c.id for c in env.ranked(q)[:systems.DEFAULT_K]]
+        kept = set(decide(q, top8))
+        changed.append(kept != set(top8))
+        pc, pa = g.condition_chunks & set(top8), g.answer_chunks & set(top8)
+        if pc:
+            cond.append(len(pc - kept) / len(pc))
+        if pa:
+            ans.append(len(pa - kept) / len(pa))
+    return {"changed": st.fmean(changed), "condition_dropped": st.fmean(cond), "answer_dropped": st.fmean(ans)}
+
+
+def nli_sensitivity() -> dict:
+    from study import operators
+
+    if not NLI_SENS.exists():
+        raise FileNotFoundError(f"{NLI_SENS} is missing; run `python -m study.round7 nli`")
+    data = json.loads(NLI_SENS.read_text(encoding="utf-8"))
+    out: dict = {}
+    for name in NLI_BACKBONES:
+        if name not in data:
+            continue
+        rec, row = data[name], {"mnli": data[name]["mnli"]["accuracy"]}
+        gold = [max(f, b) for pairs in rec["gold"].values() for _, _, f, b in pairs]
+        for t in NLI_THRESHOLDS:
+            s = _survival(lambda q, top8: operators.nli_filter([operators.P(i, "") for i in top8],
+                                                               rec["pools"][q.id], threshold=t).kept)
+            row[f"t{int(t * 10)}"] = {**s, "exception_contradiction": st.fmean(x >= t for x in gold)}
+        row["n_gold_pairs"] = len(gold)
+        out[name] = row
+    for t in NLI_THRESHOLDS:
+        vals = [out[n][f"t{int(t * 10)}"] for n in NLI_BACKBONES if n in out]
+        for k in ("condition_dropped", "answer_dropped", "exception_contradiction", "changed"):
+            out.setdefault(f"t{int(t * 10)}", {})[f"{k}_min"] = min(v[k] for v in vals)
+            out[f"t{int(t * 10)}"][f"{k}_max"] = max(v[k] for v in vals)
+    out["max_gap"] = max(abs(out[n][f"t{int(t * 10)}"]["condition_dropped"] - out[n][f"t{int(t * 10)}"]["answer_dropped"])
+                         for n in NLI_BACKBONES if n in out for t in NLI_THRESHOLDS)
+    out["mnli_min"] = min(out[n]["mnli"] for n in NLI_BACKBONES if n in out)
+    out["mnli_max"] = max(out[n]["mnli"] for n in NLI_BACKBONES if n in out)
+    return out
+
+
+def reranker_validation() -> dict:
+    """Does the reranker do its job? Gold chunks kept by rerank-3 against the retriever's own top 3."""
+    from study import operators
+
+    env, store = systems.Env(), operators.load_store()
+    out = {}
+    for kind in ("conditional", "unconditional"):
+        rr, base = [], []
+        for q in cqa.eval_questions([kind]):
+            g = env.gold(q)
+            gold = g.all_chunks
+            top8 = [c.id for c in env.ranked(q)[:systems.DEFAULT_K]]
+            found = gold & set(top8)
+            if not found:
+                continue
+            kept = set(operators.stored_rerank(store[q.id], 3).kept)
+            rr.append(len(found & kept) / len(found))
+            base.append(len(found & set(top8[:3])) / len(found))
+        out[kind] = {"rerank3": st.fmean(rr), "top3": st.fmean(base), "n": len(rr)}
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# A4: the ConflictRAG-style resolver's choices
+# --------------------------------------------------------------------------- #
+
+CRS_DELTAS = (0.0, 0.05, 0.10, 0.20)
+
+
+def _crs_decide(q: cqa.Question, top8: list[str], matrix, *, delta: float, threshold: float,
+                weights: str, specificity: bool = True) -> list[str]:
+    from baselines import conflictrag_topsis as ct
+
+    env = systems.Env()
+    texts = {i: env.chunk(i).text for i in top8}
+    drop: set[str] = set()
+    for j in range(len(top8)):
+        for i in range(j):
+            a, b = top8[i], top8[j]
+            if a in drop or b in drop or max(matrix[i][j], matrix[j][i]) < threshold:
+                continue
+            # Every ConditionalQA passage is undated gov.uk guidance: authority and recency tie.
+            cols = [[ct.AUTHORITY[ct.SourceType.GOVERNMENT_GUIDANCE], 0.0] + ([ct.specificity_score(texts[x])] if specificity else [])
+                    for x in (a, b)]
+            n = len(cols[0])
+            w = ct.entropy_weights(cols) if weights == "entropy" else [1 / n] * n
+            if sum(w) == 0:
+                continue                                   # nothing discriminates: keep both
+            close = ct.topsis_closeness(cols, w)
+            if abs(close[0] - close[1]) > delta:
+                drop.add(b if close[0] > close[1] else a)
+    return [x for x in top8 if x not in drop]
+
+
+def crs_sensitivity() -> dict:
+    from study import operators
+
+    store = operators.load_store()
+    out: dict = {}
+    for weights in ("entropy", "equal"):
+        for delta in CRS_DELTAS:
+            for t in (0.5, 0.7, 0.9):
+                out[f"{weights}_d{delta}_t{t}"] = _survival(
+                    lambda q, top8: _crs_decide(q, top8, store[q.id]["contradiction"], delta=delta, threshold=t,
+                                                weights=weights))
+    out["no_specificity"] = _survival(lambda q, top8: _crs_decide(q, top8, store[q.id]["contradiction"], delta=0.10,
+                                                                  threshold=0.5, weights="entropy", specificity=False))
+    out["reproduces_study"] = _survival(lambda q, top8: store[q.id]["crs_kept"])
+    keys = [k for k in out if k.startswith(("entropy", "equal"))]
+    for x in ("condition", "answer"):
+        out[f"{x}_min"] = min(out[k][f"{x}_dropped"] for k in keys)
+        out[f"{x}_max"] = max(out[k][f"{x}_dropped"] for k in keys)
+    out["max_gap"] = max(abs(out[k]["condition_dropped"] - out[k]["answer_dropped"]) for k in keys)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# A2: context-preserving designs without the word budget
+# --------------------------------------------------------------------------- #
+
+UNIT_COUNTS = {"sentwin": (4, 8, 16, 24), "parentchild": (1, 2, 4, 8)}
+TOPK_CURVE = (3, 5, 8, 12, 16, 24)
+
+
+def _fill_units(q: cqa.Question, unit_for, max_units: int) -> set[str]:
+    """The first ``max_units`` units of the element ranking, each passed whole (no word budget)."""
+    from study import baselines
+
+    docs = cqa.documents()
+    picked: dict[int, set[int]] = {}
+    n = 0
+    for eid in baselines.element_ranking()[q.id]:
+        doc, i = (int(x) for x in eid[1:].split("e"))
+        have = picked.get(doc, set())
+        if i in have:
+            continue
+        new = [j for j in unit_for(doc, i, 10 ** 9, have) if j not in have]
+        if not new:
+            continue
+        picked.setdefault(doc, set()).update(new)
+        n += 1
+        if n == max_units:
+            break
+    return {docs[d].elements[j] for d, js in picked.items() for j in js}
+
+
+def _coverage(qs, shown_of) -> dict:
+    cov = tot = complete = words = 0
+    for q in qs:
+        shown = shown_of(q)
+        c, a = set(q.conditions), set(q.answer_evidence)
+        cov, tot = cov + len(c & shown), tot + len(c)
+        complete += (c | a) <= shown
+        words += sum(cqa.n_words(cqa.split_element(e)[1]) for e in shown)
+    return {"coverage": cov / tot, "complete": complete / len(qs), "words": words / len(qs)}
+
+
+def budget_sensitivity() -> dict:
+    """Condition coverage against context size: the top-k chunk curve, and sentence windows and
+    parent-child sections at fixed numbers of retrieved units with no word budget (no truncation)."""
+    from study import baselines
+
+    env = systems.Env()
+    qs = cqa.eval_questions(["conditional"])
+    out: dict = {"topk": {str(k): _coverage(qs, lambda q, k=k: {el for c in env.ranked(q)[:k] for el in c.elements})
+                          for k in TOPK_CURVE}}
+    for name, unit in (("sentwin", baselines._window), ("parentchild", baselines._parent)):
+        out[name] = {str(n): _coverage(qs, lambda q, n=n, unit=unit: _fill_units(q, unit, n)) for n in UNIT_COUNTS[name]}
+    # at matched words: the top-k coverage interpolated at each design point's mean words
+    xs = [(v["words"], v["coverage"]) for v in out["topk"].values()]
+
+    def topk_at(w: float) -> float:
+        pts = sorted(xs)
+        for (w0, c0), (w1, c1) in zip(pts, pts[1:]):
+            if w0 <= w <= w1:
+                return c0 + (c1 - c0) * (w - w0) / (w1 - w0)
+        return float("nan")
+
+    gaps = []
+    for name in UNIT_COUNTS:
+        for v in out[name].values():
+            v["topk_at_words"] = topk_at(v["words"])
+            if v["topk_at_words"] == v["topk_at_words"]:
+                gaps.append(v["coverage"] - v["topk_at_words"])
+    out["max_gain_over_topk"] = max(gaps) if gaps else float("nan")
+    out["min_gain_over_topk"] = min(gaps) if gaps else float("nan")
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# A5: power on the hosted subsample
+# --------------------------------------------------------------------------- #
+
+
+def _cluster_se(diffs: dict[str, float], doc: dict[str, int]) -> float:
+    by: dict[int, list[float]] = {}
+    for q, d in diffs.items():
+        by.setdefault(doc[q], []).append(d)
+    n = len(diffs)
+    m = sum(diffs.values()) / n
+    g = len(by)
+    s = sum((sum(v) - m * len(v)) ** 2 for v in by.values())
+    return (s * g / (g - 1)) ** 0.5 / n
+
+
+def power() -> dict:
+    """Minimum detectable paired difference in F1 with conditions (two-sided 5%, 80% power) from the
+    page-clustered standard error of each comparison: MDE = (1.96 + 0.84) * SE."""
+    from study import confirm
+    from study.analysis import load
+
+    out: dict = {}
+    combos = [("eval", m) for m in ("qwen7b", "llama8b")] + [("hosted", m) for m in ("oss20b", "gemma31b", "nemotron")]
+    for qset, m in combos:
+        row = {}
+        for name, a, b, pop in (("gold_vs_top8", "gold", "top8", "conditional"),
+                                ("c2", "gold", "gold_nocondchk", "condition_only"),
+                                ("completion_vs_top8", "qc", "top8", "conditional")):
+            try:
+                ca, cb = load(a, m, qset), load(b, m, qset)
+            except FileNotFoundError:
+                continue
+            ids = confirm.population(qset, pop) & set(ca) & set(cb)
+            if not ids:
+                continue
+            diffs = {q: ca[q].f1_cond - cb[q].f1_cond for q in ids}
+            se = _cluster_se(diffs, {q: ca[q].doc for q in ids})
+            row[name] = {"n": len(ids), "se": se * 100, "mde": 2.8 * se * 100}
+        out[f"{qset}_{m}"] = row
+    hosted = [r[k]["mde"] for key, r in out.items() if key.startswith("hosted") for k in r]
+    local = [r[k]["mde"] for key, r in out.items() if key.startswith("eval") for k in r]
+    rows = dict(out)
+    for where in ("hosted", "eval"):
+        for name in ("gold_vs_top8", "c2", "completion_vs_top8"):
+            vals = [r[name]["mde"] for key, r in rows.items() if key.startswith(where) and name in r]
+            if vals:
+                out[f"{where}_{name}_min"], out[f"{where}_{name}_max"] = min(vals), max(vals)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# A6: single- and multi-answer conditional questions
+# --------------------------------------------------------------------------- #
+
+
+def strata() -> dict:
+    """The stage measures and the oracle ladder separately for conditional questions with one answer
+    and with several (each with its own conditions), on the evaluation set."""
+    from study import confirm
+    from study.analysis import load, summarise
+
+    env = systems.Env()
+    qs = cqa.eval_questions(["conditional"])
+    groups = {"single": [q for q in qs if len(q.answers) == 1], "multi": [q for q in qs if len(q.answers) > 1]}
+    only = confirm.population("eval", "condition_only")
+    out: dict = {}
+    for name, group in groups.items():
+        locs = [env.gold(q) for q in group]
+        top8 = {q.id: {c.id for c in env.ranked(q)[:systems.DEFAULT_K]} for q in group}
+        row: dict = {"n": len(group), "separated": st.fmean(l.separated for l in locs),
+                     "condition_only": st.fmean(bool(l.condition_only_chunks) for l in locs),
+                     "complete_top8": st.fmean(l.all_chunks <= top8[q.id] for q, l in zip(group, locs)),
+                     "conditions_per_q": st.fmean(len(q.conditions) for q in group)}
+        ids = {q.id for q in group}
+        for m in ("qwen7b", "llama8b"):
+            g, t, nc = load("gold", m), load("top8", m), load("gold_nocondchk", m)
+            sg = summarise([g[i] for i in ids])
+            row[m] = {"gold_f1c": sg["f1_cond"] * 100, "gold_recall": sg["cond_recall"],
+                      "top8_f1c": summarise([t[i] for i in ids])["f1_cond"] * 100,
+                      "c2": (summarise([g[i] for i in ids & only])["f1_cond"]
+                             - summarise([nc[i] for i in ids & only])["f1_cond"]) * 100,
+                      "n_c2": len(ids & only)}
+        out[name] = row
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# A7: precision and recall of stated conditions, and where spurious ones come from
+# --------------------------------------------------------------------------- #
+
+_REQ_CUES = ("if ", "unless", "only", "must", "need", "except", "eligible", "provided", "cannot", "can't",
+             "have to", "at least", "before", "within")
+
+
+def _spurious_kind(el: str, q: cqa.Question) -> str:
+    if el in set(q.evidences):
+        return "answer_line"
+    text = cqa.split_element(el)[1].lower()
+    return "requirement_like" if any(c in text for c in _REQ_CUES) else "other"
+
+
+def _consistency(rec: dict) -> list:
+    """Drop stated conditions that are the answer's own evidence lines (the post-hoc rule)."""
+    ev = set(rec.get("evidence", []))
+    return [(a, tuple(c for c in cs if c not in ev)) for a, cs in rec["answers"]]
+
+
+def precision_recall() -> dict:
+    from study import scoring
+    from study.run import cell_path, read_cell
+
+    idx = cqa.by_id()
+    cells = [("eval", m, "gold") for m in ("qwen7b", "llama8b")] + \
+            [("hosted", m, "gold") for m in ("oss20b", "gemma31b", "nemotron")] + \
+            [("eval", m, "gold_verify") for m in ("qwen7b", "llama8b")] + \
+            [("hosted", m, "gold_verify") for m in ("gemma31b", "nemotron")]
+    out: dict = {}
+    for qset, m, system in cells:
+        recs = read_cell(cell_path(system, m, qset, systems.Env()))
+        kinds = {"conditional": {}, "unconditional": {}}
+        f1 = {"conditional": [], "unconditional": []}
+        f1_rule = {"conditional": [], "unconditional": []}
+        tp = n_pred = n_gold = tp_rule = n_pred_rule = 0
+        for qid, rec in recs.items():
+            q = idx[qid]
+            if q.kind not in kinds:
+                continue
+            pred = [(a, tuple(c)) for a, c in rec["answers"]]
+            rule = _consistency(rec)
+            f1[q.kind].append(scoring.score(pred, q.reference()).f1_cond)
+            f1_rule[q.kind].append(scoring.score(rule, q.reference()).f1_cond)
+            gold = set(q.conditions)
+            stated, stated_rule = {c for _, cs in pred for c in cs}, {c for _, cs in rule for c in cs}
+            for el in stated - gold:
+                k = _spurious_kind(el, q)
+                kinds[q.kind][k] = kinds[q.kind].get(k, 0) + 1
+            if q.kind == "conditional":
+                tp, n_pred, n_gold = tp + len(stated & gold), n_pred + len(stated), n_gold + len(gold)
+                tp_rule, n_pred_rule = tp_rule + len(stated_rule & gold), n_pred_rule + len(stated_rule)
+        row = {"precision": tp / n_pred if n_pred else float("nan"), "recall": tp / n_gold,
+               "f1c_c": st.fmean(f1["conditional"]) * 100, "f1c_u": st.fmean(f1["unconditional"]) * 100,
+               "rule_precision": tp_rule / n_pred_rule if n_pred_rule else float("nan"), "rule_recall": tp_rule / n_gold,
+               "rule_f1c_c": st.fmean(f1_rule["conditional"]) * 100, "rule_f1c_u": st.fmean(f1_rule["unconditional"]) * 100}
+        for kind, counts in kinds.items():
+            total = sum(counts.values())
+            row[f"spurious_{kind}"] = {k: v / total for k, v in counts.items()} if total else {}
+            row[f"n_spurious_{kind}"] = total
+        out[f"{system}_{m}"] = row
+    frozen = [v for k, v in out.items() if k.startswith("gold_") and not k.startswith("gold_verify")]
+    for kind in ("conditional", "unconditional"):
+        shares = [r[f"spurious_{kind}"].get("answer_line", 0) for r in frozen]
+        out[f"answer_line_{kind}_min"], out[f"answer_line_{kind}_max"] = min(shares), max(shares)
+    for c in ("c", "u"):
+        d = [r[f"rule_f1c_{c}"] - r[f"f1c_{c}"] for r in frozen]
+        out[f"rule_delta_{c}_min"], out[f"rule_delta_{c}_max"] = min(d), max(d)
+    prec = [r["precision"] for r in frozen]
+    out["precision_min"], out["precision_max"] = min(prec), max(prec)
+    out["rule_recall_loss_max"] = max(r["recall"] - r["rule_recall"] for r in frozen)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# B1-B3: the generation controls (cells from study.controls and study.run)
+# --------------------------------------------------------------------------- #
+
+
+def _need(path):
+    from study.analysis import score_cell
+
+    if not path.exists():
+        raise FileNotFoundError(f"{path.name} not run yet")
+    return score_cell(path)
+
+
+def controls() -> dict:
+    from study import confirm
+    from study.analysis import score_cell
+    from study.round6 import _compare, _stats
+    from study.run import RUNS, cell_path, read_cell
+
+    pops = {k: confirm.population("hosted", k) for k in ("conditional", "unconditional")}
+    answerable = pops["conditional"] | pops["unconditional"]
+    out: dict = {"ejv": {}, "demos": {}, "quant": {}, "rerun": {}}
+
+    def frozen(m: str, system: str = "gold") -> dict:
+        qset = "eval" if m in ("qwen7b", "llama8b") else "hosted"
+        return score_cell(cell_path(system, m, qset, systems.Env()))
+
+    def complete(cell: dict, pop=answerable) -> bool:
+        return pop <= set(cell)
+
+    for m in ("qwen7b", "llama8b", "nemotron"):
+        path = RUNS / "hosted" / f"gold_pejv__{m}.jsonl"
+        if not path.exists():
+            continue
+        ejv, ext, base = score_cell(path), score_cell(RUNS / "hosted" / f"gold_pextract__{m}.jsonl"), frozen(m)
+        if not complete(ejv):
+            continue
+        row = {name: {pop: _stats(c, pops[pop]) for pop in pops} for name, c in (("ejv", ejv), ("extract", ext), ("frozen", base))}
+        for pop in pops:
+            row[f"vs_frozen_{pop}"] = _compare(ejv, base, pops[pop])
+            row[f"vs_extract_{pop}"] = _compare(ejv, ext, pops[pop])
+        out["ejv"][m] = row
+    for m in ("qwen7b", "llama8b"):
+        cells = {"frozen": frozen(m)}
+        for seed in (1, 2):
+            p = RUNS / "hosted" / f"gold_demo{seed}__{m}.jsonl"
+            if p.exists():
+                cells[f"demo{seed}"] = score_cell(p)
+        if len(cells) < 3 or not all(complete(c) for c in cells.values()):
+            continue
+        row = {name: {pop: _stats(c, pops[pop]) for pop in pops} for name, c in cells.items()}
+        for key in ("cond_recall", "f1_cond"):
+            vals = [row[n]["conditional"][key] for n in cells]
+            row[f"conditional_{key}_mean"], row[f"conditional_{key}_sd"] = st.fmean(vals), st.stdev(vals)
+            row[f"conditional_{key}_min"], row[f"conditional_{key}_max"] = min(vals), max(vals)
+        uvals = [row[n]["unconditional"]["f1_cond"] for n in cells]
+        row["unconditional_f1_cond_min"], row["unconditional_f1_cond_max"] = min(uvals), max(uvals)
+        out["demos"][m] = row
+    for m in ("qwen7b", "llama8b"):
+        q8 = {s: cell_path(s, f"{m}_q8", "hosted", systems.Env()) for s in ("gold", "top8")}
+        if not all(p.exists() for p in q8.values()):
+            continue
+        c8 = {s: score_cell(p) for s, p in q8.items()}
+        c4 = {s: score_cell(cell_path(s, m, "eval", systems.Env())) for s in ("gold", "top8")}
+        if not all(complete(c, answerable if s == "gold" else frozenset(q.id for q in question_set_hosted())) for s, c in c8.items()):
+            continue
+        row = {}
+        for s in ("gold", "top8"):
+            row[s] = {"q8": {pop: _stats(c8[s], pops[pop]) for pop in pops},
+                      "q4": {pop: _stats(c4[s], pops[pop]) for pop in pops},
+                      "q8_vs_q4_conditional": _compare(c8[s], c4[s], pops["conditional"]),
+                      "q8_vs_q4_unconditional": _compare(c8[s], c4[s], pops["unconditional"])}
+        row["gold_vs_top8_q8"] = _compare(c8["gold"], c8["top8"], pops["conditional"])
+        row["gold_vs_top8_q4"] = _compare(c4["gold"], c4["top8"], pops["conditional"])
+        out["quant"][m] = row
+    for m in ("nemotron",):
+        path = RUNS / "hosted" / f"gold_rerun__{m}.jsonl"
+        if not path.exists():
+            continue
+        from study.controls import RERUN_N
+
+        again, first = read_cell(path), read_cell(cell_path("gold", m, "hosted", systems.Env()))
+        if len(again) < RERUN_N:
+            continue
+        same = [again[q]["answers"] == first[q]["answers"] for q in again]
+        sa, sf = score_cell(path), frozen(m)
+        ids = frozenset(again)
+        out["rerun"][m] = {"n": len(again), "identical": st.fmean(same),
+                           "diff": _compare(sa, sf, ids & pops["conditional"] | ids & pops["unconditional"]),
+                           "f1c_first": st.fmean(sf[q].f1_cond for q in ids), "f1c_again": st.fmean(sa[q].f1_cond for q in ids)}
+    if not any(out.values()):
+        raise FileNotFoundError("no generation-control cells yet")
+    return out
+
+
+def rulex_end_to_end() -> dict:
+    """``top8`` and ``gold`` with rule-exception chunks against the fixed chunks, end to end on the
+    evaluation set with the local generators (as section-aware chunks were). Exploratory, unadjusted."""
+    from study import confirm
+    from study.analysis import score_cell
+    from study.round6 import _compare, _stats
+    from study.run import cell_path
+
+    env = systems.Env(cqa.DEFAULT_CHUNK_WORDS, "rulex", "hybrid")
+    pops = {k: confirm.population("eval", k) for k in ("conditional", "unconditional")}
+    out: dict = {}
+    for m in ("qwen7b", "llama8b"):
+        row = {}
+        for s in ("top8", "gold"):
+            path = cell_path(s, m, "eval", env)
+            if not path.exists():
+                continue
+            a, b = score_cell(path), score_cell(cell_path(s, m, "eval", systems.Env()))
+            res = {pop: _compare(a, b, ids) for pop, ids in pops.items()}
+            if all(res.values()):
+                row[s] = {**res, "rulex": {p: _stats(a, ids) for p, ids in pops.items()},
+                          "fixed": {p: _stats(b, ids) for p, ids in pops.items()}}
+        if row:
+            out[m] = row
+    if not out:
+        raise FileNotFoundError("no rule-exception end-to-end cells yet")
+    return out
+
+
+def question_set_hosted():
+    from study.run import question_set
+
+    return question_set("hosted")
+
+
+SECTIONS = {"chunking_designs": chunking, "nli_sensitivity": nli_sensitivity, "reranker_validation": reranker_validation,
+            "crs_sensitivity": crs_sensitivity, "budget_sensitivity": budget_sensitivity, "power": power,
+            "answer_strata": strata, "precision_recall": precision_recall, "controls": controls,
+            "rulex_end_to_end": rulex_end_to_end}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("action", choices=("breaks", "rankings", "nli", *SECTIONS))
+    args = ap.parse_args(argv)
+    if args.action == "nli":
+        for name in NLI_BACKBONES:
+            print(name, json.dumps(nli_scores(name)["mnli"]), flush=True)
+    elif args.action == "breaks":
+        print(json.dumps(semantic_breaks()))
+    elif args.action == "rankings":
+        print(json.dumps(build_rankings(), indent=1))
+    else:
+        print(json.dumps(SECTIONS[args.action](), indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

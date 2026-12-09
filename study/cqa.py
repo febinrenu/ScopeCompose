@@ -27,7 +27,11 @@ from typing import Iterable, Sequence
 from study.fetch_data import path_of
 
 DEFAULT_CHUNK_WORDS = 150
-STRATEGIES = ("fixed", "section")
+STRATEGIES = ("fixed", "section", "rulex", "semantic")
+#: Words at the start of an element that make it qualify the element before it (rule-exception
+#: association chunking keeps the two together).
+CONDITION_CUES = ("if ", "unless ", "only ", "except", "provided ", "but ", "however")
+SEMANTIC_BREAKS = Path(__file__).resolve().parent / "artifacts" / "chunking" / "semantic_breaks.json"
 
 _TAG_RE = re.compile(r"^<(\w+)>(.*)</\1>$", re.DOTALL)
 _HEADINGS = ("h1", "h2", "h3", "h4")
@@ -120,6 +124,16 @@ def chunk_doc(doc: Doc, *, words: int = DEFAULT_CHUNK_WORDS, strategy: str = "fi
     ``section``
         The same budget, but a top-level heading always starts a new chunk and
         a heading is never left as the last element of a chunk.
+    ``rulex``
+        Rule-exception association: elements that belong together are packed as
+        one unit -- a heading with what follows it, a list with the sentence that
+        opens it, and an element that opens with a condition cue ("if", "unless",
+        "only", "except", ...) with the element it qualifies. Units are packed
+        greedily up to the budget; a unit over twice the budget is cut as ``fixed``.
+    ``semantic``
+        Greedy packing up to the budget that also breaks wherever the embedding
+        similarity of two neighbouring elements falls below a corpus-wide
+        threshold (breakpoints precomputed by ``study.round7``).
 
     An element is never split. One longer than the budget is a chunk by itself.
     """
@@ -127,6 +141,10 @@ def chunk_doc(doc: Doc, *, words: int = DEFAULT_CHUNK_WORDS, strategy: str = "fi
         raise ValueError(f"unknown strategy {strategy!r}; one of {STRATEGIES}")
     if words < 1:
         raise ValueError("words must be positive")
+    if strategy == "rulex":
+        return _spans_to_chunks(doc, _rulex_spans(doc, words))
+    if strategy == "semantic":
+        return _spans_to_chunks(doc, _semantic_spans(doc, words))
     spans: list[tuple[int, int]] = []
     start, cur = 0, 0
     for i, el in enumerate(doc.elements):
@@ -144,7 +162,82 @@ def chunk_doc(doc: Doc, *, words: int = DEFAULT_CHUNK_WORDS, strategy: str = "fi
         cur += n
     if start < len(doc.elements):
         spans.append((start, len(doc.elements)))
+    return _spans_to_chunks(doc, spans)
 
+
+def _glued(doc: Doc, i: int) -> bool:
+    """Element ``i`` must stay in the same chunk as element ``i - 1`` (rule-exception association)."""
+    tag, text = split_element(doc.elements[i])
+    ptag, ptext = split_element(doc.elements[i - 1])
+    if tag in ("h1", "h2"):
+        return False
+    if ptag in _HEADINGS:
+        return True
+    if tag in ("li", "tr") and (ptag in ("li", "tr") or ptext.rstrip().endswith(":")):
+        return True
+    return text.lower().startswith(CONDITION_CUES)
+
+
+def _rulex_spans(doc: Doc, words: int) -> list[tuple[int, int]]:
+    units: list[tuple[int, int]] = []
+    start = 0
+    for i in range(1, len(doc.elements)):
+        if not _glued(doc, i):
+            units.append((start, i))
+            start = i
+    if doc.elements:
+        units.append((start, len(doc.elements)))
+    sizes = [sum(n_words(split_element(e)[1]) for e in doc.elements[s:e]) for s, e in units]
+    pieces: list[tuple[int, int, int]] = []          # (start, end, words); an oversized unit cut greedily
+    for (s, e), n in zip(units, sizes):
+        if n <= 2 * words:
+            pieces.append((s, e, n))
+            continue
+        cs, cur = s, 0
+        for i in range(s, e):
+            m = n_words(split_element(doc.elements[i])[1])
+            if i > cs and cur + m > words:
+                pieces.append((cs, i, cur))
+                cs, cur = i, 0
+            cur += m
+        pieces.append((cs, e, cur))
+    spans: list[tuple[int, int]] = []
+    cs, ce, cur = None, None, 0
+    for s, e, n in pieces:
+        if cs is not None and cur + n > words:
+            spans.append((cs, ce))
+            cs, cur = None, 0
+        if cs is None:
+            cs = s
+        ce, cur = e, cur + n
+    if cs is not None:
+        spans.append((cs, ce))
+    return spans
+
+
+@lru_cache(maxsize=None)
+def _semantic_breaks() -> dict[str, list[int]]:
+    if not SEMANTIC_BREAKS.exists():
+        raise FileNotFoundError(f"{SEMANTIC_BREAKS} is missing; run `python -m study.round7 breaks`")
+    return json.loads(SEMANTIC_BREAKS.read_text(encoding="utf-8"))
+
+
+def _semantic_spans(doc: Doc, words: int) -> list[tuple[int, int]]:
+    breaks = set(_semantic_breaks().get(str(doc.index), []))
+    spans: list[tuple[int, int]] = []
+    start, cur = 0, 0
+    for i, el in enumerate(doc.elements):
+        n = n_words(split_element(el)[1])
+        if i > start and (cur + n > words or i in breaks):
+            spans.append((start, i))
+            start, cur = i, 0
+        cur += n
+    if start < len(doc.elements):
+        spans.append((start, len(doc.elements)))
+    return spans
+
+
+def _spans_to_chunks(doc: Doc, spans: list[tuple[int, int]]) -> list[Chunk]:
     out: list[Chunk] = []
     heading, pos = "", 0
     for k, (s, e) in enumerate(spans):

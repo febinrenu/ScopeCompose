@@ -67,6 +67,7 @@ study/artifacts/*
 !study/artifacts/operators/
 !study/artifacts/semantic/
 !study/artifacts/human_eval/
+!study/artifacts/chunking/
 !study/artifacts/qualifier/
 study/artifacts/qualifier/*
 !study/artifacts/qualifier/*.json

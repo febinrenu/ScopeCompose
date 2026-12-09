@@ -64,3 +64,62 @@ def test_lead_in_is_shown_for_list_items():
     k = max(i for i, e in enumerate(doc.elements) if cqa.split_element(e)[0] == "li")
     shown = human_eval.in_context(doc.elements[k], doc)
     assert shown.startswith("[") and shown.endswith(cqa.split_element(doc.elements[k])[1])
+
+
+# --------------------------------------------------------------------------- #
+# Chunkers added for the revision
+# --------------------------------------------------------------------------- #
+
+
+def _doc(*elements: str):
+    from study.cqa import Doc
+
+    return Doc(index=0, url="u", title="t", elements=tuple(elements))
+
+
+def test_rulex_keeps_list_with_lead_in_and_exception_with_rule():
+    from study import cqa
+
+    doc = _doc("<p>You can apply if:</p>", "<li>you are over 18</li>", "<li>you live in the UK</li>",
+               "<p>The fee is paid online.</p>", "<p>Unless you are exempt, you must pay it.</p>",
+               "<h2>Other help</h2>", "<p>Call the helpline.</p>")
+    spans = cqa._rulex_spans(doc, words=20)
+    assert any(s <= 0 and e >= 3 for s, e in spans)          # the lead-in with its list
+    assert any(s <= 3 and e >= 5 for s, e in spans)          # the rule with its exception
+    assert sorted(x for s, e in spans for x in range(s, e)) == list(range(7))
+
+
+def test_rulex_cuts_an_oversized_unit():
+    from study import cqa
+
+    doc = _doc("<p>Rules:</p>", *[f"<li>{'word ' * 10}</li>" for _ in range(6)])
+    spans = cqa._rulex_spans(doc, words=20)
+    assert len(spans) > 1 and sorted(x for s, e in spans for x in range(s, e)) == list(range(7))
+
+
+# --------------------------------------------------------------------------- #
+# Round-7 analyses: helpers
+# --------------------------------------------------------------------------- #
+
+
+def test_cluster_se_is_zero_without_variation_and_grows_with_it():
+    from study import round7
+
+    doc = {"a": 0, "b": 0, "c": 1, "d": 1}
+    assert round7._cluster_se({k: 0.1 for k in doc}, doc) == pytest.approx(0.0)
+    assert round7._cluster_se({"a": 1, "b": 1, "c": -1, "d": -1}, doc) > 0
+
+
+def test_consistency_rule_drops_only_the_answers_own_lines():
+    from study import round7
+
+    rec = {"answers": [["yes", ["e1", "c1"]], ["no", ["c2"]]], "evidence": ["e1"]}
+    assert round7._consistency(rec) == [("yes", ("c1",)), ("no", ("c2",))]
+
+
+def test_signed_points_use_a_typographic_minus():
+    from study import report
+
+    assert report._signed_pts(-1.24) == "$-$1.2"
+    assert report._signed_pts(0.04) == "0.0"
+    assert report._signed_pts(2.0) == "+2.0"

@@ -633,6 +633,9 @@ SECTIONS: dict[str, Callable[[], dict]] = {
 from study import round6 as _round6  # noqa: E402  (sixth review round: deviation 5)
 
 SECTIONS.update(_round6.SECTIONS)
+from study import round7 as _round7  # noqa: E402  (journal revision, TCSST-26-797)
+
+SECTIONS.update(_round7.SECTIONS)
 
 
 def build(sections: dict[str, Callable[[], dict]] | None = None) -> dict:
@@ -1141,6 +1144,143 @@ for _d, _dn in (("top8", "Top"), ("top8_section", "Section"), ("sentwin", "Sentw
     MACROS[f"blAnsRecall{_dn}"] = (f"baselines.recall.{_d}.answer_recall", pct)
     MACROS[f"blComplete{_dn}"] = (f"baselines.recall.{_d}.complete", pct)
     MACROS[f"blWords{_dn}"] = (f"baselines.recall.{_d}.words", lambda x: f"{x:.0f}")
+
+
+# --------------------------------------------------------------------------- #
+# Journal revision (TCSST-26-797): study/round7.py and the generation controls
+# --------------------------------------------------------------------------- #
+
+
+def _signed_pts(x: float) -> str:
+    """A signed value already in points."""
+    v = round(x, 1)
+    return "0.0" if v == 0 else f"{v:+.1f}".replace("-", "$-$")
+
+
+_W0 = lambda x: f"{x:.0f}"  # noqa: E731
+_NUM = {3: "Three", 4: "Four", 5: "Five", 7: "Seven", 8: "Eight", 9: "Nine", 12: "Twelve", 16: "Sixteen",
+        24: "TwentyFour", 1: "One", 2: "Two"}
+_GEN = {"qwen7b": "Qwen", "llama8b": "Llama", "oss20b": "Oss", "gemma31b": "Gemma", "nemotron": "Nemo"}
+
+MACROS["chBudgetWords"] = ("chunking_designs.budget_words", _W0)
+for _s, _n in (("fixed", "Fixed"), ("section", "Section"), ("rulex", "Rulex"), ("semantic", "Sem")):
+    _b = f"chunking_designs.{_s}"
+    MACROS.update({f"ch{_n}Sep": (f"{_b}.separated", pct), f"ch{_n}Only": (f"{_b}.condition_only", pct),
+                   f"ch{_n}Chunks": (f"{_b}.n_chunks", integer), f"ch{_n}Words": (f"{_b}.mean_words", _W0),
+                   f"ch{_n}Cov": (f"{_b}.coverage_budget", pct), f"ch{_n}Complete": (f"{_b}.complete_budget", pct),
+                   f"ch{_n}CovTop": (f"{_b}.coverage_top8", pct), f"ch{_n}Secs": (f"{_b}.index_seconds", _W0)})
+
+MACROS.update({"nsMnliMin": ("nli_sensitivity.mnli_min", pct), "nsMnliMax": ("nli_sensitivity.mnli_max", pct),
+               "nsMaxGap": ("nli_sensitivity.max_gap", pct)})
+for _t in (3, 5, 7, 9):
+    for _k, _kn in (("condition_dropped", "Cond"), ("answer_dropped", "Ans"), ("exception_contradiction", "Exc"),
+                    ("changed", "Changed")):
+        MACROS[f"ns{_kn}Min{_NUM[_t]}"] = (f"nli_sensitivity.t{_t}.{_k}_min", pct)
+        MACROS[f"ns{_kn}Max{_NUM[_t]}"] = (f"nli_sensitivity.t{_t}.{_k}_max", pct)
+for _bk, _bn in (("deberta-v3-base", "Base"), ("deberta-v3-large", "Large"), ("roberta-base", "Roberta"),
+                 ("deberta-v3-large-mfal", "Mfal")):
+    MACROS[f"nsMnli{_bn}"] = (f"nli_sensitivity.{_bk}.mnli", pct)
+    MACROS[f"nsExc{_bn}"] = (f"nli_sensitivity.{_bk}.t5.exception_contradiction", pct)
+
+MACROS.update({"rvCond": ("reranker_validation.conditional.rerank3", pct),
+               "rvCondTop": ("reranker_validation.conditional.top3", pct),
+               "rvUncond": ("reranker_validation.unconditional.rerank3", pct),
+               "rvUncondTop": ("reranker_validation.unconditional.top3", pct),
+               "csCondMin": ("crs_sensitivity.condition_min", pct), "csCondMax": ("crs_sensitivity.condition_max", pct),
+               "csAnsMin": ("crs_sensitivity.answer_min", pct), "csAnsMax": ("crs_sensitivity.answer_max", pct),
+               "csMaxGap": ("crs_sensitivity.max_gap", pct),
+               "csNoSpecCond": ("crs_sensitivity.no_specificity.condition_dropped", pct),
+               "csReproCond": ("crs_sensitivity.reproduces_study.condition_dropped", pct)})
+
+for _k in (3, 5, 8, 12, 16, 24):
+    MACROS[f"bsTopCov{_NUM[_k]}"] = (f"budget_sensitivity.topk.{_k}.coverage", pct)
+    MACROS[f"bsTopWords{_NUM[_k]}"] = (f"budget_sensitivity.topk.{_k}.words", _W0)
+for _d, _dn, _ns in (("sentwin", "Sent", (4, 8, 16, 24)), ("parentchild", "Parent", (1, 2, 4, 8))):
+    for _k in _ns:
+        MACROS[f"bs{_dn}Cov{_NUM[_k]}"] = (f"budget_sensitivity.{_d}.{_k}.coverage", pct)
+        MACROS[f"bs{_dn}Words{_NUM[_k]}"] = (f"budget_sensitivity.{_d}.{_k}.words", _W0)
+        MACROS[f"bs{_dn}Matched{_NUM[_k]}"] = (f"budget_sensitivity.{_d}.{_k}.topk_at_words", pct)
+MACROS.update({"bsMaxGain": ("budget_sensitivity.max_gain_over_topk", lambda x: _pts(x)),
+               "bsMinGain": ("budget_sensitivity.min_gain_over_topk", lambda x: _pts(x))})
+
+for _w, _wn in (("hosted", "Hosted"), ("eval", "Local")):
+    for _c, _cn in (("gold_vs_top8", "Gold"), ("c2", "CTwo"), ("completion_vs_top8", "Compl")):
+        MACROS[f"pw{_wn}{_cn}Min"] = (f"power.{_w}_{_c}_min", one)
+        MACROS[f"pw{_wn}{_cn}Max"] = (f"power.{_w}_{_c}_max", one)
+
+for _g, _gn in (("single", "Single"), ("multi", "Multi")):
+    _b = f"answer_strata.{_g}"
+    MACROS.update({f"st{_gn}N": (f"{_b}.n", integer), f"st{_gn}Sep": (f"{_b}.separated", pct),
+                   f"st{_gn}Only": (f"{_b}.condition_only", pct), f"st{_gn}Complete": (f"{_b}.complete_top8", pct)})
+    for _m in ("qwen7b", "llama8b"):
+        MACROS[f"st{_gn}Gold{_GEN[_m]}"] = (f"{_b}.{_m}.gold_f1c", one)
+        MACROS[f"st{_gn}Top{_GEN[_m]}"] = (f"{_b}.{_m}.top8_f1c", one)
+        MACROS[f"st{_gn}Recall{_GEN[_m]}"] = (f"{_b}.{_m}.gold_recall", pct)
+        MACROS[f"st{_gn}CTwo{_GEN[_m]}"] = (f"{_b}.{_m}.c2", _signed_pts)
+
+MACROS.update({"prcPrecMin": ("precision_recall.precision_min", pct),
+               "prcPrecMax": ("precision_recall.precision_max", pct),
+               "prcAnsLineCondMin": ("precision_recall.answer_line_conditional_min", pct),
+               "prcAnsLineCondMax": ("precision_recall.answer_line_conditional_max", pct),
+               "prcAnsLineUncondMin": ("precision_recall.answer_line_unconditional_min", pct),
+               "prcAnsLineUncondMax": ("precision_recall.answer_line_unconditional_max", pct),
+               "prcRuleCMin": ("precision_recall.rule_delta_c_min", _signed_pts),
+               "prcRuleCMax": ("precision_recall.rule_delta_c_max", _signed_pts),
+               "prcRuleUMin": ("precision_recall.rule_delta_u_min", _signed_pts),
+               "prcRuleUMax": ("precision_recall.rule_delta_u_max", _signed_pts),
+               "prcRuleRecallLossMax": ("precision_recall.rule_recall_loss_max", pct)})
+for _m, _mn in _GEN.items():
+    for _sys, _sn in (("gold", ""), ("gold_verify", "Ver")):
+        _b = f"precision_recall.{_sys}_{_m}"
+        MACROS[f"prc{_sn}Prec{_mn}"] = (f"{_b}.precision", pct)
+        MACROS[f"prc{_sn}Rec{_mn}"] = (f"{_b}.recall", pct)
+        MACROS[f"prc{_sn}AnsLineU{_mn}"] = (f"{_b}.spurious_unconditional.answer_line", pct)
+        MACROS[f"prc{_sn}ReqU{_mn}"] = (f"{_b}.spurious_unconditional.requirement_like", pct)
+
+for _m in ("qwen7b", "llama8b", "nemotron"):
+    _b, _mn = f"controls.ejv.{_m}", _GEN[_m]
+    MACROS.update({f"ejRecall{_mn}": (f"{_b}.ejv.conditional.cond_recall", pct),
+                   f"ejPrec{_mn}": (f"{_b}.ejv.conditional.cond_precision", pct),
+                   f"ejAnyU{_mn}": (f"{_b}.ejv.unconditional.any_condition", pct),
+                   f"ejFcC{_mn}": (f"{_b}.ejv.conditional.f1_cond", pct),
+                   f"ejFcU{_mn}": (f"{_b}.ejv.unconditional.f1_cond", pct),
+                   f"ejExtRecall{_mn}": (f"{_b}.extract.conditional.cond_recall", pct),
+                   f"ejExtAnyU{_mn}": (f"{_b}.extract.unconditional.any_condition", pct),
+                   f"ejBaseRecall{_mn}": (f"{_b}.frozen.conditional.cond_recall", pct),
+                   f"ejBaseAnyU{_mn}": (f"{_b}.frozen.unconditional.any_condition", pct),
+                   f"ejVsFrozenC{_mn}": (f"{_b}.vs_frozen_conditional", short_effect),
+                   f"ejVsFrozenU{_mn}": (f"{_b}.vs_frozen_unconditional", short_effect),
+                   f"ejVsExtU{_mn}": (f"{_b}.vs_extract_unconditional", short_effect)})
+for _m in ("qwen7b", "llama8b"):
+    _b, _mn = f"controls.demos.{_m}", _GEN[_m]
+    MACROS.update({f"dmRecallMin{_mn}": (f"{_b}.conditional_cond_recall_min", pct),
+                   f"dmRecallMax{_mn}": (f"{_b}.conditional_cond_recall_max", pct),
+                   f"dmRecallSd{_mn}": (f"{_b}.conditional_cond_recall_sd", pct),
+                   f"dmFcMin{_mn}": (f"{_b}.conditional_f1_cond_min", pct),
+                   f"dmFcMax{_mn}": (f"{_b}.conditional_f1_cond_max", pct),
+                   f"dmFcSd{_mn}": (f"{_b}.conditional_f1_cond_sd", pct),
+                   f"dmFcUMin{_mn}": (f"{_b}.unconditional_f1_cond_min", pct),
+                   f"dmFcUMax{_mn}": (f"{_b}.unconditional_f1_cond_max", pct)})
+    _b = f"controls.quant.{_m}"
+    for _s, _sn in (("gold", "Gold"), ("top8", "Top")):
+        MACROS.update({f"qt{_sn}Eight{_mn}": (f"{_b}.{_s}.q8.conditional.f1_cond", pct),
+                       f"qt{_sn}Four{_mn}": (f"{_b}.{_s}.q4.conditional.f1_cond", pct),
+                       f"qt{_sn}VsC{_mn}": (f"{_b}.{_s}.q8_vs_q4_conditional", short_effect),
+                       f"qt{_sn}VsU{_mn}": (f"{_b}.{_s}.q8_vs_q4_unconditional", short_effect)})
+    MACROS[f"qtRecallEight{_mn}"] = (f"{_b}.gold.q8.conditional.cond_recall", pct)
+    MACROS[f"qtRecallFour{_mn}"] = (f"{_b}.gold.q4.conditional.cond_recall", pct)
+    MACROS[f"qtGapEight{_mn}"] = (f"{_b}.gold_vs_top8_q8", short_effect)
+    MACROS[f"qtGapFour{_mn}"] = (f"{_b}.gold_vs_top8_q4", short_effect)
+for _m in ("qwen7b", "llama8b"):
+    for _s, _sn in (("top8", "Top"), ("gold", "Gold")):
+        _b, _mn = f"rulex_end_to_end.{_m}.{_s}", _GEN[_m]
+        MACROS[f"rxE{_sn}C{_mn}"] = (f"{_b}.conditional", short_effect)
+        MACROS[f"rxE{_sn}U{_mn}"] = (f"{_b}.unconditional", short_effect)
+        MACROS[f"rxE{_sn}Ctx{_mn}"] = (f"{_b}.rulex.conditional.cond_in_context", pct)
+        MACROS[f"rxE{_sn}CtxBase{_mn}"] = (f"{_b}.fixed.conditional.cond_in_context", pct)
+MACROS.update({"rrRerunN": ("controls.rerun.nemotron.n", integer),
+               "rrRerunSame": ("controls.rerun.nemotron.identical", pct),
+               "rrRerunDiff": ("controls.rerun.nemotron.diff", short_effect)})
 
 
 # A short form of every confirmatory effect, for prose beside Table 5 (which gives intervals and p-values).
