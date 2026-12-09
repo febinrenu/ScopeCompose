@@ -1,0 +1,39 @@
+"""The hosted completion runner: provider set-aside and per-job isolation."""
+import json
+
+from study import controls
+
+
+def _line(qid: str, prov: str) -> str:
+    return json.dumps({"qid": qid, "served_by": f"{prov}:m"})
+
+
+def test_nvidia_answers_are_set_aside_and_the_rest_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(controls, "RUNS", tmp_path)
+    cell = tmp_path / "hosted" / "qcclean__gemma31b.jsonl"
+    cell.parent.mkdir()
+    cell.write_text("\n".join([_line("a", "nvidia"), _line("b", "google"), _line("c", "nvidia")]) + "\n")
+    assert controls.set_aside_gemma_nvidia() == 2
+    kept = [json.loads(x)["qid"] for x in cell.read_text().splitlines()]
+    moved = [json.loads(x)["qid"] for x in (tmp_path / "provider_check" / "qcclean__gemma31b_nvidia.jsonl").read_text().splitlines()]
+    assert kept == ["b"] and moved == ["a", "c"]
+    assert controls.set_aside_gemma_nvidia() == 0          # idempotent
+
+
+def test_a_failing_model_does_not_stop_the_others(monkeypatch):
+    import study.run
+
+    ran = []
+
+    def fake_cell(system, model, qset, workers=1):
+        if model == "gemma31b":
+            raise RuntimeError("410 Gone")
+        ran.append(model)
+        return {"failed": 0}
+
+    monkeypatch.setattr(study.run, "run_cell", fake_cell)
+    monkeypatch.setattr(controls, "set_aside_gemma_nvidia", lambda: 0)
+    monkeypatch.setattr(controls, "run_gemma_top8_google", lambda workers=1: {"failed": 0})
+    monkeypatch.setattr(controls.time, "sleep", lambda s: None)
+    assert controls.hosted2(1, ("gemma31b", "oss20b")) == 1
+    assert ran.count("oss20b") == 12

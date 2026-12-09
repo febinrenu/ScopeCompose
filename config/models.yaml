@@ -42,6 +42,12 @@ providers:
     api_key_env: NVIDIA_API_KEY_2
     timeout_s: 600
 
+  google:                       # the Gemini API, Google's own host for the Gemma weights
+    base_url_env: GEMINI_BASE_URL
+    base_url_literal: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+    timeout_s: 600
+
   frontier:
     base_url_env: FRONTIER_BASE_URL
     api_key_env: FRONTIER_API_KEY
@@ -306,6 +312,15 @@ tiers:
   STUDY_GEMMA31B_NV2:
     provider: nvidia2
     model: google/gemma-4-31b-it
+    temperature: 0.0
+    max_tokens: 1024
+    fallback: false
+
+  # NVIDIA withdrew google/gemma-4-31b-it on 2026-11-24 (HTTP 410). The same weights from the Gemini
+  # API finish Gemma's last control; its top-8 cell is rerun there too, so that comparison is within one provider.
+  STUDY_GEMMA31B_GG:
+    provider: google
+    model: gemma-4-31b-it
     temperature: 0.0
     max_tokens: 1024
     fallback: false

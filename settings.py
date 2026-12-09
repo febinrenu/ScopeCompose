@@ -246,7 +246,7 @@ def models() -> ModelsConfig:
 
     providers: dict[str, ProviderSpec] = {}
     for name, p in (raw.get("providers") or {}).items():
-        base_url = os.environ.get(p["base_url_env"]) if p.get("base_url_env") else None
+        base_url = (os.environ.get(p["base_url_env"]) if p.get("base_url_env") else None) or p.get("base_url_literal")
         if p.get("api_key_env"):
             api_key = os.environ.get(p["api_key_env"])
         else:

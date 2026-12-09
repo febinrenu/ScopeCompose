@@ -51,7 +51,9 @@ MODELS: dict[str, Tier] = {
 #: unreachable. The cell's model id stays the primary tier's; each answer records ``served_by``.
 ROUTES: dict[str, tuple[Tier, ...]] = {
     "oss20b": (Tier.STUDY_OSS20B, Tier.STUDY_OSS20B_NV, Tier.STUDY_OSS20B_NV2),
-    "gemma31b": (Tier.STUDY_GEMMA31B, Tier.STUDY_GEMMA31B_NV2),
+    # NVIDIA withdrew Gemma-4-31B on 2026-11-24 (HTTP 410 on both keys); the Gemini API serves the same
+    # weights. Cells keep the primary tier's model id; ``served_by`` records the provider of each answer.
+    "gemma31b": (Tier.STUDY_GEMMA31B_GG,),
     "mistral4": (Tier.STUDY_MISTRAL4, Tier.STUDY_MISTRAL4_NV2),
     "nemotron": (Tier.STUDY_NEMOTRON, Tier.STUDY_NEMOTRON_NV2),
 }

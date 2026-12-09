@@ -1338,6 +1338,10 @@ for _m, _mn in (("qwen3b", "Three"), ("qwen7b", "Seven"), ("qwen14b", "Fourteen"
 for _m in ("oss20b", "gemma31b", "nemotron"):
     MACROS[f"hcC{_GEN[_m]}"] = (f"controls.hosted_clean.{_m}.conditional", effect)
     MACROS[f"hcU{_GEN[_m]}"] = (f"controls.hosted_clean.{_m}.unconditional", effect)
+MACROS.update({"pgGemmaN": ("controls.provider_gemma.gemma31b.n", integer),
+               "pgGemmaSame": ("controls.provider_gemma.gemma31b.same_answers", pct),
+               "pgGemmaC": ("controls.provider_gemma.gemma31b.conditional", short_effect),
+               "pgGemmaU": ("controls.provider_gemma.gemma31b.unconditional", short_effect)})
 MACROS.update({"rrRerunN": ("controls.rerun.nemotron.n", integer),
                "rrRerunSame": ("controls.rerun.nemotron.identical", pct),
                "rrRerunDiff": ("controls.rerun.nemotron.diff", short_effect)})

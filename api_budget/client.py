@@ -124,6 +124,7 @@ class Tier(str, Enum):
 
     STUDY_OSS20B_NV2 = "STUDY_OSS20B_NV2"
     STUDY_GEMMA31B_NV2 = "STUDY_GEMMA31B_NV2"
+    STUDY_GEMMA31B_GG = "STUDY_GEMMA31B_GG"
     STUDY_MISTRAL4_NV2 = "STUDY_MISTRAL4_NV2"
     """The hosted study models through the standby NVIDIA key."""
 

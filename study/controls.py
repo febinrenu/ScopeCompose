@@ -313,6 +313,40 @@ def hosted(model_key: str, workers: int) -> int:
 
 HOSTED_COMPLETION = ("nemotron", "gemma31b", "oss20b")
 
+#: Gemma-4-31B's clean completion ran on the Gemini API after NVIDIA withdrew the model; its top-8
+#: baseline is asked again there, so the completion effect compares answers from one provider and the
+#: two providers' top-8 answers measure the provider change itself.
+GEMMA_TOP8_GOOGLE = "top8_google__gemma31b"
+
+
+def set_aside_gemma_nvidia() -> int:
+    """Move Gemma's NVIDIA-served ``qcclean`` answers (written before the withdrawal) to the provider
+    check, so the cell comes from one provider; they stay as NVIDIA-Google pairs. Returns the count."""
+    src = RUNS / "hosted" / "qcclean__gemma31b.jsonl"
+    if not src.exists():
+        return 0
+    lines = [ln for ln in src.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    old = [ln for ln in lines if json.loads(ln).get("served_by", "").startswith("nvidia")]
+    if not old:
+        return 0
+    dst = RUNS / "provider_check" / "qcclean__gemma31b_nvidia.jsonl"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with dst.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(old) + "\n")
+    keep = [ln for ln in lines if ln not in old]
+    src.write_text("".join(ln + "\n" for ln in keep), encoding="utf-8", newline="\n")
+    return len(old)
+
+
+def run_gemma_top8_google(*, workers: int = 1) -> dict:
+    from study.run import applicable
+
+    return run_messages(system="top8", cell=GEMMA_TOP8_GOOGLE, label="top8", sha=reader.prompts_sha(),
+                        model_key="gemma31b", qset="provider_check",
+                        build=lambda q, ev: reader.messages_for(q, ev), system_prompt=reader.SYSTEM,
+                        max_tokens=None, step="study_provider_check", workers=workers, use_cache=False,
+                        questions=applicable("top8", question_set("hosted")))
+
 
 def local2() -> int:
     from study import prompts
@@ -327,25 +361,33 @@ def local2() -> int:
     return 0
 
 
-def hosted2(workers: int) -> int:
-    """Repeat passes until complete, as ``hosted``."""
+def hosted2(workers: int, models: tuple[str, ...] = HOSTED_COMPLETION) -> int:
+    """Repeat passes until complete, as ``hosted``. Each job is isolated, so one
+    unavailable model never holds up the others."""
     from study import prompts, qualifier  # noqa: F401  (registers the completion systems)
     from study.run import run_cell
 
+    jobs = []
+    if "nemotron" in models:
+        jobs += [(f"demos{s}", lambda s=s: run_demos("nemotron", s, workers=workers)) for s in DEMO_SEEDS]
+        jobs += [("extract", lambda: prompts.run_variant("top8", "extract", "nemotron", workers=workers)),
+                 ("ejv", lambda: run_ejv("nemotron", workers=workers, system="top8"))]
+    jobs += [(f"qcclean__{m}", lambda m=m: run_cell("qcclean", m, "hosted", workers=workers)) for m in models]
+    if "gemma31b" in models:
+        moved = set_aside_gemma_nvidia()
+        if moved:
+            print(f"set aside {moved} NVIDIA-served gemma31b qcclean answers", file=sys.stderr, flush=True)
+        jobs.append((GEMMA_TOP8_GOOGLE, lambda: run_gemma_top8_google(workers=workers)))
     for _ in range(12):
         failed = 0
-        try:
-            jobs = [lambda s=s: run_demos("nemotron", s, workers=workers) for s in DEMO_SEEDS]
-            jobs += [lambda: prompts.run_variant("top8", "extract", "nemotron", workers=workers),
-                     lambda: run_ejv("nemotron", workers=workers, system="top8")]
-            jobs += [lambda m=m: run_cell("qcclean", m, "hosted", workers=workers) for m in HOSTED_COMPLETION]
-            for job in jobs:
+        for name, job in jobs:
+            try:
                 r = job()
                 failed += r.get("failed", 0)
                 print(json.dumps(r), flush=True)
-        except Exception as exc:  # noqa: BLE001
-            print(f"paused ({str(exc)[:120]})", file=sys.stderr, flush=True)
-            failed += 1
+            except Exception as exc:  # noqa: BLE001
+                print(f"{name} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
+                failed += 1
         if not failed:
             return 0
         time.sleep(120)
@@ -356,6 +398,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "show-demos"))
     ap.add_argument("--model", default="nemotron")
+    ap.add_argument("--models", nargs="+", choices=HOSTED_COMPLETION, default=list(HOSTED_COMPLETION),
+                    help="hosted2 only: the generators to finish")
     ap.add_argument("--workers", type=int, default=2)
     args = ap.parse_args(argv)
     if args.which == "show-demos":
@@ -366,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.which == "local2":
         return local2()
     if args.which == "hosted2":
-        return hosted2(args.workers)
+        return hosted2(args.workers, tuple(args.models))
     return local() if args.which == "local" else hosted(args.model, args.workers)
 
 
