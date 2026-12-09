@@ -1,0 +1,2030 @@
+{
+ "seed": 20261209,
+ "counts": {
+  "qwen7b": {
+   "gold": 1445,
+   "missed": 1142,
+   "no_candidate": 709
+  },
+  "llama8b": {
+   "gold": 1445,
+   "missed": 1182,
+   "no_candidate": 817
+  },
+  "oss20b": {
+   "gold": 365,
+   "missed": 288,
+   "no_candidate": 204
+  },
+  "gemma31b": {
+   "gold": 365,
+   "missed": 263,
+   "no_candidate": 207
+  },
+  "nemotron": {
+   "gold": 365,
+   "missed": 248,
+   "no_candidate": 192
+  }
+ },
+ "population_strata": {
+  "low": 815,
+  "nli_either": 117,
+  "token": 54,
+  "nli_mutual": 8
+ },
+ "population_by_model": {
+  "qwen7b": {
+   "low": 341,
+   "nli_either": 60,
+   "token": 26,
+   "nli_mutual": 6
+  },
+  "llama8b": {
+   "low": 305,
+   "nli_either": 38,
+   "token": 20,
+   "nli_mutual": 2
+  },
+  "oss20b": {
+   "low": 72,
+   "nli_either": 8,
+   "token": 4
+  },
+  "gemma31b": {
+   "low": 49,
+   "token": 3,
+   "nli_either": 4
+  },
+  "nemotron": {
+   "low": 48,
+   "token": 1,
+   "nli_either": 7
+  }
+ },
+ "items": [
+  {
+   "item": "P001",
+   "model": "qwen7b",
+   "qid": "train-661",
+   "gold": "<p>Your total bursary amount depends on your household income. This can be either your own income, your parents’ income, or that of your partner, spouse or civil partner.</p>",
+   "stated": "<h3>If your course starts on or after 1 August 2018</h3>",
+   "nli": [
+    0.001,
+    0.0001
+   ],
+   "token_f1": 0.1579,
+   "stratum": "low"
+  },
+  {
+   "item": "P002",
+   "model": "qwen7b",
+   "qid": "train-428",
+   "gold": "<li>axles (both)</li>",
+   "stated": "<p>Your vehicle must comply with the road vehicles regulations if you use it on the road.</p>",
+   "nli": [
+    0.9594,
+    0.0108
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P003",
+   "model": "qwen7b",
+   "qid": "train-418",
+   "gold": "<p>Certified copies cost £20 each.</p>",
+   "stated": "<p>Send an email to Intellectual Property Office (IPO) sales including:</p>",
+   "nli": [
+    0.0,
+    0.5086
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P004",
+   "model": "qwen7b",
+   "qid": "dev-177",
+   "gold": "<p>You need to make your claim to Connect Plus if it’s for M25 widening at:</p>",
+   "stated": "<p>You usually need to make your claim to the authority responsible for the road - this is:</p>",
+   "nli": [
+    0.0001,
+    0.0024
+   ],
+   "token_f1": 0.5,
+   "stratum": "token"
+  },
+  {
+   "item": "P005",
+   "model": "llama8b",
+   "qid": "train-1438",
+   "gold": "<li>there has been a change in your circumstances</li>",
+   "stated": "<p>You must apply for an administrative review within 14 days of your visa being cancelled or 7 days if you are detained. You need to do this from the UK.</p>",
+   "nli": [
+    0.0016,
+    0.0001
+   ],
+   "token_f1": 0.0526,
+   "stratum": "low"
+  },
+  {
+   "item": "P006",
+   "model": "qwen7b",
+   "qid": "train-977",
+   "gold": "<p>You’ll need to work out your gain to find out whether you need to pay Capital Gains Tax.</p>",
+   "stated": "<li>you gave them away as a gift to someone other than your spouse, civil partner or a charity</li>",
+   "nli": [
+    0.0011,
+    0.0021
+   ],
+   "token_f1": 0.1622,
+   "stratum": "low"
+  },
+  {
+   "item": "P007",
+   "model": "nemotron",
+   "qid": "train-863",
+   "gold": "<li>your home</li>",
+   "stated": "<li>sell your home</li>",
+   "nli": [
+    0.5833,
+    0.0037
+   ],
+   "token_f1": 0.8,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P008",
+   "model": "qwen7b",
+   "qid": "train-74",
+   "gold": "<li>give notice to your employers</li>",
+   "stated": "<li>your child’s due date or birth date</li>",
+   "nli": [
+    0.0055,
+    0.565
+   ],
+   "token_f1": 0.1538,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P009",
+   "model": "llama8b",
+   "qid": "dev-138",
+   "gold": "<p>Your limited company usually pays Corporation Tax on the profit (‘chargeable gain’) from selling or disposing of an asset.</p>",
+   "stated": "<li>limited companies</li>",
+   "nli": [
+    0.0045,
+    0.791
+   ],
+   "token_f1": 0.0952,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P010",
+   "model": "qwen7b",
+   "qid": "dev-18",
+   "gold": "<li>donor’s aunts and uncles (full brothers or sisters of a parent of the donor)</li>",
+   "stated": "<li>the donor</li>",
+   "nli": [
+    0.9861,
+    0.9622
+   ],
+   "token_f1": 0.2353,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P011",
+   "model": "llama8b",
+   "qid": "train-1599",
+   "gold": "<li>protection in court if you need to give evidence</li>",
+   "stated": "<p>You’re the victim of a serious crime if it was:</p>",
+   "nli": [
+    0.0278,
+    0.0002
+   ],
+   "token_f1": 0.2,
+   "stratum": "low"
+  },
+  {
+   "item": "P012",
+   "model": "qwen7b",
+   "qid": "train-1394",
+   "gold": "<p>Your onward flight must be within 48 hours of your arrival in the UK.</p>",
+   "stated": "<h2>Apply</h2>",
+   "nli": [
+    0.0001,
+    0.0029
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P013",
+   "model": "llama8b",
+   "qid": "train-1955",
+   "gold": "<p>You need a licensed sponsor to give you a certificate of sponsorship before you can apply to work in the UK.</p>",
+   "stated": "<li>enough money to support yourself in the UK - you’ll usually need to have at least £1,270 available (unless you’re exempt)</li>",
+   "nli": [
+    0.0002,
+    0.0003
+   ],
+   "token_f1": 0.3636,
+   "stratum": "token"
+  },
+  {
+   "item": "P014",
+   "model": "qwen7b",
+   "qid": "train-108",
+   "gold": "<p>If you have other children who are entitled to Child Benefit, you’ll get £14 for each child.</p>",
+   "stated": "<p>If your child is under 12 and you’re not working or do not earn enough to pay National Insurance contributions, Child Benefit can give you National Insurance credits.</p>",
+   "nli": [
+    0.0002,
+    0.0082
+   ],
+   "token_f1": 0.2979,
+   "stratum": "low"
+  },
+  {
+   "item": "P015",
+   "model": "qwen7b",
+   "qid": "train-428",
+   "gold": "<p>A rebuilt vehicle can keep its original registration number if you can prove you’ve used:</p>",
+   "stated": "<h2>Get a vehicle registration number</h2>",
+   "nli": [
+    0.0012,
+    0.1301
+   ],
+   "token_f1": 0.381,
+   "stratum": "token"
+  },
+  {
+   "item": "P016",
+   "model": "qwen7b",
+   "qid": "train-1955",
+   "gold": "<p>You need a licensed sponsor to give you a certificate of sponsorship before you can apply to work in the UK.</p>",
+   "stated": "<p>You will need to have had the money available for at least 28 days in a row. Day 28 must be within 31 days of applying for this visa.</p>",
+   "nli": [
+    0.0007,
+    0.0041
+   ],
+   "token_f1": 0.28,
+   "stratum": "low"
+  },
+  {
+   "item": "P017",
+   "model": "gemma31b",
+   "qid": "train-1599",
+   "gold": "<li>protection in court if you need to give evidence</li>",
+   "stated": "<li>are the victim of a serious crime</li>",
+   "nli": [
+    0.0044,
+    0.0014
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P018",
+   "model": "qwen7b",
+   "qid": "train-1351",
+   "gold": "<p>If your application was refused, you must apply for an administrative review within 14 days of getting the decision.</p>",
+   "stated": "<h2>Apply for administrative review</h2>",
+   "nli": [
+    0.0001,
+    0.0404
+   ],
+   "token_f1": 0.3478,
+   "stratum": "token"
+  },
+  {
+   "item": "P019",
+   "model": "llama8b",
+   "qid": "train-468",
+   "gold": "<li>Toyota iQ</li>",
+   "stated": "<p>The examiner will do an additional clean of some surfaces.</p>",
+   "nli": [
+    0.9543,
+    0.0086
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P020",
+   "model": "qwen7b",
+   "qid": "train-1864",
+   "gold": "<h2>Rates from 1 October 2021</h2>",
+   "stated": "<p>The SDLT thresholds will be:</p>",
+   "nli": [
+    0.0003,
+    0.0107
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P021",
+   "model": "qwen7b",
+   "qid": "train-230",
+   "gold": "<li>you’ve been granted refugee status or humanitarian protection and you have a child or children from before you arrived in the UK</li>",
+   "stated": "<li>you’re expecting your first child, or you’re expecting a multiple birth (such as twins) and have children already</li>",
+   "nli": [
+    0.0035,
+    0.0017
+   ],
+   "token_f1": 0.3721,
+   "stratum": "token"
+  },
+  {
+   "item": "P022",
+   "model": "llama8b",
+   "qid": "train-1394",
+   "gold": "<p>Your onward flight must be within 48 hours of your arrival in the UK.</p>",
+   "stated": "<p>Apply for a Visitor in Transit visa if you’ll be going through UK border control but leaving the UK within 48 hours.</p>",
+   "nli": [
+    0.1859,
+    0.0045
+   ],
+   "token_f1": 0.3784,
+   "stratum": "token"
+  },
+  {
+   "item": "P023",
+   "model": "llama8b",
+   "qid": "train-84",
+   "gold": "<p>You and your spouse must fill in a statutory declaration saying you both agree to stay married.</p>",
+   "stated": "<p>If your marriage is registered in England, Wales or Northern Ireland and you have an interim certificate, you’ll only get a full certificate once you end your marriage.</p>",
+   "nli": [
+    0.0001,
+    0.0001
+   ],
+   "token_f1": 0.2609,
+   "stratum": "low"
+  },
+  {
+   "item": "P024",
+   "model": "llama8b",
+   "qid": "train-579",
+   "gold": "<p>If the employee cannot do their job because there are no reasonable adjustments that can be made, it may be fair for you to dismiss them, even if they’re disabled.</p>",
+   "stated": "<li>work out whether or not they’re disabled and make any reasonable adjustments to help them do their job</li>",
+   "nli": [
+    0.0001,
+    0.0011
+   ],
+   "token_f1": 0.4,
+   "stratum": "token"
+  },
+  {
+   "item": "P025",
+   "model": "qwen7b",
+   "qid": "train-1596",
+   "gold": "<p>If you’re a sole trader and you already have a UTR, you can register for CIS online. You’ll need the Government Gateway user ID and password you used when you registered for Self Assessment (or another government service).</p>",
+   "stated": "<h2>Register as a sole trader</h2>",
+   "nli": [
+    0.001,
+    0.9856
+   ],
+   "token_f1": 0.1778,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P026",
+   "model": "llama8b",
+   "qid": "train-1194",
+   "gold": "<li>you disagree with the reasons for the decision</li>",
+   "stated": "<p>You need to ask for mandatory reconsideration within one month of the date of the decision.</p>",
+   "nli": [
+    0.0004,
+    0.0001
+   ],
+   "token_f1": 0.4167,
+   "stratum": "token"
+  },
+  {
+   "item": "P027",
+   "model": "qwen7b",
+   "qid": "train-888",
+   "gold": "<li>legal ownership of the property if your equity is £1,000 or more</li>",
+   "stated": "<p>You might be able to stop or delay the sale of your home if, for example:</p>",
+   "nli": [
+    0.0002,
+    0.0044
+   ],
+   "token_f1": 0.3448,
+   "stratum": "token"
+  },
+  {
+   "item": "P028",
+   "model": "qwen7b",
+   "qid": "train-1864",
+   "gold": "<p>The current SDLT threshold for residential properties is £500,000. This changes on 1 July 2021.</p>",
+   "stated": "<p>The SDLT thresholds will be:</p>",
+   "nli": [
+    0.0001,
+    0.0004
+   ],
+   "token_f1": 0.1905,
+   "stratum": "low"
+  },
+  {
+   "item": "P029",
+   "model": "qwen7b",
+   "qid": "train-1989",
+   "gold": "<p>You can apply to add your children to your Registered Traveller membership if you have 29 days or more left on it.</p>",
+   "stated": "<p>Your child must:</p>",
+   "nli": [
+    0.0001,
+    0.0009
+   ],
+   "token_f1": 0.08,
+   "stratum": "low"
+  },
+  {
+   "item": "P030",
+   "model": "llama8b",
+   "qid": "train-34",
+   "gold": "<p>They must have had these difficulties for at least 3 months and expect them to last for at least 6 months. If they’re terminally ill (that is, not expected to live more than 6 months), they do not need to have had these difficulties for 3 months.</p>",
+   "stated": "<li>have lived in Great Britain for at least 6 of the last 12 months, if over 3 years old</li>",
+   "nli": [
+    0.0001,
+    0.0002
+   ],
+   "token_f1": 0.2687,
+   "stratum": "low"
+  },
+  {
+   "item": "P031",
+   "model": "qwen7b",
+   "qid": "train-1827",
+   "gold": "<p>If there’s a break clause in the tenancy agreement, you can give your tenants notice after this. However, you do not have a guaranteed right to possession during the first 6 months of the tenancy.</p>",
+   "stated": "<li>the date they must leave is at least 6 months after the original tenancy began (the one they signed on first moving in)</li>",
+   "nli": [
+    0.0004,
+    0.0003
+   ],
+   "token_f1": 0.3051,
+   "stratum": "low"
+  },
+  {
+   "item": "P032",
+   "model": "llama8b",
+   "qid": "train-229",
+   "gold": "<li>a Higher National Diploma (HND)</li>",
+   "stated": "<tr>Disabilities or long-term health condition | A copy of a report or letter from your doctor or consultant - you can also fill in the disability evidence form (PDF, 65KB)</tr>",
+   "nli": [
+    0.5623,
+    0.0006
+   ],
+   "token_f1": 0.0588,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P033",
+   "model": "nemotron",
+   "qid": "train-1958",
+   "gold": "<tr>VAT invoice issued | Date of invoice</tr>",
+   "stated": "<p>There are different tax point rules for:</p>",
+   "nli": [
+    0.0045,
+    0.9529
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P034",
+   "model": "oss20b",
+   "qid": "train-1410",
+   "gold": "<p>To benefit as a couple, you (as the lower earner) must normally have an income below your Personal Allowance - this is usually £12,570.</p>",
+   "stated": "<li>you’re married or in a civil partnership</li>",
+   "nli": [
+    0.0002,
+    0.0013
+   ],
+   "token_f1": 0.125,
+   "stratum": "low"
+  },
+  {
+   "item": "P035",
+   "model": "oss20b",
+   "qid": "train-1467",
+   "gold": "<li>labour agency</li>",
+   "stated": "<li>you pay subcontractors to do construction work</li>",
+   "nli": [
+    0.0117,
+    0.0049
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P036",
+   "model": "qwen7b",
+   "qid": "train-1373",
+   "gold": "<p>You may be able to continue living in the property for longer, for example during an ongoing dispute about who owns what, if a court has made a ‘continuation order’ allowing you to do this.</p>",
+   "stated": "<li>the property is registered</li>",
+   "nli": [
+    0.0005,
+    0.0267
+   ],
+   "token_f1": 0.1026,
+   "stratum": "low"
+  },
+  {
+   "item": "P037",
+   "model": "qwen7b",
+   "qid": "train-6",
+   "gold": "<p>You cannot amend your will after it’s been signed and witnessed. The only way you can change a will is by making an official alteration called a codicil.</p>",
+   "stated": "<p>Your new will should explain that it revokes (officially cancels) all previous wills and codicils. You should destroy your old will by burning it or tearing it up.</p>",
+   "nli": [
+    0.1169,
+    0.0001
+   ],
+   "token_f1": 0.2456,
+   "stratum": "low"
+  },
+  {
+   "item": "P038",
+   "model": "llama8b",
+   "qid": "train-468",
+   "gold": "<li>VW Beetle convertible</li>",
+   "stated": "<p>The examiner will do an additional clean of some surfaces.</p>",
+   "nli": [
+    0.9729,
+    0.004
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P039",
+   "model": "llama8b",
+   "qid": "train-951",
+   "gold": "<p>If you get shares through a Share Incentive Plan (SIP) and keep them in the plan for 5 years you will not pay Income Tax or National Insurance on their value.</p>",
+   "stated": "<h1>Share Incentive Plans (SIPs)</h1>",
+   "nli": [
+    0.0002,
+    0.9138
+   ],
+   "token_f1": 0.1143,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P040",
+   "model": "llama8b",
+   "qid": "train-1119",
+   "gold": "<li>make a unique contribution to the UK labour market, for example you’re internationally renowned or are required for continuity</li>",
+   "stated": "<li>certificate of sponsorship reference number</li>",
+   "nli": [
+    0.0019,
+    0.0089
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P041",
+   "model": "llama8b",
+   "qid": "train-1206",
+   "gold": "<li>Apply to take the registration number off the vehicle if you want to keep it.</li>",
+   "stated": "<li>Tell DVLA you’ve taken your vehicle to an ATF.</li>",
+   "nli": [
+    0.004,
+    0.0006
+   ],
+   "token_f1": 0.24,
+   "stratum": "low"
+  },
+  {
+   "item": "P042",
+   "model": "llama8b",
+   "qid": "dev-177",
+   "gold": "<li>your local council for local roads</li>",
+   "stated": "<li>Check Part I claims notices for roads that are open for claims.</li>",
+   "nli": [
+    0.0023,
+    0.0028
+   ],
+   "token_f1": 0.2222,
+   "stratum": "low"
+  },
+  {
+   "item": "P043",
+   "model": "qwen7b",
+   "qid": "train-1636",
+   "gold": "<p>You can get a refund if you paid fees at an Employment Tribunal or Employment Appeals Tribunal between 29 July 2013 and 26 July 2017.</p>",
+   "stated": "<p>You can apply online if:</p>",
+   "nli": [
+    0.0159,
+    0.0004
+   ],
+   "token_f1": 0.2,
+   "stratum": "low"
+  },
+  {
+   "item": "P044",
+   "model": "llama8b",
+   "qid": "dev-162",
+   "gold": "<li>be set up with a formal constitution, known as a governing document</li>",
+   "stated": "<li>be set up and provide facilities in the UK, the EU, Iceland, Liechtenstein or Norway (but in one country only)</li>",
+   "nli": [
+    0.0011,
+    0.0
+   ],
+   "token_f1": 0.1875,
+   "stratum": "low"
+  },
+  {
+   "item": "P045",
+   "model": "llama8b",
+   "qid": "train-1598",
+   "gold": "<li>are barred from working with children</li>",
+   "stated": "<li>an enhanced criminal record check with barred lists from the Disclosure and Barring Service (DBS) - you must get the right criminal record check</li>",
+   "nli": [
+    0.0002,
+    0.052
+   ],
+   "token_f1": 0.2069,
+   "stratum": "low"
+  },
+  {
+   "item": "P046",
+   "model": "qwen7b",
+   "qid": "train-1494",
+   "gold": "<li>charge low prices that do not cover your costs so you drive out competitors</li>",
+   "stated": "<p>You may:</p>",
+   "nli": [
+    0.0001,
+    0.599
+   ],
+   "token_f1": 0.125,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P047",
+   "model": "llama8b",
+   "qid": "dev-46",
+   "gold": "<li>you have a full driving licence</li>",
+   "stated": "<p>If you have type 1 diabetes there will be restrictions on what activities you can do. Contact crsenquiries@mcga.gov.uk to find out if you can apply.</p>",
+   "nli": [
+    0.0001,
+    0.0003
+   ],
+   "token_f1": 0.1176,
+   "stratum": "low"
+  },
+  {
+   "item": "P048",
+   "model": "qwen7b",
+   "qid": "train-863",
+   "gold": "<li>buy-to-let properties</li>",
+   "stated": "<p>If your combined capital gains are over your allowance for the year you’ll have to report and pay Capital Gains Tax.</p>",
+   "nli": [
+    0.008,
+    0.0015
+   ],
+   "token_f1": 0.0769,
+   "stratum": "low"
+  },
+  {
+   "item": "P049",
+   "model": "qwen7b",
+   "qid": "train-851",
+   "gold": "<p>You do not need to get approval yourself if you use someone registered with a competent person scheme.</p>",
+   "stated": "<p>Without approval you will not have the certificates of compliance you may need when you want to sell your home.</p>",
+   "nli": [
+    0.0001,
+    0.0001
+   ],
+   "token_f1": 0.3158,
+   "stratum": "low"
+  },
+  {
+   "item": "P050",
+   "model": "llama8b",
+   "qid": "train-51",
+   "gold": "<p>You need to qualify to get the fuel allowance through the National Concessionary Fuel Scheme (NCFS), and you can only get the cash allowance if you’re already getting fuel through the scheme.</p>",
+   "stated": "<p>You might be eligible for the National Concessionary Fuel Scheme (NCFS) if you’re:</p>",
+   "nli": [
+    0.0002,
+    0.2009
+   ],
+   "token_f1": 0.4255,
+   "stratum": "token"
+  },
+  {
+   "item": "P051",
+   "model": "qwen7b",
+   "qid": "train-186",
+   "gold": "<p>Once you earn £60,000 you lose all of your benefit through tax.</p>",
+   "stated": "<p>You can get Child Benefit if your (or your partner’s) individual income is over £50,000, but you may be taxed on the benefit. This is known as the High Income Child Benefit Tax Charge.</p>",
+   "nli": [
+    0.0001,
+    0.0006
+   ],
+   "token_f1": 0.2449,
+   "stratum": "low"
+  },
+  {
+   "item": "P052",
+   "model": "qwen7b",
+   "qid": "train-1622",
+   "gold": "<p>If you do not know when your vehicle was built, but it was first registered before 8 January 1981, you can still apply to stop paying vehicle tax.</p>",
+   "stated": "<p>You can apply for these vehicles to be made exempt:</p>",
+   "nli": [
+    0.0008,
+    0.6435
+   ],
+   "token_f1": 0.2105,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P053",
+   "model": "oss20b",
+   "qid": "train-1394",
+   "gold": "<p>You need to provide evidence that you’re allowed to enter the country you’re travelling to, such as a:</p>",
+   "stated": "<p>You’ll need to apply for a Standard Visitor visa if:</p>",
+   "nli": [
+    0.0039,
+    0.0004
+   ],
+   "token_f1": 0.2581,
+   "stratum": "low"
+  },
+  {
+   "item": "P054",
+   "model": "gemma31b",
+   "qid": "train-1375",
+   "gold": "<p>If you have not paid the right amount at the end of the tax year, HMRC will send you a P800 or a Simple Assessment tax calculation.</p>",
+   "stated": "<p>You will not get a P800 or Simple Assessment if you’re registered for Self Assessment. Your bill will be adjusted automatically if you’ve underpaid or overpaid tax.</p>",
+   "nli": [
+    0.0003,
+    0.0002
+   ],
+   "token_f1": 0.3929,
+   "stratum": "token"
+  },
+  {
+   "item": "P055",
+   "model": "llama8b",
+   "qid": "train-1043",
+   "gold": "<p>If you have one of these, your landlord must usually give you ‘notice to quit’ - they must do this in a certain way depending on your type of tenancy agreement and its terms.</p>",
+   "stated": "<p>If you were given notice between 29 August 2020 and 31 May 2021, your landlord must have given you 6 months to leave the property</p>",
+   "nli": [
+    0.0004,
+    0.0002
+   ],
+   "token_f1": 0.3448,
+   "stratum": "token"
+  },
+  {
+   "item": "P056",
+   "model": "llama8b",
+   "qid": "train-468",
+   "gold": "<li>BMW Mini convertible</li>",
+   "stated": "<p>The examiner will do an additional clean of some surfaces.</p>",
+   "nli": [
+    0.8779,
+    0.0077
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P057",
+   "model": "qwen7b",
+   "qid": "train-10",
+   "gold": "<li>intend to apply for a parental order</li>",
+   "stated": "<p>To get Statutory Adoption Leave, you must:</p>",
+   "nli": [
+    0.0176,
+    0.0201
+   ],
+   "token_f1": 0.1429,
+   "stratum": "low"
+  },
+  {
+   "item": "P058",
+   "model": "llama8b",
+   "qid": "dev-30",
+   "gold": "<p>If your child’s placement plan does not tell you what level of delegated authority you have you should contact your fostering service to find out.</p>",
+   "stated": "<p>You may not have the right to give consent to medical treatment. Check your child placement plan to find out if you have the authority to let your foster child have:</p>",
+   "nli": [
+    0.001,
+    0.0098
+   ],
+   "token_f1": 0.4912,
+   "stratum": "token"
+  },
+  {
+   "item": "P059",
+   "model": "qwen7b",
+   "qid": "train-2071",
+   "gold": "<p>You must have spent no more than 180 days outside the UK in any 12 months.</p>",
+   "stated": "<li>lived in the UK for 3 years using an Innovator visa - you cannot include time spent in the UK using any other visa</li>",
+   "nli": [
+    0.0004,
+    0.0001
+   ],
+   "token_f1": 0.3077,
+   "stratum": "low"
+  },
+  {
+   "item": "P060",
+   "model": "llama8b",
+   "qid": "train-511",
+   "gold": "<p>Tell the Driver and Vehicle Standards Agency (DVSA) if you’re not happy with how the manufacturer is dealing with your report.</p>",
+   "stated": "<p>If you find a serious defect that affects the safety of your vehicle, one of its parts, or an accessory, report it to the manufacturer immediately.</p>",
+   "nli": [
+    0.0001,
+    0.0002
+   ],
+   "token_f1": 0.3333,
+   "stratum": "token"
+  },
+  {
+   "item": "P061",
+   "model": "qwen7b",
+   "qid": "train-1955",
+   "gold": "<li>be paid the minimum salary as set by Equity, PACT or BECTU (except for models, musicians or circuses)</li>",
+   "stated": "<p>Read the guidance on financial evidence for more information about the money you need and how to prove it.</p>",
+   "nli": [
+    0.9757,
+    0.0017
+   ],
+   "token_f1": 0.1081,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P062",
+   "model": "llama8b",
+   "qid": "train-2043",
+   "gold": "<p>While you were a member of a contracted-out workplace pension you did not contribute to the Additional State Pension. In some cases, you could get the Second State Pension even if you did not contribute, for example if your earnings were low.</p>",
+   "stated": "<p>You could only contract out of the Additional State Pension if your employer ran a contracted-out pension scheme. Check with them.</p>",
+   "nli": [
+    0.0002,
+    0.0015
+   ],
+   "token_f1": 0.4,
+   "stratum": "token"
+  },
+  {
+   "item": "P063",
+   "model": "oss20b",
+   "qid": "train-2050",
+   "gold": "<li>trade union membership card</li>",
+   "stated": "<li>passport or travel document</li>",
+   "nli": [
+    0.0001,
+    0.3954
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P064",
+   "model": "qwen7b",
+   "qid": "train-1694",
+   "gold": "<li>you can make decisions about the case in a fair and competent way</li>",
+   "stated": "<p>The court will check you’re suitable by making sure:</p>",
+   "nli": [
+    0.0015,
+    0.0003
+   ],
+   "token_f1": 0.1739,
+   "stratum": "low"
+  },
+  {
+   "item": "P065",
+   "model": "qwen7b",
+   "qid": "train-1586",
+   "gold": "<p>75% (by value of shares) of shareholders must agree to the winding-up to pass a ‘winding-up resolution’.</p>",
+   "stated": "<p>To pass a resolution for members’ voluntary liquidation, you must:</p>",
+   "nli": [
+    0.0008,
+    0.9708
+   ],
+   "token_f1": 0.3448,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P066",
+   "model": "llama8b",
+   "qid": "train-235",
+   "gold": "<li>qualify for student finance from Student Finance England</li>",
+   "stated": "<p>Your course must be in the UK and one of the following:</p>",
+   "nli": [
+    0.0058,
+    0.0024
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P067",
+   "model": "llama8b",
+   "qid": "train-122",
+   "gold": "<p>You might still be able to get SMI if you apply for one of the qualifying benefits but cannot get it because your income is too high. You’ll then be treated as getting the benefit you applied for.</p>",
+   "stated": "<p>You usually need to be getting, or treated as getting, a qualifying benefit to get SMI.</p>",
+   "nli": [
+    0.0008,
+    0.0347
+   ],
+   "token_f1": 0.3636,
+   "stratum": "token"
+  },
+  {
+   "item": "P068",
+   "model": "llama8b",
+   "qid": "train-1851",
+   "gold": "<p>You get a 35% discount if you’ve been a public sector tenant for between 3 and 5 years.</p>",
+   "stated": "<li>in the last 10 years - if your landlord built or acquired your home before 2 April 2012</li>",
+   "nli": [
+    0.0001,
+    0.0003
+   ],
+   "token_f1": 0.1111,
+   "stratum": "low"
+  },
+  {
+   "item": "P069",
+   "model": "llama8b",
+   "qid": "train-118",
+   "gold": "<li>income-based Jobseeker’s Allowance</li>",
+   "stated": "<p>You usually qualify for the grant if both of the following apply:</p>",
+   "nli": [
+    0.0006,
+    0.0002
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P070",
+   "model": "qwen7b",
+   "qid": "dev-18",
+   "gold": "<li>widow or widower or surviving civil partner of the donor’s child</li>",
+   "stated": "<li>the donor</li>",
+   "nli": [
+    0.0019,
+    0.9864
+   ],
+   "token_f1": 0.2857,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P071",
+   "model": "qwen7b",
+   "qid": "dev-18",
+   "gold": "<li>donor’s husband, wife or civil partner</li>",
+   "stated": "<li>the donor</li>",
+   "nli": [
+    0.7301,
+    0.9951
+   ],
+   "token_f1": 0.2222,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P072",
+   "model": "qwen7b",
+   "qid": "train-955",
+   "gold": "<p>You usually pay tax if your pension pots are worth more than the lifetime allowance. This is currently £1,073,100.</p>",
+   "stated": "<p>You usually pay tax if savings in your pension pots go above:</p>",
+   "nli": [
+    0.0002,
+    0.0044
+   ],
+   "token_f1": 0.4848,
+   "stratum": "token"
+  },
+  {
+   "item": "P073",
+   "model": "llama8b",
+   "qid": "train-1212",
+   "gold": "<p>Staff aged 16 or 17 cannot work between midnight and 4am.</p>",
+   "stated": "<p>They usually cannot work between 10pm and 6am (this can be changed to not working between 11pm and 7am, by contract) but there are exceptions if they work in:</p>",
+   "nli": [
+    0.0011,
+    0.0006
+   ],
+   "token_f1": 0.2,
+   "stratum": "low"
+  },
+  {
+   "item": "P074",
+   "model": "qwen7b",
+   "qid": "train-447",
+   "gold": "<li>on a Community Learning course</li>",
+   "stated": "<li>19 or over</li>",
+   "nli": [
+    0.2196,
+    0.8767
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P075",
+   "model": "qwen7b",
+   "qid": "train-655",
+   "gold": "<li>give you the correct notice including a declaration that their partner meets the employment and income requirements which allow your employee to get SPL</li>",
+   "stated": "<p>They can get ShPP if they’re an employee and one of the following applies:</p>",
+   "nli": [
+    0.0018,
+    0.9845
+   ],
+   "token_f1": 0.2051,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P076",
+   "model": "llama8b",
+   "qid": "train-1586",
+   "gold": "<p>You must call a meeting of shareholders and ask them to vote.</p>",
+   "stated": "<p>To pass a resolution for members’ voluntary liquidation, you must:</p>",
+   "nli": [
+    0.0007,
+    0.0001
+   ],
+   "token_f1": 0.3636,
+   "stratum": "token"
+  },
+  {
+   "item": "P077",
+   "model": "llama8b",
+   "qid": "train-1914",
+   "gold": "<li>you’ve been offered a job within a faith community (for example as a minister of religion, missionary, or member of a religious order) in the UK</li>",
+   "stated": "<li>you’ve been in the UK with a valid visa for at least 12 months</li>",
+   "nli": [
+    0.004,
+    0.001
+   ],
+   "token_f1": 0.381,
+   "stratum": "token"
+  },
+  {
+   "item": "P078",
+   "model": "qwen7b",
+   "qid": "train-1444",
+   "gold": "<h2>If you cannot apply online</h2>",
+   "stated": "<p>You cannot apply if you’ve booked a flight to leave the UK in the next 7 days.</p>",
+   "nli": [
+    0.0027,
+    0.0002
+   ],
+   "token_f1": 0.3478,
+   "stratum": "token"
+  },
+  {
+   "item": "P079",
+   "model": "qwen7b",
+   "qid": "train-449",
+   "gold": "<li>non-commercial carriage of passengers or goods</li>",
+   "stated": "<li>driving within 62 miles (100 kilometres) of your base - but the vehicle cannot be carrying passengers or goods, and driving a lorry, bus or coach cannot be your main job</li>",
+   "nli": [
+    0.1831,
+    0.007
+   ],
+   "token_f1": 0.2162,
+   "stratum": "low"
+  },
+  {
+   "item": "P080",
+   "model": "qwen7b",
+   "qid": "train-86",
+   "gold": "<p>Your claim may be challenged at the hearing if someone gets a copy of the claim form or sees the advert.</p>",
+   "stated": "<li>child</li>",
+   "nli": [
+    0.0011,
+    0.9478
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P081",
+   "model": "qwen7b",
+   "qid": "train-117",
+   "gold": "<li>be studying on a course that lasts at least a year</li>",
+   "stated": "<li>be an undergraduate or postgraduate student (including Open University or distance learning)</li>",
+   "nli": [
+    0.0006,
+    0.001
+   ],
+   "token_f1": 0.087,
+   "stratum": "low"
+  },
+  {
+   "item": "P082",
+   "model": "qwen7b",
+   "qid": "train-2286",
+   "gold": "<li>a ‘proof of identity’ form if you are not a legal professional, such as a conveyancer</li>",
+   "stated": "<p>Contact HM Land Registry if you’re unsure which form you need.</p>",
+   "nli": [
+    0.0431,
+    0.0003
+   ],
+   "token_f1": 0.2143,
+   "stratum": "low"
+  },
+  {
+   "item": "P083",
+   "model": "nemotron",
+   "qid": "train-1948",
+   "gold": "<p>You can also stay for the length of time on your certificate of sponsorship plus 14 days, whichever is shorter.</p>",
+   "stated": "<li>12 months, if you’re doing work experience</li>",
+   "nli": [
+    0.0003,
+    0.0006
+   ],
+   "token_f1": 0.0714,
+   "stratum": "low"
+  },
+  {
+   "item": "P084",
+   "model": "qwen7b",
+   "qid": "train-447",
+   "gold": "<li>getting student finance for higher education</li>",
+   "stated": "<li>studying at a learning provider funded by the Education and Skills Funding Agency (check with your college)</li>",
+   "nli": [
+    0.9747,
+    0.0047
+   ],
+   "token_f1": 0.087,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P085",
+   "model": "llama8b",
+   "qid": "train-1614",
+   "gold": "<li>an insurance certificate or cover note (only in Northern Ireland)</li>",
+   "stated": "<h3>Lorries and buses</h3>",
+   "nli": [
+    0.0003,
+    0.0314
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P086",
+   "model": "llama8b",
+   "qid": "train-118",
+   "gold": "<li>Working Tax Credit that includes a disability or severe disability element</li>",
+   "stated": "<p>You usually qualify for the grant if both of the following apply:</p>",
+   "nli": [
+    0.0006,
+    0.0003
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P087",
+   "model": "llama8b",
+   "qid": "train-1914",
+   "gold": "<li>have tuberculosis test results if you’re from a listed country</li>",
+   "stated": "<li>you’ve been in the UK with a valid visa for at least 12 months</li>",
+   "nli": [
+    0.0064,
+    0.0013
+   ],
+   "token_f1": 0.1538,
+   "stratum": "low"
+  },
+  {
+   "item": "P088",
+   "model": "llama8b",
+   "qid": "train-516",
+   "gold": "<p>You could also get a bursary if you either:</p>",
+   "stated": "<p>If you’re over 19, you’ll only be eligible for a discretionary bursary.</p>",
+   "nli": [
+    0.0001,
+    0.0002
+   ],
+   "token_f1": 0.4348,
+   "stratum": "token"
+  },
+  {
+   "item": "P089",
+   "model": "qwen7b",
+   "qid": "train-1635",
+   "gold": "<h3>Forcing them to pay if you’re in England or Wales</h3>",
+   "stated": "<p>If you do not get your payment, contact them to find out why.</p>",
+   "nli": [
+    0.0001,
+    0.0004
+   ],
+   "token_f1": 0.3333,
+   "stratum": "token"
+  },
+  {
+   "item": "P090",
+   "model": "qwen7b",
+   "qid": "train-1082",
+   "gold": "<li>you registered for VAT as a business division in the last 24 months</li>",
+   "stated": "<li>you’re a VAT-registered business</li>",
+   "nli": [
+    0.0293,
+    0.9915
+   ],
+   "token_f1": 0.5263,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P091",
+   "model": "qwen7b",
+   "qid": "train-1864",
+   "gold": "<h2>Rates from 8 July 2020 to 30 June 2021</h2>",
+   "stated": "<p>The SDLT thresholds will be:</p>",
+   "nli": [
+    0.0009,
+    0.012
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P092",
+   "model": "oss20b",
+   "qid": "train-118",
+   "gold": "<li>Working Tax Credit that includes a disability or severe disability element</li>",
+   "stated": "<li>you’re expecting your first child, or you’re expecting a multiple birth (such as twins) and have children already</li>",
+   "nli": [
+    0.005,
+    0.0008
+   ],
+   "token_f1": 0.129,
+   "stratum": "low"
+  },
+  {
+   "item": "P093",
+   "model": "gemma31b",
+   "qid": "train-449",
+   "gold": "<p>You do not need the full Driver Certificate of Professional Competence (CPC) qualification if you’re using the vehicle for:</p>",
+   "stated": "<li>get a professional driving qualification called the Driver Certificate of Professional Competence (CPC)</li>",
+   "nli": [
+    0.0008,
+    0.5278
+   ],
+   "token_f1": 0.4848,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P094",
+   "model": "qwen7b",
+   "qid": "train-186",
+   "gold": "<li>under 16</li>",
+   "stated": "<p>If your partner’s income is also over £50,000 but yours is higher, you’re responsible for paying the tax charge. You need to fill in a Self Assessment tax return each tax year and pay what you owe.</p>",
+   "nli": [
+    0.0002,
+    0.001
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P095",
+   "model": "llama8b",
+   "qid": "train-1846",
+   "gold": "<p>You may not need to register a canoe with the navigation authority if you’re a member of British Canoeing.</p>",
+   "stated": "<li>insurance</li>",
+   "nli": [
+    0.0001,
+    0.0001
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P096",
+   "model": "qwen7b",
+   "qid": "train-1432",
+   "gold": "<p>If it’s not a QROPS, your UK pension scheme may refuse to make the transfer, or you’ll have to pay at least 40% tax on the transfer.</p>",
+   "stated": "<h3>You transfer to a QROPS based outside the UK, Gibraltar or the EEA</h3>",
+   "nli": [
+    0.0004,
+    0.0001
+   ],
+   "token_f1": 0.4286,
+   "stratum": "token"
+  },
+  {
+   "item": "P097",
+   "model": "qwen7b",
+   "qid": "train-1955",
+   "gold": "<li>certificate of sponsorship reference number</li>",
+   "stated": "<li>a certificate of sponsorship reference number</li>",
+   "nli": [
+    0.9965,
+    0.9971
+   ],
+   "token_f1": 0.9091,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P098",
+   "model": "oss20b",
+   "qid": "train-2008",
+   "gold": "<h3>If you reached State Pension age on or after 6 April 2016</h3>",
+   "stated": "<p>You cannot inherit your spouse or civil partner’s Additional State Pension if either:</p>",
+   "nli": [
+    0.0001,
+    0.0003
+   ],
+   "token_f1": 0.3846,
+   "stratum": "token"
+  },
+  {
+   "item": "P099",
+   "model": "qwen7b",
+   "qid": "train-313",
+   "gold": "<li>its income is at least £5,000 per year or it’s a charitable incorporated organisation (CIO)</li>",
+   "stated": "<li>Register as a charity if your annual income is over £5,000 or if you set up a charitable incorporated organisation (CIO).</li>",
+   "nli": [
+    0.9959,
+    0.9105
+   ],
+   "token_f1": 0.5128,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P100",
+   "model": "llama8b",
+   "qid": "train-169",
+   "gold": "<li>you have a certificate that says you’re blind or severely sight impaired (or a similar document from your doctor)</li>",
+   "stated": "<li>you’re registered with your local council as blind or severely sight impaired</li>",
+   "nli": [
+    0.0017,
+    0.0033
+   ],
+   "token_f1": 0.4848,
+   "stratum": "token"
+  },
+  {
+   "item": "P101",
+   "model": "nemotron",
+   "qid": "train-90",
+   "gold": "<p>You must also sign form SC6 if you’re adopting from overseas with a partner. This confirms you’re not taking paternity leave or pay.</p>",
+   "stated": "<p>To get Statutory Adoption Pay, you must:</p>",
+   "nli": [
+    0.0003,
+    0.0609
+   ],
+   "token_f1": 0.1875,
+   "stratum": "low"
+  },
+  {
+   "item": "P102",
+   "model": "llama8b",
+   "qid": "train-94",
+   "gold": "<li>be in Great Britain, a European Economic Area (EEA) country or Switzerland when you claim - there are some exceptions, such as family members of the Armed Forces</li>",
+   "stated": "<p>There are some exceptions to these conditions if the child is living in or coming from an EEA country or Switzerland.</p>",
+   "nli": [
+    0.0003,
+    0.972
+   ],
+   "token_f1": 0.4167,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P103",
+   "model": "qwen7b",
+   "qid": "train-1427",
+   "gold": "<tr>Personal Allowance | Up to £12,570 | 0%</tr>",
+   "stated": "<p>The standard Personal Allowance is £12,570, which is the amount of income you do not have to pay tax on.</p>",
+   "nli": [
+    0.0277,
+    0.0023
+   ],
+   "token_f1": 0.3571,
+   "stratum": "token"
+  },
+  {
+   "item": "P104",
+   "model": "llama8b",
+   "qid": "train-1076",
+   "gold": "<p>You cannot claim a tax reduction for any voluntary payments you make.</p>",
+   "stated": "<li>you or they were born before 6 April 1935</li>",
+   "nli": [
+    0.0018,
+    0.9443
+   ],
+   "token_f1": 0.0952,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P105",
+   "model": "llama8b",
+   "qid": "train-795",
+   "gold": "<p>The employee should give you proof within 21 days of the SMP start date. You can agree to accept it later if you want. You do not have to pay SMP if you have not received proof of the due date 13 weeks after the SMP start date.</p>",
+   "stated": "<p>You can refuse to pay SMP if your employee does not give you this notice and they do not give you a reasonable excuse.</p>",
+   "nli": [
+    0.0044,
+    0.0004
+   ],
+   "token_f1": 0.3611,
+   "stratum": "token"
+  },
+  {
+   "item": "P106",
+   "model": "qwen7b",
+   "qid": "train-1989",
+   "gold": "<li>have an eligible passport</li>",
+   "stated": "<p>Your child must:</p>",
+   "nli": [
+    0.0043,
+    0.05
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P107",
+   "model": "llama8b",
+   "qid": "train-1955",
+   "gold": "<p>You need to have a certificate of sponsorship from a licensed employer before you can apply to come to the UK to work.</p>",
+   "stated": "<li>enough money to support yourself in the UK - you’ll usually need to have at least £1,270 available (unless you’re exempt)</li>",
+   "nli": [
+    0.0002,
+    0.0002
+   ],
+   "token_f1": 0.3478,
+   "stratum": "token"
+  },
+  {
+   "item": "P108",
+   "model": "qwen7b",
+   "qid": "dev-18",
+   "gold": "<li>donor’s brothers and sisters (including half-brothers and half-sisters)</li>",
+   "stated": "<li>the donor</li>",
+   "nli": [
+    0.4817,
+    0.9807
+   ],
+   "token_f1": 0.1538,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P109",
+   "model": "qwen7b",
+   "qid": "train-58",
+   "gold": "<li>in writing within 2 months, if you’ve had a ‘standard’ or ‘complex’ hearing</li>",
+   "stated": "<li>in writing, if you did not have a hearing (the decision will be based on the appeal form and other paperwork)</li>",
+   "nli": [
+    0.0005,
+    0.0
+   ],
+   "token_f1": 0.3429,
+   "stratum": "token"
+  },
+  {
+   "item": "P110",
+   "model": "llama8b",
+   "qid": "train-1454",
+   "gold": "<li>change the number of shares the company has and their total value - this is your ‘share capital’ (the part of your company’s money that comes from shares)</li>",
+   "stated": "<li>changing your company’s share structure</li>",
+   "nli": [
+    0.0156,
+    0.9893
+   ],
+   "token_f1": 0.2353,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P111",
+   "model": "llama8b",
+   "qid": "train-1454",
+   "gold": "<li>change (‘denominate’) your shares into other currencies</li>",
+   "stated": "<li>changing your company’s share structure</li>",
+   "nli": [
+    0.0003,
+    0.0496
+   ],
+   "token_f1": 0.1538,
+   "stratum": "low"
+  },
+  {
+   "item": "P112",
+   "model": "qwen7b",
+   "qid": "train-1502",
+   "gold": "<p>You can apply for an ‘award of costs’ if anyone involved in your appeal has cost you money by behaving unreasonably, for example missing deadlines. You can have costs awarded against you too.</p>",
+   "stated": "<h1>When you can appeal</h1>",
+   "nli": [
+    0.9926,
+    0.9759
+   ],
+   "token_f1": 0.1622,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P113",
+   "model": "qwen7b",
+   "qid": "train-1197",
+   "gold": "<p>You might not get all or any of the money you’re owed.</p>",
+   "stated": "<li>be owed £750 or more</li>",
+   "nli": [
+    0.0003,
+    0.0001
+   ],
+   "token_f1": 0.2222,
+   "stratum": "low"
+  },
+  {
+   "item": "P114",
+   "model": "qwen7b",
+   "qid": "train-10",
+   "gold": "<li>give proof of the adoption or surrogacy</li>",
+   "stated": "<p>To get Statutory Adoption Leave, you must:</p>",
+   "nli": [
+    0.0028,
+    0.0175
+   ],
+   "token_f1": 0.1429,
+   "stratum": "low"
+  },
+  {
+   "item": "P115",
+   "model": "gemma31b",
+   "qid": "train-1614",
+   "gold": "<li>an insurance certificate or cover note (only in Northern Ireland)</li>",
+   "stated": "<p>Use form V70 to change your vehicle’s tax class if the tax is not due to run out.</p>",
+   "nli": [
+    0.0006,
+    0.0004
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P116",
+   "model": "qwen7b",
+   "qid": "train-1956",
+   "gold": "<p>You can extend your visa for whichever is the shortest of:</p>",
+   "stated": "<p>You must be in the UK to extend your visa.</p>",
+   "nli": [
+    0.0019,
+    0.0001
+   ],
+   "token_f1": 0.4762,
+   "stratum": "token"
+  },
+  {
+   "item": "P117",
+   "model": "qwen7b",
+   "qid": "train-94",
+   "gold": "<li>have lived in Great Britain for at least 6 of the last 12 months, if over 3 years old</li>",
+   "stated": "<li>they have difficulty getting about</li>",
+   "nli": [
+    0.9377,
+    0.0004
+   ],
+   "token_f1": 0.0833,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P118",
+   "model": "oss20b",
+   "qid": "train-482",
+   "gold": "<li>exchange your driver’s licence for a GB licence - you must have a code 95 entitlement on your non-GB licence to do this</li>",
+   "stated": "<p>If you have a code 95 entitlement on your licence, you can get a GB Driver CPC card by exchanging your licence for a GB licence.</p>",
+   "nli": [
+    0.8662,
+    0.0012
+   ],
+   "token_f1": 0.68,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P119",
+   "model": "qwen7b",
+   "qid": "train-1494",
+   "gold": "<li>it’s not affected by normal competitive restraints</li>",
+   "stated": "<p>You may:</p>",
+   "nli": [
+    0.0017,
+    0.0079
+   ],
+   "token_f1": 0.0,
+   "stratum": "low"
+  },
+  {
+   "item": "P120",
+   "model": "qwen7b",
+   "qid": "train-1868",
+   "gold": "<li>before the date the tree replacement notice comes into effect</li>",
+   "stated": "<li>within 28 days of the date on the council’s decision notice</li>",
+   "nli": [
+    0.0004,
+    0.0007
+   ],
+   "token_f1": 0.3636,
+   "stratum": "token"
+  },
+  {
+   "item": "P121",
+   "model": "qwen7b",
+   "qid": "train-1861",
+   "gold": "<li>you’re already acting on behalf of an owner as a ‘deputy’</li>",
+   "stated": "<li>you’re one of 2 or more owners of property or land</li>",
+   "nli": [
+    0.0078,
+    0.6393
+   ],
+   "token_f1": 0.25,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P122",
+   "model": "qwen7b",
+   "qid": "train-1635",
+   "gold": "<h3>Forcing them to pay if you’re in Scotland</h3>",
+   "stated": "<p>If you do not get your payment, contact them to find out why.</p>",
+   "nli": [
+    0.0001,
+    0.0004
+   ],
+   "token_f1": 0.3636,
+   "stratum": "token"
+  },
+  {
+   "item": "P123",
+   "model": "llama8b",
+   "qid": "train-1701",
+   "gold": "<li>protection in court if you need to give evidence</li>",
+   "stated": "<p>You may get extra support if you:</p>",
+   "nli": [
+    0.0023,
+    0.9834
+   ],
+   "token_f1": 0.25,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P124",
+   "model": "gemma31b",
+   "qid": "train-1614",
+   "gold": "<li>a current MOT certificate (if your vehicle needs one)</li>",
+   "stated": "<p>Use form V70 to change your vehicle’s tax class if the tax is not due to run out.</p>",
+   "nli": [
+    0.0218,
+    0.0003
+   ],
+   "token_f1": 0.2143,
+   "stratum": "low"
+  },
+  {
+   "item": "P125",
+   "model": "qwen7b",
+   "qid": "train-1270",
+   "gold": "<p>If the person doesn’t deal with the contamination, the council or agency will send a ‘remediation notice’, telling them when they must take care of it by.</p>",
+   "stated": "<h2>If the land counts as contaminated land</h2>",
+   "nli": [
+    0.0017,
+    0.9046
+   ],
+   "token_f1": 0.1143,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P126",
+   "model": "llama8b",
+   "qid": "dev-40",
+   "gold": "<li>has paid the same amount or more in Income Tax or Capital Gains Tax in that tax year</li>",
+   "stated": "<li>have paid the same amount or more in Income Tax or Capital Gains Tax in that tax year</li>",
+   "nli": [
+    0.9974,
+    0.9978
+   ],
+   "token_f1": 0.9444,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P127",
+   "model": "qwen7b",
+   "qid": "train-118",
+   "gold": "<li>you or your partner already get certain benefits</li>",
+   "stated": "<p>Usually, to qualify for a Sure Start Maternity Grant there must be no other children in your family. You or your partner must also get one of these benefits:</p>",
+   "nli": [
+    0.0141,
+    0.0025
+   ],
+   "token_f1": 0.3243,
+   "stratum": "low"
+  },
+  {
+   "item": "P128",
+   "model": "oss20b",
+   "qid": "train-2008",
+   "gold": "<h3>If you reached State Pension age before 6 April 2010</h3>",
+   "stated": "<p>You cannot inherit your spouse or civil partner’s Additional State Pension if either:</p>",
+   "nli": [
+    0.0001,
+    0.0003
+   ],
+   "token_f1": 0.3333,
+   "stratum": "token"
+  },
+  {
+   "item": "P129",
+   "model": "qwen7b",
+   "qid": "train-130",
+   "gold": "<li>have had difficulties with daily living or getting around (or both) for 3 months</li>",
+   "stated": "<p>You usually need to have lived in England, Scotland or Wales for at least 2 of the last 3 years, and be in one of these countries when you apply. If you’ve recently returned from living in an EEA country, you might be able to get PIP sooner.</p>",
+   "nli": [
+    0.0004,
+    0.0013
+   ],
+   "token_f1": 0.1587,
+   "stratum": "low"
+  },
+  {
+   "item": "P130",
+   "model": "qwen7b",
+   "qid": "train-1576",
+   "gold": "<p>You do not pay it on machines where the prize is less than the cost to play, or on takings from charity events, tournaments, lottery machines or if the machine is for domestic use.</p>",
+   "stated": "<li>licence to sell alcohol in Northern Ireland</li>",
+   "nli": [
+    0.0015,
+    0.0046
+   ],
+   "token_f1": 0.0488,
+   "stratum": "low"
+  },
+  {
+   "item": "P131",
+   "model": "qwen7b",
+   "qid": "train-1614",
+   "gold": "<li>a current MOT certificate (if your vehicle needs one)</li>",
+   "stated": "<li>a plating or weight certificate</li>",
+   "nli": [
+    0.0061,
+    0.0803
+   ],
+   "token_f1": 0.2857,
+   "stratum": "low"
+  },
+  {
+   "item": "P132",
+   "model": "llama8b",
+   "qid": "train-1598",
+   "gold": "<p>You must register with Ofsted to look after children in your home.</p>",
+   "stated": "<li>an enhanced criminal record check with barred lists from the Disclosure and Barring Service (DBS) - you must get the right criminal record check</li>",
+   "nli": [
+    0.0,
+    0.8951
+   ],
+   "token_f1": 0.1714,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P133",
+   "model": "oss20b",
+   "qid": "train-149",
+   "gold": "<p>Check if someone has an attorney or deputy acting for them before you apply.</p>",
+   "stated": "<li>you’re concerned about the personal welfare or property and financial affairs of someone who’s lost mental capacity</li>",
+   "nli": [
+    0.0011,
+    0.0013
+   ],
+   "token_f1": 0.1818,
+   "stratum": "low"
+  },
+  {
+   "item": "P134",
+   "model": "qwen7b",
+   "qid": "train-516",
+   "gold": "<li>are continuing on a course you started aged 16 to 18 (known as being a ’19+ continuer’)</li>",
+   "stated": "<h2>If you’re 19 and over</h2>",
+   "nli": [
+    0.7025,
+    0.8103
+   ],
+   "token_f1": 0.1739,
+   "stratum": "nli_mutual"
+  },
+  {
+   "item": "P135",
+   "model": "qwen7b",
+   "qid": "train-2034",
+   "gold": "<p>If a decision’s not made at the hearing, you’ll get a letter telling you the decision within 1 month. This is known as a ‘reserved’ decision.</p>",
+   "stated": "<p>You may get a decision at the end of the hearing. You’ll also get a written copy sent to you.</p>",
+   "nli": [
+    0.0001,
+    0.0045
+   ],
+   "token_f1": 0.449,
+   "stratum": "token"
+  },
+  {
+   "item": "P136",
+   "model": "qwen7b",
+   "qid": "train-2299",
+   "gold": "<li>a statutory declaration sworn before someone able to take oaths</li>",
+   "stated": "<li>a copy of an official document in your former name, such as a passport, driving licence or utility bill</li>",
+   "nli": [
+    0.1249,
+    0.2394
+   ],
+   "token_f1": 0.069,
+   "stratum": "low"
+  },
+  {
+   "item": "P137",
+   "model": "gemma31b",
+   "qid": "dev-162",
+   "gold": "<li>not pay more than £10,000 in total to all players in a year (before 1 April 2015 CASCs couldn’t pay players at all)</li>",
+   "stated": "<p>To register as a CASC you must provide facilities for eligible sports and encourage people to take part. Under the new rules from 1 April 2015, at least 50% of members must take part.</p>",
+   "nli": [
+    0.0003,
+    0.0001
+   ],
+   "token_f1": 0.2034,
+   "stratum": "low"
+  },
+  {
+   "item": "P138",
+   "model": "qwen7b",
+   "qid": "train-108",
+   "gold": "<tr>Eldest or only child | £21.15</tr>",
+   "stated": "<p>If you have 2 children and one stays with you and the other stays with your ex-partner, you’ll both get £21.15 a week for each child.</p>",
+   "nli": [
+    0.0332,
+    0.0015
+   ],
+   "token_f1": 0.1714,
+   "stratum": "low"
+  },
+  {
+   "item": "P139",
+   "model": "llama8b",
+   "qid": "train-533",
+   "gold": "<p>You’re not eligible if the adult dependant is:</p>",
+   "stated": "<p>If you’re under 25, the adult dependant cannot be your partner unless you’re married or in a civil partnership.</p>",
+   "nli": [
+    0.9213,
+    0.0012
+   ],
+   "token_f1": 0.4,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P140",
+   "model": "qwen7b",
+   "qid": "train-521",
+   "gold": "<p>If they need to road test vehicles, they must also have a driving licence for the relevant categories of vehicles they’re testing.</p>",
+   "stated": "<p>They’ll also need to hold a ‘certificate of competence’ for each class of tachograph (digital, analogue or both) that they want to work on.</p>",
+   "nli": [
+    0.0055,
+    0.0002
+   ],
+   "token_f1": 0.3333,
+   "stratum": "token"
+  },
+  {
+   "item": "P141",
+   "model": "qwen7b",
+   "qid": "train-1372",
+   "gold": "<li>either of you were born before 6 April 1935</li>",
+   "stated": "<p>To claim it, call HM Revenue and Customs (HMRC).</p>",
+   "nli": [
+    0.9816,
+    0.0034
+   ],
+   "token_f1": 0.0,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P142",
+   "model": "qwen7b",
+   "qid": "train-1647",
+   "gold": "<p>You’ll usually need to show that you cannot afford to pay for this help. You may have to pay some money towards the legal costs of your case or pay costs back later.</p>",
+   "stated": "<li>you cannot afford to pay for legal costs</li>",
+   "nli": [
+    0.0002,
+    0.0121
+   ],
+   "token_f1": 0.381,
+   "stratum": "token"
+  },
+  {
+   "item": "P143",
+   "model": "qwen7b",
+   "qid": "dev-201",
+   "gold": "<p>If you cannot reach an agreement, you can appeal.</p>",
+   "stated": "<li>refuses to approve something reserved under an ‘outline permission’ – planning permission for a general idea, not of a specific plan</li>",
+   "nli": [
+    0.002,
+    0.7424
+   ],
+   "token_f1": 0.069,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P144",
+   "model": "qwen7b",
+   "qid": "train-949",
+   "gold": "<p>You cannot pay voluntary contributions if:</p>",
+   "stated": "<p>You have until 5 April 2023 to pay voluntary contributions to make up for gaps between April 2006 and April 2016.</p>",
+   "nli": [
+    0.0001,
+    0.0006
+   ],
+   "token_f1": 0.2963,
+   "stratum": "low"
+  },
+  {
+   "item": "P145",
+   "model": "llama8b",
+   "qid": "train-1914",
+   "gold": "<p>You will need to have had the money available for at least 28 days in a row. Day 28 must be within 31 days of applying for this visa.</p>",
+   "stated": "<li>you’ve been in the UK with a valid visa for at least 12 months</li>",
+   "nli": [
+    0.0003,
+    0.002
+   ],
+   "token_f1": 0.3636,
+   "stratum": "token"
+  },
+  {
+   "item": "P146",
+   "model": "llama8b",
+   "qid": "train-729",
+   "gold": "<li>adopt a stepchild or family member</li>",
+   "stated": "<p>If your employee usually earns an average of £120 or more a week, and they only earned less in some weeks because they were paid but not working (‘on furlough’) under the Coronavirus Job Retention Scheme, they may still be eligible.</p>",
+   "nli": [
+    0.8841,
+    0.0005
+   ],
+   "token_f1": 0.0851,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P147",
+   "model": "qwen7b",
+   "qid": "train-955",
+   "gold": "<p>You’ll only pay tax if you go above the annual allowance. This is £40,000 this tax year.</p>",
+   "stated": "<p>Your annual allowance is the most you can save in your pension pots in a tax year (6 April to 5 April) before you have to pay tax.</p>",
+   "nli": [
+    0.0001,
+    0.0003
+   ],
+   "token_f1": 0.4255,
+   "stratum": "token"
+  },
+  {
+   "item": "P148",
+   "model": "llama8b",
+   "qid": "train-1094",
+   "gold": "<li>you will not live in the UK for extended periods through frequent or successive visits, or make the UK your main home</li>",
+   "stated": "<li>proof that the paid engagement relates to your expertise, qualifications and main job in your home country, for example a letter from your employer</li>",
+   "nli": [
+    0.9033,
+    0.0006
+   ],
+   "token_f1": 0.2609,
+   "stratum": "nli_either"
+  },
+  {
+   "item": "P149",
+   "model": "qwen7b",
+   "qid": "train-1826",
+   "gold": "<p>If you do not meet all these criteria you may have to pay some Capital Gains Tax.</p>",
+   "stated": "<h3>If you buy from 1 October 2021</h3>",
+   "nli": [
+    0.0009,
+    0.0001
+   ],
+   "token_f1": 0.1667,
+   "stratum": "low"
+  },
+  {
+   "item": "P150",
+   "model": "llama8b",
+   "qid": "train-1066",
+   "gold": "<tr>Personal Allowance | Up to £12,570 | 0%</tr>",
+   "stated": "<p>The table shows the 2021 to 2022 Scottish Income Tax rates you pay in each band if you have a standard Personal Allowance of £12,570. You do not get a Personal Allowance if you earn over £125,140.</p>",
+   "nli": [
+    0.0004,
+    0.0001
+   ],
+   "token_f1": 0.2174,
+   "stratum": "low"
+  },
+  {
+   "item": "P151",
+   "model": "llama8b",
+   "qid": "train-1744",
+   "gold": "<p>If you’re under 16 you need permission from the High Court to apply.</p>",
+   "stated": "<p>If you’re under 16 you’ll need permission to apply from the High Court.</p>",
+   "nli": [
+    0.9968,
+    0.9975
+   ],
+   "token_f1": 0.9655,
+   "stratum": "nli_mutual"
+  }
+ ]
+}

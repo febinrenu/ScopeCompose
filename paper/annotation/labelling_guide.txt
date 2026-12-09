@@ -1,0 +1,21 @@
+Labelling guide: is a missed condition stated in other words?
+
+Each row shows a question about UK government guidance, the person's situation, and two lines from the guidance page:
+  A  a condition the benchmark's annotators marked as necessary for the answer;
+  B  the line a system cited as a condition instead.
+The line just before each one on the page is shown first in [square brackets], for context only (for example the
+sentence that introduces a list); judge the line after the brackets.
+The scoring script counts A as missed because B is a different line. Your label says whether B in fact states the same requirement.
+
+Labels (column G, choose from the list):
+  same       B states the same requirement as A, in other words. Anyone who meets one meets the other.
+  scope      B is about the same requirement but narrower or broader (covers only part of A, or A is part of B).
+  different  B is a requirement, but a different one.
+  none       B is not a requirement at all: it states the answer, or background.
+
+Rules:
+  - Judge only whether A and B state the same requirement; do not judge whether the system's answer was right.
+  - Use the situation and question only to understand what the requirement is about.
+  - Work alone; do not discuss items with the other annotator until both sheets are finished.
+  - If unsure between two labels, choose the one that gives the system less credit (same > scope > different > none) and add a note.
+  - About 150 rows; expect 2 to 3 hours. Save the file under the same name and send it back.
