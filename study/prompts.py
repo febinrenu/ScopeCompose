@@ -174,19 +174,36 @@ def cell_name(system: str, variant: str, model_key: str) -> str:
 
 def run_variant(system: str, variant: str, model_key: str, *, qset: str = "hosted", workers: int = 1,
                 limit: int | None = None) -> dict:
+    return run_messages(system=system, cell=cell_name(system, variant, model_key), label=f"{system}_p{variant}",
+                        sha=variant_sha(variant), model_key=model_key, qset=qset,
+                        build=lambda q, ev: messages(q, ev, variant), system_prompt=VARIANTS[variant],
+                        max_tokens=MAX_TOKENS[variant], step=f"study_prompt_{variant}", workers=workers, limit=limit)
+
+
+def run_messages(*, system: str, cell: str, label: str, sha: str, model_key: str, qset: str,
+                 build, system_prompt: str, max_tokens: int, step: str, workers: int = 1,
+                 limit: int | None = None, use_cache: bool = True, parse=None, questions=None,
+                 extra=None) -> dict:
+    """Answer ``system``'s context for every question with the messages ``build(q, ev)`` returns.
+
+    The generic runner behind the prompt variants and the journal-revision controls: one resumable
+    cell file, a configuration check against the cell's earlier records, the model's provider routes
+    in turn, and the frozen parser unless ``parse(text, ev, q)`` is given. ``build`` may return
+    ``None`` to record ``extra(q, ev)`` (an answer that needs no call) instead of calling the model."""
     env = systems.Env()
-    path = RUNS / qset / f"{cell_name(system, variant, model_key)}.jsonl"
+    path = RUNS / qset / f"{cell}.jsonl"
     if path.exists():
         raw = path.read_bytes()
         if raw and not raw.endswith(b"\n"):
             path.write_bytes(raw[: raw.rfind(b"\n") + 1])
     done = read_cell(path)
-    config = {"system": f"{system}_p{variant}", "model": model_id(model_key), "prompts": variant_sha(variant),
+    config = {"system": label, "model": model_id(model_key), "prompts": sha,
               "words": env.words, "strategy": env.strategy, "ranker": env.ranker}
     for rec in done.values():
         if {k: rec.get(k) for k in config} != config:
             raise RuntimeError(f"{path.name} was produced under a different configuration")
-    qs = applicable(system, question_set(qset))[:limit]
+    qs = questions if questions is not None else applicable(system, question_set(qset))
+    qs = qs[:limit]
     if system == "gold_nocondchk":       # only C2's population differs from ``gold``
         qs = [q for q in qs if q.kind == "conditional" and env.gold(q).condition_only_chunks]
     todo = [q for q in qs if q.id not in done]
@@ -196,6 +213,14 @@ def run_variant(system: str, variant: str, model_key: str, *, qset: str = "hoste
     summary = {"cell": path.stem, "ran": 0, "failed": 0, "undefined": 0}
     started = time.time()
 
+    def write(rec: dict, fh) -> None:
+        with lock:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n"); fh.flush()
+            summary["ran"] += 1
+            if summary["ran"] % 50 == 0:
+                print(f"  {path.stem}: {summary['ran']}/{len(todo)}, {(time.time() - started) / summary['ran']:.1f}s each",
+                      file=sys.stderr, flush=True)
+
     def one(q: cqa.Question, fh) -> None:
         ctx = systems.build(system, q, env)
         if not ctx.chunks and not env.gold(q).all_chunks:     # as study.run: no annotated evidence at all
@@ -203,13 +228,21 @@ def run_variant(system: str, variant: str, model_key: str, *, qset: str = "hoste
                 summary["undefined"] += 1
             return
         ev = reader.render_evidence(ctx.chunks, drop_elements=ctx.drop_elements)
+        base = {"qid": q.id, **config, "chunks": ctx.chunk_ids, "n_lines": ev.n_lines}
+        msgs = build(q, ev)
+        if msgs is None:
+            parsed = extra(q, ev)
+            write({**base, "answers": [[a, list(c)] for a, c in parsed.answers], "evidence": list(parsed.evidence),
+                   "ok": parsed.ok, "bad_citations": parsed.bad_citations, "text": "", "prompt_tokens": 0,
+                   "completion_tokens": 0, "calls": 0, "latency_s": 0.0, "served_by": "", "trace": ctx.trace}, fh)
+            return
         res = tier = None
         text, pt, ct, lat = "", 0, 0, 0.0
         for use in routes:
             try:
-                res = client.complete(messages=messages(q, ev, variant), system=VARIANTS[variant], tier=use,
-                                      step=f"study_prompt_{variant}", response_format={"type": "json_object"},
-                                      max_tokens=MAX_TOKENS[variant])
+                res = client.complete(messages=msgs, system=system_prompt, tier=use, step=step,
+                                      response_format={"type": "json_object"}, max_tokens=max_tokens,
+                                      use_cache=use_cache)
                 tier = use
                 break
             except TruncatedResponseError as exc:
@@ -227,20 +260,13 @@ def run_variant(system: str, variant: str, model_key: str, *, qset: str = "hoste
             return
         if res is not None:
             text, pt, ct, lat = res.text, res.prompt_tokens, res.completion_tokens, res.latency_s
-            parsed = reader.parse_output(text, ev)
+            parsed = parse(text, ev, q) if parse is not None else reader.parse_output(text, ev)
         else:
             parsed = reader.Parsed((), ok=False)
-        rec = {"qid": q.id, **config, "chunks": ctx.chunk_ids, "n_lines": ev.n_lines,
-               "answers": [[a, list(c)] for a, c in parsed.answers], "evidence": list(parsed.evidence),
+        write({**base, "answers": [[a, list(c)] for a, c in parsed.answers], "evidence": list(parsed.evidence),
                "ok": parsed.ok, "bad_citations": parsed.bad_citations, "text": text,
                "prompt_tokens": pt, "completion_tokens": ct, "calls": 1, "latency_s": round(lat, 3),
-               "served_by": served_by(tier), "trace": ctx.trace}
-        with lock:
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n"); fh.flush()
-            summary["ran"] += 1
-            if summary["ran"] % 50 == 0:
-                print(f"  {path.stem}: {summary['ran']}/{len(todo)}, {(time.time() - started) / summary['ran']:.1f}s each",
-                      file=sys.stderr, flush=True)
+               "served_by": served_by(tier), "trace": ctx.trace}, fh)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="\n") as fh:

@@ -93,6 +93,10 @@ class Tier(str, Enum):
     STUDY_LLAMA8B = "STUDY_LLAMA8B"
     """Local Llama-3.1-8B-Instruct (Q4_K_M). Runs the full matrix."""
 
+    STUDY_QWEN7B_Q8 = "STUDY_QWEN7B_Q8"
+    STUDY_LLAMA8B_Q8 = "STUDY_LLAMA8B_Q8"
+    """The two local models at 8-bit (Q8_0), same server and settings: the quantisation control."""
+
     STUDY_OSS20B = "STUDY_OSS20B"
     """Hosted gpt-oss-20b. Replication on a subsample."""
 

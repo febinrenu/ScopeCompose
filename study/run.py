@@ -33,6 +33,8 @@ RUNS = settings.REPO_ROOT / "study" / "runs"
 MODELS: dict[str, Tier] = {
     "qwen7b": Tier.STUDY_QWEN7B,
     "llama8b": Tier.STUDY_LLAMA8B,
+    "qwen7b_q8": Tier.STUDY_QWEN7B_Q8,
+    "llama8b_q8": Tier.STUDY_LLAMA8B_Q8,
     "oss20b": Tier.STUDY_OSS20B,
     "qwen27b": Tier.STUDY_QWEN27B,
     "oss120b": Tier.STUDY_OSS120B,

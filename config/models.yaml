@@ -192,6 +192,23 @@ tiers:
     max_tokens: 768
     fallback: false
 
+  # Quantisation control (journal revision): the same weights at Q8_0, same Modelfile settings.
+  #   ollama create scopecompose-qwen7b-q8 -f config/ollama/backbone7b-q8.Modelfile
+  #   ollama create scopecompose-llama8b-q8 -f config/ollama/llama8b-q8.Modelfile
+  STUDY_QWEN7B_Q8:
+    provider: ollama
+    model: scopecompose-qwen7b-q8       # qwen2.5:7b-instruct-q8_0, num_ctx 8192, seed 0
+    temperature: 0.0
+    max_tokens: 768
+    fallback: false
+
+  STUDY_LLAMA8B_Q8:
+    provider: ollama
+    model: scopecompose-llama8b-q8      # llama3.1:8b-instruct-q8_0, num_ctx 8192, seed 0
+    temperature: 0.0
+    max_tokens: 768
+    fallback: false
+
   STUDY_OSS20B:
     provider: groq
     model: openai/gpt-oss-20b
