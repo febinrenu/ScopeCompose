@@ -225,5 +225,29 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    8-bit Qwen2.5-7B and Llama-3.1-8B (`gold`, `top8`, hosted subsample) against the 4-bit runs; and
    Nemotron-3-Ultra's gold-context answers to 100 seeded questions requested again without the cache.
    (viii) *Human validation of exact condition matching* (`study/human_eval.py`): 151 stratified pairs of a
-   missed gold condition and the nearest stated non-gold condition, labelled independently by two of
-   the authors.
+   missed gold condition and the nearest stated non-gold condition, labelled independently by three
+   annotators from the study's field, none of them an author (sheets A, B and C, identical items);
+   credited when a majority of the three says "same requirement", with "any annotator" as the lenient bound.
+   (ix) *Token-matched budgets and chunker curves* (`round7 budget_sensitivity`): every curve also in
+   Qwen2.5 tokenizer tokens, and section-aware, rule-exception and semantic chunks at 3-24 chunks against
+   fixed chunks at equal words; chunking-pass timings (`round7 time-chunkers`). (x) *Completion scorer
+   inputs* (`round7 variants`, CPU): the untrained reranker with question only, question+scenario+anchor,
+   the candidate with its neighbouring chunks, and anchor and candidate read jointly. (xi) *Structural
+   missing-caveat flag* (`round7 caveat_flag`): three model-free rules against whether a gold condition
+   chunk is missing from the top 8. (xii) *Output budgets* (`round7 output_budgets`): truncation and
+   invalid-output counts per model. (xiii) *Operator validation on RAMDocs labels* (`round7
+   operator_validation`): contradiction flags by document-type pair, reranker pairwise AUC, and the
+   documents relevance grading and listwise selection keep, by type. (xiv) *Size and precision ladder*:
+   Qwen2.5 3B, 7B, 14B (Q4_K_M) and 3B at Q8_0 and FP16, `gold` and `top8`, hosted subsample.
+   (xv) *Second set of generation controls* (`controls local2`, `hosted2`): extraction and
+   extract-judge-verify on the top 8; extraction with the two further demonstration sets; Nemotron-3-Ultra
+   with the further demonstration sets; completion under the clean protocol for the hosted generators.
+   (xvi) *Other collections* (`study/domains`): HousingQA (US housing statutes), TrialGPT criterion
+   annotations on the SIGIR 2016 cohort, and doc2dial, measured model-free exactly as ConditionalQA
+   (separation, condition-only chunks, hybrid retrieval at k=8 within each question's scope, the three
+   operators on a seeded sample of at most 1,000 conditional questions; intervals bootstrapped over
+   documents); gold-context generation on a seeded sample of each (`study/domains/generate.py`).
+   (xvii) *Scorer transfer* (`study/domains/scorer_transfer.py`): the trained completion scorer and the
+   untrained reranker on four independently annotated collections (Defeasible NLI test, ShARC dev+test,
+   argumentative microtexts, CONFLICTS), AUC with Hanley-McNeil intervals; it replaces the author-labelled
+   transfer check, which is no longer reported.

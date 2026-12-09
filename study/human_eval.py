@@ -7,9 +7,10 @@ with automatic proxies; the reviewers asked for a human check. This module
 1. ``build``   pairs every gold condition a generator missed (gold context, conditional questions)
                with the stated non-gold condition closest to it, samples about 150 pairs stratified
                by the proxies' verdicts, and writes one blind spreadsheet per annotator plus a guide;
-2. ``analyse`` reads the two completed sheets and reports agreement (Cohen's kappa), how often a
-               missed condition was in fact stated in other words, the condition recall that
-               implies, and how well each proxy agrees with the human judgement.
+2. ``analyse`` reads the three completed sheets (three annotators, none of them an author, labelling
+               the same items independently) and reports agreement (Fleiss' kappa, pairwise Cohen's
+               kappa), how often a missed condition was in fact stated in other words, the condition
+               recall that implies, and how well each proxy agrees with the human judgement.
 
     python -m study.human_eval build
     python -m study.human_eval analyse
@@ -38,8 +39,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SHEETS = ROOT / "paper" / "annotation"
 KEY = ARTIFACTS / "human_eval" / "key.json"
 LABELS = ("same", "scope", "different", "none")
-ANNOTATORS = ("A", "B")
-#: A third annotator who is not an author of the study, labelling the same items independently.
+#: Three annotators, none of them an author of the study, each labelling every item independently.
+ANNOTATORS = ("A", "B", "C")
+#: Sheet C was written after A and B, from the same key, so the three sheets hold identical items.
 INDEPENDENT = "C"
 N_TARGET = 150
 #: Stratum -> share of the sample. Strata come from the automatic proxies, so the human labels can
@@ -211,7 +213,7 @@ Rules:
 
 
 def build_independent() -> Path:
-    """The third, non-author annotator's sheet: the same items in the same order as A and B."""
+    """The third annotator's sheet: the same items in the same order as A and B."""
     key = json.loads(KEY.read_text(encoding="utf-8"))
     path = SHEETS / f"condition_pairs_annotator_{INDEPENDENT}.xlsx"
     if path.exists():
@@ -239,7 +241,7 @@ def build(n: int = N_TARGET) -> dict:
                                "population_by_model": {m: dict(Counter(p["stratum"] for p in pairs if p["model"] == m))
                                                        for _, m in CELLS},
                                "items": items}, indent=1, ensure_ascii=False), encoding="utf-8")
-    for a in ANNOTATORS:
+    for a in ANNOTATORS[:2]:                            # sheet C: ``build_independent``
         _write_sheet(items, SHEETS / f"condition_pairs_annotator_{a}.xlsx")
     (SHEETS / "labelling_guide.txt").write_text(GUIDE, encoding="utf-8")
     return {"items": len(items), "by_stratum": dict(Counter(i["stratum"] for i in items)),
@@ -275,72 +277,71 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
 
 def analyse() -> dict:
     key = json.loads(KEY.read_text(encoding="utf-8"))
+    labs = {a: read_labels(SHEETS / f"condition_pairs_annotator_{a}.xlsx") for a in ANNOTATORS}
+    return analyse_labels(key, labs)
+
+
+def analyse_labels(key: dict, labs: dict[str, dict[str, str]]) -> dict:
+    """Agreement and the human-credited condition recall, from every annotator's labels.
+
+    The annotators are treated alike. A pair is credited when a majority (two of three) says "same";
+    the lenient bound credits it when any annotator does."""
     items = {i["item"]: i for i in key["items"]}
-    raters = ANNOTATORS + (INDEPENDENT,) if (SHEETS / f"condition_pairs_annotator_{INDEPENDENT}.xlsx").exists() \
-        else ANNOTATORS
-    labs = {a: read_labels(SHEETS / f"condition_pairs_annotator_{a}.xlsx") for a in raters}
-    both = sorted(set(items).intersection(*(set(v) for v in labs.values())))
-    if len(both) < len(items):
-        raise ValueError(f"only {len(both)} of {len(items)} items labelled by every annotator ({', '.join(raters)})")
-    la, lb = [labs["A"][i] for i in both], [labs["B"][i] for i in both]
-    same_a, same_b = [x == "same" for x in la], [x == "same" for x in lb]
-    out: dict = {"n": len(both), "raters": len(raters), "agreement": sum(x == y for x, y in zip(la, lb)) / len(both),
-                 "kappa": cohen_kappa(la, lb),
-                 "kappa_same": cohen_kappa([str(x) for x in same_a], [str(x) for x in same_b]),
-                 **{f"labels_{a}": dict(Counter(labs[a][i] for i in both)) for a in raters}}
-    if INDEPENDENT in labs:
-        lc = [labs[INDEPENDENT][i] for i in both]
-        out["kappa_independent"] = {a: cohen_kappa(lc, [labs[a][i] for i in both]) for a in ANNOTATORS}
-        out["kappa_independent_min"] = min(out["kappa_independent"].values())
-        out["kappa_independent_max"] = max(out["kappa_independent"].values())
-        out["fleiss"] = fleiss_kappa([[labs[a][i] for a in raters] for i in both])
-        # credited when a majority says "same" (two of three); lenient: any annotator says "same"
-        verdict = {i: (sum(labs[a][i] == "same" for a in raters) >= 2, any(labs[a][i] == "same" for a in raters))
-                   for i in both}
-        # the non-author's verdict alone, as a check that the author labels do not drive the result
-        alone = {i: labs[INDEPENDENT][i] == "same" for i in both}
-    else:
-        # A pair is credited only when both annotators say "same" (conservative); "either" is lenient.
-        verdict = {i: (labs["A"][i] == "same" and labs["B"][i] == "same", labs["A"][i] == "same" or labs["B"][i] == "same")
-                   for i in both}
-        alone = None
+    raters = tuple(sorted(labs))
+    if len(raters) < 3:
+        raise ValueError(f"three annotators expected, got {', '.join(raters)}")
+    every = sorted(set(items).intersection(*(set(v) for v in labs.values())))
+    if len(every) < len(items):
+        raise ValueError(f"only {len(every)} of {len(items)} items labelled by every annotator ({', '.join(raters)})")
+    rows = [[labs[a][i] for a in raters] for i in every]
+    pairwise = {f"{a}-{b}": cohen_kappa([labs[a][i] for i in every], [labs[b][i] for i in every])
+                for k, a in enumerate(raters) for b in raters[k + 1:]}
+    out: dict = {"n": len(every), "raters": len(raters),
+                 "agreement_all": sum(len(set(r)) == 1 for r in rows) / len(rows),
+                 "fleiss": fleiss_kappa(rows),
+                 "fleiss_same": fleiss_kappa([[str(x == "same") for x in r] for r in rows]),
+                 "kappa_pairwise": pairwise,
+                 "kappa_pair_min": min(pairwise.values()), "kappa_pair_max": max(pairwise.values()),
+                 **{f"labels_{a}": dict(Counter(labs[a][i] for i in every)) for a in raters}}
+    half = len(raters) // 2 + 1
+    verdict = {i: {"majority": sum(labs[a][i] == "same" for a in raters) >= half,
+                   "any": any(labs[a][i] == "same" for a in raters)} for i in every}
+    crits = ("majority", "any")
     rate: dict = {}
     for s in STRATA:
-        ids = [i for i in both if items[i]["stratum"] == s]
-        rate[s] = {"n": len(ids), "both": sum(verdict[i][0] for i in ids) / len(ids) if ids else 0.0,
-                   "either": sum(verdict[i][1] for i in ids) / len(ids) if ids else 0.0,
-                   "independent": (sum(alone[i] for i in ids) / len(ids) if ids else 0.0) if alone else None}
+        ids = [i for i in every if items[i]["stratum"] == s]
+        rate[s] = {"n": len(ids), **{c: sum(verdict[i][c] for i in ids) / len(ids) if ids else 0.0 for c in crits}}
     out["by_stratum"] = rate
     # Re-weight to every missed gold condition of each generator: a missed condition with no stated
     # non-gold condition cannot have been stated in other words.
     per_model: dict = {}
-    for _, m in CELLS:
-        c, pop = key["counts"][m], key["population_by_model"].get(m, {})
+    for m, c in key["counts"].items():
+        pop = key["population_by_model"].get(m, {})
         exact = (c["gold"] - c["missed"]) / c["gold"]
         row = {"exact_recall": exact}
-        for crit in ("both", "either") + (("independent",) if alone else ()):
+        for crit in crits:
             credited = sum(pop.get(s, 0) * rate[s][crit] for s in STRATA)
             row[f"{crit}_added"] = credited / c["gold"]
             row[f"{crit}_recall"] = exact + credited / c["gold"]
             row[f"{crit}_fn_share"] = credited / c["missed"] if c["missed"] else 0.0
         per_model[m] = row
     out["per_model"] = per_model
-    for crit in ("both", "either") + (("independent",) if alone else ()):
+    for crit in crits:
         out[f"{crit}_added_max"] = max(r[f"{crit}_added"] for r in per_model.values())
         out[f"{crit}_recall_max"] = max(r[f"{crit}_recall"] for r in per_model.values())
         out[f"{crit}_fn_share_max"] = max(r[f"{crit}_fn_share"] for r in per_model.values())
-    # How well each proxy agrees with the conservative human verdict on the sample.
+    # How well each proxy agrees with the majority verdict on the sample.
     proxies = {"token_restate": lambda it: it["token_f1"] >= 0.5,
                "nli_mutual": lambda it: min(it["nli"]) >= THRESHOLD,
                "nli_either": lambda it: max(it["nli"]) >= THRESHOLD}
     out["proxies"] = {}
     for name, f in proxies.items():
-        tp = sum(f(items[i]) and verdict[i][0] for i in both)
-        fp = sum(f(items[i]) and not verdict[i][0] for i in both)
-        fn = sum(not f(items[i]) and verdict[i][0] for i in both)
+        tp = sum(f(items[i]) and verdict[i]["majority"] for i in every)
+        fp = sum(f(items[i]) and not verdict[i]["majority"] for i in every)
+        fn = sum(not f(items[i]) and verdict[i]["majority"] for i in every)
         out["proxies"][name] = {"precision": tp / (tp + fp) if tp + fp else 0.0,
                                 "recall": tp / (tp + fn) if tp + fn else 0.0}
-    agreed = [labs["A"][i] for i in both if all(labs[a][i] == labs["A"][i] for a in raters)]
+    agreed = [r[0] for r in rows if len(set(r)) == 1]
     out["agreed_labels"] = {k: Counter(agreed)[k] / len(agreed) for k in LABELS} if agreed else {}
     return out
 

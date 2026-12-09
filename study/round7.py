@@ -105,6 +105,23 @@ def _budget_context(q: cqa.Question, env: systems.Env, budget: int) -> set[str]:
     return shown
 
 
+def time_chunkers(repeats: int = 5) -> dict:
+    """Wall-clock seconds of one chunking pass over the whole corpus, per strategy (median of ``repeats``;
+    semantic breakpoints read from their cached element embeddings), stored with the index costs."""
+    docs = cqa.documents()
+    cost = json.loads(INDEX_COST.read_text(encoding="utf-8")) if INDEX_COST.exists() else {}
+    for strategy, words in DESIGNS:
+        times = []
+        for _ in range(repeats):
+            t0 = time.perf_counter()
+            for d in docs:
+                cqa.chunk_doc(d, words=words, strategy=strategy)
+            times.append(time.perf_counter() - t0)
+        cost.setdefault(f"{strategy}{words}", {})["pass_seconds"] = round(st.median(times), 3)
+    INDEX_COST.write_text(json.dumps(cost, indent=1, sort_keys=True), encoding="utf-8")
+    return cost
+
+
 def chunking() -> dict:
     base = systems.Env()
     qs = cqa.eval_questions(["conditional"])
@@ -133,7 +150,8 @@ def chunking() -> dict:
                          "mean_words": st.fmean(c.n_words for c in chunks),
                          "coverage_budget": cov / cov_tot, "complete_budget": complete / len(qs),
                          "coverage_top8": top8_cov / top8_tot, "words_top8": top8_words / len(qs),
-                         "index_seconds": cost.get(tag, {}).get("index_seconds")}
+                         "index_seconds": cost.get(tag, {}).get("index_seconds"),
+                         "pass_seconds": cost.get(tag, {}).get("pass_seconds")}
     out["budget_words"] = st.fmean(budgets.values())
     out["n_elements"] = sum(len(d.elements) for d in cqa.documents())
     return out
@@ -259,6 +277,7 @@ def nli_sensitivity() -> dict:
                          for n in NLI_BACKBONES if n in out for t in NLI_THRESHOLDS)
     out["mnli_min"] = min(out[n]["mnli"] for n in NLI_BACKBONES if n in out)
     out["mnli_max"] = max(out[n]["mnli"] for n in NLI_BACKBONES if n in out)
+    out["mnli_n"] = MNLI_N
     return out
 
 
@@ -619,6 +638,24 @@ def _need(path):
     return score_cell(path)
 
 
+def _judge_verdicts(path) -> dict:
+    """Share of the judged candidate lines given each verdict (met, not met, open, not a condition)."""
+    from collections import Counter
+
+    seen: Counter = Counter()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            reply = json.loads(json.loads(line)["text"])
+        except (ValueError, TypeError, KeyError):
+            continue
+        for ans in reply.get("answers", []) if isinstance(reply, dict) else []:
+            for check in ans.get("checks", []) if isinstance(ans, dict) else []:
+                if isinstance(check, dict) and check.get("status"):
+                    seen[check["status"]] += 1
+    n = sum(seen.values())
+    return {"n": n, **{k: v / n for k, v in seen.items()}} if n else {"n": 0}
+
+
 def controls() -> dict:
     from study import confirm
     from study.analysis import score_cell
@@ -627,7 +664,7 @@ def controls() -> dict:
 
     pops = {k: confirm.population("hosted", k) for k in ("conditional", "unconditional")}
     answerable = pops["conditional"] | pops["unconditional"]
-    out: dict = {"ejv": {}, "demos": {}, "quant": {}, "rerun": {}}
+    out: dict = {"ejv": {}, "ejv_top8": {}, "demos": {}, "demos_extract": {}, "quant": {}, "rerun": {}}
 
     def frozen(m: str, system: str = "gold") -> dict:
         qset = "eval" if m in ("qwen7b", "llama8b") else "hosted"
@@ -647,23 +684,42 @@ def controls() -> dict:
         for pop in pops:
             row[f"vs_frozen_{pop}"] = _compare(ejv, base, pops[pop])
             row[f"vs_extract_{pop}"] = _compare(ejv, ext, pops[pop])
+        row["verdicts"] = _judge_verdicts(path)
         out["ejv"][m] = row
-    for m in ("qwen7b", "llama8b"):
-        cells = {"frozen": frozen(m)}
-        for seed in (1, 2):
-            p = RUNS / "hosted" / f"gold_demo{seed}__{m}.jsonl"
-            if p.exists():
-                cells[f"demo{seed}"] = score_cell(p)
-        if len(cells) < 3 or not all(complete(c) for c in cells.values()):
+    # The same top-8 contexts the pipeline delivers: extraction and extract-judge-verify inside retrieval.
+    hosted_all = frozenset(q.id for q in question_set_hosted())
+    for m in ("qwen7b", "llama8b", "nemotron"):
+        paths = {"ejv": RUNS / "hosted" / f"top8_pejv__{m}.jsonl", "extract": RUNS / "hosted" / f"top8_pextract__{m}.jsonl"}
+        if not all(p.exists() for p in paths.values()):
+            continue
+        cells = {k: score_cell(p) for k, p in paths.items()}
+        cells["frozen"] = frozen(m, "top8")
+        if not all(complete(c) for c in cells.values()):
             continue
         row = {name: {pop: _stats(c, pops[pop]) for pop in pops} for name, c in cells.items()}
-        for key in ("cond_recall", "f1_cond"):
-            vals = [row[n]["conditional"][key] for n in cells]
-            row[f"conditional_{key}_mean"], row[f"conditional_{key}_sd"] = st.fmean(vals), st.stdev(vals)
-            row[f"conditional_{key}_min"], row[f"conditional_{key}_max"] = min(vals), max(vals)
-        uvals = [row[n]["unconditional"]["f1_cond"] for n in cells]
-        row["unconditional_f1_cond_min"], row["unconditional_f1_cond_max"] = min(uvals), max(uvals)
-        out["demos"][m] = row
+        for pop in pops:
+            row[f"vs_frozen_{pop}"] = _compare(cells["ejv"], cells["frozen"], pops[pop])
+            row[f"extract_vs_frozen_{pop}"] = _compare(cells["extract"], cells["frozen"], pops[pop])
+        out["ejv_top8"][m] = row
+    # Demonstration sets: the frozen prompt (all three generators) and direct extraction (local generators).
+    for key, prefix, base_of in (("demos", "gold_demo", lambda m: frozen(m)),
+                                 ("demos_extract", "gold_pextract_demo",
+                                  lambda m: score_cell(RUNS / "hosted" / f"gold_pextract__{m}.jsonl"))):
+        for m in ("qwen7b", "llama8b", "nemotron"):
+            paths = [RUNS / "hosted" / f"{prefix}{seed}__{m}.jsonl" for seed in (1, 2)]
+            if not all(p.exists() for p in paths):
+                continue
+            cells = {"set1": base_of(m), **{f"set{i + 2}": score_cell(p) for i, p in enumerate(paths)}}
+            if not all(complete(c) for c in cells.values()):
+                continue
+            row = {name: {pop: _stats(c, pops[pop]) for pop in pops} for name, c in cells.items()}
+            for pop, keys in (("conditional", ("cond_recall", "f1_cond", "any_condition")),
+                              ("unconditional", ("f1_cond", "any_condition"))):
+                for k in keys:
+                    vals = [row[n][pop][k] for n in cells]
+                    row[f"{pop}_{k}_mean"], row[f"{pop}_{k}_sd"] = st.fmean(vals), st.stdev(vals)
+                    row[f"{pop}_{k}_min"], row[f"{pop}_{k}_max"] = min(vals), max(vals)
+            out[key][m] = row
     for m in ("qwen7b", "llama8b"):
         q8 = {s: cell_path(s, f"{m}_q8", "hosted", systems.Env()) for s in ("gold", "top8")}
         if not all(p.exists() for p in q8.values()):
@@ -681,6 +737,33 @@ def controls() -> dict:
         row["gold_vs_top8_q8"] = _compare(c8["gold"], c8["top8"], pops["conditional"])
         row["gold_vs_top8_q4"] = _compare(c4["gold"], c4["top8"], pops["conditional"])
         out["quant"][m] = row
+    # One family, three sizes at one precision, and one size at three precisions (Qwen2.5; R1.6, R2.10).
+    hosted_ids = frozenset(q.id for q in question_set_hosted())
+    for m in LADDER:
+        row = {}
+        for s in ("gold", "top8"):
+            path = cell_path(s, m, "eval" if m == "qwen7b" else "hosted", systems.Env())
+            if not path.exists():
+                break
+            cell = score_cell(path)
+            if not complete(cell, answerable if s == "gold" else hosted_ids & answerable):
+                break
+            row[s] = {pop: _stats(cell, pops[pop]) for pop in pops}
+            row[f"_{s}"] = cell
+        else:
+            row["gap"] = _compare(row.pop("_gold"), row.pop("_top8"), pops["conditional"])
+            out.setdefault("ladder", {})[m] = row
+    # Completion under the clean threshold protocol for the hosted generators (R1.11: clean is primary).
+    for m in ("oss20b", "gemma31b", "nemotron"):
+        path = RUNS / "hosted" / f"qcclean__{m}.jsonl"
+        if not path.exists():
+            continue
+        qc, top = score_cell(path), score_cell(cell_path("top8", m, "hosted", systems.Env()))
+        if not complete(qc):
+            continue
+        out.setdefault("hosted_clean", {})[m] = {
+            "conditional": _compare(qc, top, pops["conditional"]),
+            "unconditional": _compare(qc, top, pops["unconditional"])}
     for m in ("nemotron",):
         path = RUNS / "hosted" / f"gold_rerun__{m}.jsonl"
         if not path.exists():
@@ -938,6 +1021,115 @@ LOCAL_MODELS = ("qwen7b", "llama8b")
 HOSTED_MODELS = ("oss20b", "gemma31b", "nemotron")
 
 
+OTHER_COLLECTIONS = ("housingqa", "trials", "doc2dial")
+
+
+def other_domains() -> dict:
+    """The model-free stage measurements on the other collections (``study.domains.measure``, one
+    ``summary.json`` per collection) and the scorer's transfer (``study.domains.scorer_transfer``)."""
+    out: dict = {}
+    for name in OTHER_COLLECTIONS:
+        path = ARTIFACTS / "domains" / name / "summary.json"
+        if path.exists():
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            rec.pop("notes", None)
+            out[name] = rec
+    seps = [out[n]["chunking"]["fixed"]["conditional"]["separated"] for n in out]
+    if seps:
+        out["separated_min"], out["separated_max"] = min(seps), max(seps)
+    path = ARTIFACTS / "domains" / "transfer_summary.json"
+    if path.exists():
+        rec = json.loads(path.read_text(encoding="utf-8"))
+        for ds in ("dnli", "sharc", "microtext", "conflicts"):
+            if ds in rec:
+                for m in ("trained", "reranker"):
+                    rec[ds][m].pop("groups", None)
+        out["transfer"] = rec
+    if not out:
+        raise FileNotFoundError("no other-collection measurements yet")
+    return out
+
+
+def domain_generation() -> dict:
+    """Gold-context generation on the other collections (``study.domains.generate``): condition recall
+    and precision on conditional questions and conditions named on unconditional ones, per complete cell."""
+    from study.domains import generate
+
+    cells = generate.all_summaries()
+    if not cells:
+        raise FileNotFoundError("no complete other-collection generation cells yet")
+    out: dict = {}
+    for key, s in cells.items():
+        name, model = key.split("__", 1)
+        c, u = s.get("conditional", {}), s.get("unconditional", {})
+        out.setdefault(name, {})[model] = {
+            "n": s["n"], "parse_failure": s["parse_failure"], "recall": c.get("recall"),
+            "recall_ci": c.get("recall_ci"), "recall_unmentioned": c.get("recall_unmentioned"),
+            "mentioned_share": c.get("mentioned_share"), "precision": c.get("precision"),
+            "not_cited": c.get("not_cited"), "any_condition_u": u.get("any_condition")}
+    recalls = [r["recall"] for v in out.values() for r in v.values() if r["recall"] is not None]
+    out["recall_min"], out["recall_max"] = min(recalls), max(recalls)
+    return out
+
+
+RAM_TYPES = ("correct", "misinfo", "noise")
+#: The Qwen2.5 size and precision ladder: (key, parameters in billions, precision).
+LADDER = {"qwen3b": (3, "Q4"), "qwen7b": (7, "Q4"), "qwen14b": (14, "Q4"), "qwen3b_q8": (3, "Q8"),
+          "qwen3b_fp16": (3, "FP16"), "qwen7b_q8": (7, "Q8")}
+
+
+def operator_validation() -> dict:
+    """Does each operator do its own published job where that job is defined (R1.4)?
+
+    On RAMDocs every document is labelled correct, misinformation or noise, so each operator's own
+    decision can be checked against the labels, with no answer scored:
+    the contradiction model should flag correct--misinformation pairs and not correct--correct ones;
+    the reranker should rank a question's correct documents above its noise (within-question pairwise AUC); relevance grading (corrective RAG) should
+    keep correct documents and drop noise; listwise selection (Astute RAG) should keep correct
+    documents and drop misinformation and noise. ``flag`` is the share of document pairs whose
+    contradiction probability reaches the filter's 0.5 in either direction."""
+    from study import operators, ramdocs
+    from study.ram import RUNS
+
+    store, qs = operators.load_store("ramdocs", "all"), ramdocs.questions()
+    flags: dict[str, list[int]] = {}
+    rr_auc: dict[str, list[float]] = {"correct_noise": [], "correct_misinfo": []}
+    for q in qs:
+        rec = store[q.id]
+        pos = {pid: i for i, pid in enumerate(rec["ids"])}
+        kind = {d.id: d.type for d in q.documents}
+        c = rec["contradiction"]
+        ids = [d.id for d in q.documents]
+        for a in range(len(ids)):
+            for b in range(a + 1, len(ids)):
+                i, j = pos[ids[a]], pos[ids[b]]
+                pair = "_".join(sorted((kind[ids[a]], kind[ids[b]])))
+                flags.setdefault(pair, []).append(int(max(c[i][j], c[j][i]) >= 0.5))
+        score = dict(zip(rec["ids"], rec["rerank"]))
+        for name, other in (("correct_noise", "noise"), ("correct_misinfo", "misinfo")):
+            for d in ids:
+                for e in ids:
+                    if kind[d] == "correct" and kind[e] == other:
+                        rr_auc[name].append(1.0 if score[d] > score[e] else 0.5 if score[d] == score[e] else 0.0)
+    out: dict = {"nli_flag": {p: {"rate": st.fmean(v), "n": len(v)} for p, v in sorted(flags.items())}}
+    out["rerank_auc"] = {n: {"auc": st.fmean(v), "pairs": len(v)} for n, v in rr_auc.items()}
+    by_id = {q.id: q for q in qs}
+    for system in ("grade", "select"):
+        for m in ("qwen7b", "llama8b"):
+            path = RUNS / f"{system}__{m}.jsonl"
+            if not path.exists():
+                continue
+            kept = {t: [0, 0] for t in RAM_TYPES}
+            for line in path.read_text(encoding="utf-8").splitlines():
+                r = json.loads(line)
+                k = set(r["kept"])
+                for d in by_id[r["qid"]].documents:
+                    kept[d.type][0] += d.id in k
+                    kept[d.type][1] += 1
+            out.setdefault(system, {})[m] = {t: a / b for t, (a, b) in kept.items() if b}
+    return out
+
+
 def model_tier(m: str):
     from study.run import MODELS
 
@@ -954,16 +1146,20 @@ SECTIONS = {"chunking_designs": chunking, "nli_sensitivity": nli_sensitivity, "r
             "crs_sensitivity": crs_sensitivity, "budget_sensitivity": budget_sensitivity, "power": power,
             "answer_strata": strata, "precision_recall": precision_recall, "controls": controls,
             "rulex_end_to_end": rulex_end_to_end, "human_validation": human_validation,
-            "scorer_variants": scorer_variants, "caveat_flag": caveat_flag, "output_budgets": output_budgets}
+            "scorer_variants": scorer_variants, "caveat_flag": caveat_flag, "output_budgets": output_budgets,
+            "operator_validation": operator_validation, "other_domains": other_domains,
+            "domain_generation": domain_generation}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=("breaks", "rankings", "nli", "variants", *SECTIONS))
+    ap.add_argument("action", choices=("breaks", "rankings", "nli", "variants", "time-chunkers", *SECTIONS))
     args = ap.parse_args(argv)
     if args.action == "nli":
         for name in NLI_BACKBONES:
             print(name, json.dumps(nli_scores(name)["mnli"]), flush=True)
+    elif args.action == "time-chunkers":
+        print(json.dumps(time_chunkers(), indent=1))
     elif args.action == "variants":
         scorer_variant_scores()
     elif args.action == "breaks":

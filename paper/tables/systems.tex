@@ -1,5 +1,5 @@
 \begin{table}[!htbp]\centering
-\textbf{Table 2.} The systems, which differ only in the chunks that reach the same generator. [S] standard component; [P] partial reproduction; [R] reduction to the evidence-reducing step. $^\dagger$\,Exploratory; $^\ddagger$\,added after the analysis plan was fixed (exploratory, except the clean threshold protocol, primary for completion).\\\vspace{5pt}
+\textbf{Table 2.} The systems: chunk sets passed to the same generator. [S] standard component, [P] partial reproduction, [R] single-call reduction; $^\dagger$\,exploratory; $^\ddagger$\,added after the plan was fixed.\\\vspace{5pt}
 {\fontsize{9}{11}\selectfont
 \begin{tabular}{L{4.3cm}L{10.6cm}}
 \toprule
@@ -13,21 +13,23 @@
 \texttt{gold\,+\,distractors} & all gold chunks, filled to 8 with top-ranked non-gold chunks \\
 \midrule
 \multicolumn{2}{l}{\emph{Retrieval}}\\
-\texttt{top-$k$} & the $k$ highest-ranked chunks, $k\in\{3,8\}$ (recall alone is measured up to $k=50$); \texttt{top-8} is the reference \\
+\texttt{top-$k$} & the $k$ highest-ranked chunks; \texttt{top-8} is the reference, \texttt{top-3} exploratory \\
+\texttt{top-8, other chunking}$^\ddagger$ & the top 8 of section-aware or rule--exception chunks \\
 \midrule
 \multicolumn{2}{l}{\emph{Evidence-reducing operators (applied to the top 8)}}\\
 \texttt{rerank-3} & [S] the 3 chunks a cross-encoder reranker scores highest \\
 \texttt{NLI filter} & [S] drops the lower-ranked chunk of each pair judged contradictory \\
-\texttt{ConflictRAG-style} & [P] resolves each detected conflict by Entropy-TOPSIS credibility selection (3 of 5 criteria) \\
-\texttt{relevance grading}$^\dagger$ & [R] corrective RAG's grading: keeps the chunks the generator model grades as useful, one call each (RAMDocs only) \\
-\texttt{listwise selection}$^\dagger$ & [R] Astute RAG's consolidation in one call: keeps the chunks the generator model selects \\
+\texttt{ConflictRAG-style} & [P] resolves each conflict by Entropy-TOPSIS credibility (3 of 5 criteria) \\
+\texttt{relevance grading}$^\dagger$ & [R] corrective RAG's grading, one call per chunk (RAMDocs only) \\
+\texttt{listwise selection}$^\dagger$ & [R] Astute RAG's consolidation: the generator selects chunks in one call \\
 \midrule
 \multicolumn{2}{l}{\emph{Context completion (budget of 8 chunks)}}\\
 \texttt{adjacent}$^\dagger$ & the top 5 plus the chunks next to them on their pages \\
 \texttt{page}$^\dagger$ & every chunk of the top-ranked chunk's page \\
 \texttt{completion (untrained)}$^\dagger$ & the top 5 plus same-page chunks scored by an off-the-shelf reranker \\
-\texttt{completion}$^\ddagger$ & the top 5 plus same-page chunks a trained scorer predicts state a condition; each fold's scorer and threshold set without any evaluation label \\
-\texttt{completion (pre-reg.\ $\tau$)} & the same, with the pre-registered threshold, chosen under a scorer trained on the evaluation folds \\
+\texttt{completion}$^\ddagger$ & the top 5 plus same-page chunks a cross-fitted scorer predicts state a condition (clean protocol, primary) \\
+\texttt{completion (pre-reg.\ $\tau$)} & the same, with the pre-registered threshold \\
+\texttt{completion (oracle)}$^\ddagger$ & the top 5 plus exactly the same-page chunks holding a missed gold condition \\
 \midrule
 \multicolumn{2}{l}{\emph{Context-preserving retrieval$^\ddagger$ (budget: the words of the top 8)}}\\
 \texttt{sentence window} & single elements retrieved, each passed with two neighbours on either side \\

@@ -33,6 +33,39 @@ def test_kappa_is_one_for_perfect_agreement_and_zero_at_chance():
     assert human_eval.cohen_kappa(["same", "none"] * 10, ["same"] * 10 + ["none"] * 10) == pytest.approx(0.0)
 
 
+def _key_and_labels():
+    items = [{"item": f"P{i}", "stratum": "low", "nli": [0, 0], "token_f1": 0} for i in range(4)]
+    key = {"items": items, "counts": {"m": {"gold": 10, "missed": 4}}, "population_by_model": {"m": {"low": 4}}}
+    labs = {"A": {"P0": "same", "P1": "same", "P2": "none", "P3": "scope"},
+            "B": {"P0": "same", "P1": "none", "P2": "none", "P3": "scope"},
+            "C": {"P0": "same", "P1": "none", "P2": "none", "P3": "different"}}
+    return key, labs
+
+
+def test_three_annotators_are_treated_alike_and_a_majority_credits():
+    key, labs = _key_and_labels()
+    out = human_eval.analyse_labels(key, labs)
+    assert out["raters"] == 3 and out["agreement_all"] == pytest.approx(0.5)
+    assert set(out["kappa_pairwise"]) == {"A-B", "A-C", "B-C"}
+    assert out["by_stratum"]["low"]["majority"] == pytest.approx(0.25)    # P0 only
+    assert out["by_stratum"]["low"]["any"] == pytest.approx(0.5)          # P0, and P1 through A
+    assert out["per_model"]["m"]["majority_recall"] == pytest.approx(0.6 + 0.1)
+    assert out["agreed_labels"]["same"] == pytest.approx(0.5)             # P0 and P2 agreed
+
+
+def test_analysis_needs_all_three_sheets_complete():
+    key, labs = _key_and_labels()
+    with pytest.raises(ValueError, match="three annotators"):
+        human_eval.analyse_labels(key, {a: labs[a] for a in "AB"})
+    del labs["C"]["P3"]
+    with pytest.raises(ValueError, match="only 3 of 4"):
+        human_eval.analyse_labels(key, labs)
+
+
+def test_fleiss_kappa_is_one_when_all_agree():
+    assert human_eval.fleiss_kappa([["same"] * 3, ["none"] * 3]) == pytest.approx(1.0)
+
+
 def _pairs(n_per: dict[str, int]) -> list[dict]:
     out = []
     for s, n in n_per.items():

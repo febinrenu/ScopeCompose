@@ -80,15 +80,15 @@ Section 4.7 now states the interaction explicitly. Completion's ceiling is set b
 
 **R1.8 The transfer corpus is small and author-labelled; use independent annotation with agreement statistics.**
 
-We agree that the transfer corpus cannot support a claim. An independently annotated transfer corpus was not feasible within the revision period, so we removed the claim. The transfer check is no longer used as evidence. The manuscript mentions it in one sentence as indicative only, with the details left to the repository, and lists its limits in the Limitations subsection. The human validation added for R1.9 does have two annotators and agreement statistics.
+We agree that the transfer corpus cannot support a claim. An independently annotated transfer corpus was not feasible within the revision period, so we removed the claim. The transfer check is no longer used as evidence. The manuscript mentions it in one sentence as indicative only, with the details left to the repository, and lists its limits in the Limitations subsection. The human validation added for R1.9 has three independent annotators, none of them an author, and agreement statistics.
 
 **R1.9 Exact element matching may understate performance; add a human-validated assessment of semantic equivalence and an error-type analysis.**
 
 We added a human validation (Section 3.6, Section 4.6):
 
 - **Sample:** 151 pairs, each a missed gold condition and the closest condition the same generator stated for the same question. They were drawn from all five generators and stratified by the automatic proxies' scores, so that high-, mid- and low-similarity pairs are all represented.
-- **Annotation:** two of the authors labelled every pair independently, blind to generator and stratum, following a written guide. The labels are: the same requirement; the same requirement with narrower or broader scope; a different requirement; not a requirement.
-- **Reported:** Cohen's κ, the recall that human-credited matches would add for each generator, how well each proxy agrees with the human verdict, and the distribution of error types.
+- **Annotation:** three annotators from the study's field, none of them an author or otherwise involved in the study, labelled every pair independently, blind to generator and stratum, following a written guide. The labels are: the same requirement; the same requirement with narrower or broader scope; a different requirement; not a requirement.
+- **Reported:** Fleiss' κ over the three annotators and Cohen's κ for each pair of them, the recall that human-credited matches would add for each generator, how well each proxy agrees with the human verdict, and the distribution of error types.
 
 The section also reports that for most missed gold conditions (68.2%) the generator stated no other condition for that question at all, so they cannot have been paraphrased. [κ and the human-credited recall to be added when the labels are returned.]
 
@@ -184,7 +184,7 @@ Section 3.6 defines condition precision and recall beside the official metric. S
 
 **R2.9 Human annotation of false negatives.**
 
-See R1.9. A stratified sample of 151 pairs was labelled independently by two of the authors, with agreement statistics, and the human-credited matches are re-weighted to each generator's missed conditions.
+See R1.9. A stratified sample of 151 pairs was labelled independently by three annotators who are not authors, with agreement statistics, and the human-credited matches are re-weighted to each generator's missed conditions.
 
 **R2.10 Separate quantisation from model family, and report provider variance.**
 

@@ -57,6 +57,8 @@ def dataset() -> dict:
         "eval_unanswerable": len(s["eval"]["unanswerable"]),
         "eval_opposite": sum(q.opposite_outcomes for q in ev),
         "hosted_questions": len(cqa.hosted_questions()),
+        **{f"hosted_{k}": sum(q.kind == k for q in cqa.hosted_questions())
+           for k in ("conditional", "unconditional", "unanswerable")},
         "ramdocs_questions": len(rq),
         "ramdocs_multi": sum(q.regime == "multi" for q in rq),
         "ramdocs_misinfo": sum(q.has_misinfo for q in rq),
@@ -722,6 +724,9 @@ MACROS: dict[str, tuple[str, Callable]] = {
     "nEvalUnans": ("dataset.eval_unanswerable", integer),
     "nEvalOpposite": ("dataset.eval_opposite", integer),
     "nHostedQ": ("dataset.hosted_questions", integer),
+    "nHostedCond": ("dataset.hosted_conditional", integer),
+    "nHostedUncond": ("dataset.hosted_unconditional", integer),
+    "nHostedUnans": ("dataset.hosted_unanswerable", integer),
     "nRamQ": ("dataset.ramdocs_questions", integer),
     "nRamMulti": ("dataset.ramdocs_multi", integer),
     "nRamMisinfo": ("dataset.ramdocs_misinfo", integer),
@@ -1163,6 +1168,8 @@ _NUM = {3: "Three", 4: "Four", 5: "Five", 7: "Seven", 8: "Eight", 9: "Nine", 12:
 _GEN = {"qwen7b": "Qwen", "llama8b": "Llama", "oss20b": "Oss", "gemma31b": "Gemma", "nemotron": "Nemo"}
 
 MACROS["chBudgetWords"] = ("chunking_designs.budget_words", _W0)
+for _s, _sn in (("fixed", "Fixed"), ("section", "Section"), ("rulex", "Rulex"), ("semantic", "Sem")):
+    MACROS[f"chPass{_sn}"] = (f"chunking_designs.{_s}.pass_seconds", lambda x: f"{x:.2f}")
 MACROS["nElements"] = ("chunking_designs.n_elements", integer)
 for _s, _n in (("fixed", "Fixed"), ("section", "Section"), ("rulex", "Rulex"), ("semantic", "Sem")):
     _b = f"chunking_designs.{_s}"
@@ -1171,7 +1178,8 @@ for _s, _n in (("fixed", "Fixed"), ("section", "Section"), ("rulex", "Rulex"), (
                    f"ch{_n}Cov": (f"{_b}.coverage_budget", pct), f"ch{_n}Complete": (f"{_b}.complete_budget", pct),
                    f"ch{_n}CovTop": (f"{_b}.coverage_top8", pct), f"ch{_n}Secs": (f"{_b}.index_seconds", _W0)})
 
-MACROS.update({"nsMnliMin": ("nli_sensitivity.mnli_min", pct), "nsMnliMax": ("nli_sensitivity.mnli_max", pct),
+MACROS.update({"nsMnliN": ("nli_sensitivity.mnli_n", integer),
+               "nsMnliMin": ("nli_sensitivity.mnli_min", pct), "nsMnliMax": ("nli_sensitivity.mnli_max", pct),
                "nsMaxGap": ("nli_sensitivity.max_gap", pct)})
 for _t in (3, 5, 7, 9):
     for _k, _kn in (("condition_dropped", "Cond"), ("answer_dropped", "Ans"), ("exception_contradiction", "Exc"),
@@ -1251,17 +1259,36 @@ for _m in ("qwen7b", "llama8b", "nemotron"):
                    f"ejBaseAnyU{_mn}": (f"{_b}.frozen.unconditional.any_condition", pct),
                    f"ejVsFrozenC{_mn}": (f"{_b}.vs_frozen_conditional", short_effect),
                    f"ejVsFrozenU{_mn}": (f"{_b}.vs_frozen_unconditional", short_effect),
-                   f"ejVsExtU{_mn}": (f"{_b}.vs_extract_unconditional", short_effect)})
+                   f"ejVsExtU{_mn}": (f"{_b}.vs_extract_unconditional", short_effect),
+                   f"ejMet{_mn}": (f"{_b}.verdicts.met", pct), f"ejOpen{_mn}": (f"{_b}.verdicts.open", pct),
+                   f"ejNotCond{_mn}": (f"{_b}.verdicts.not_a_condition", pct)})
+for _g, _gn in (("demos", "dm"), ("demos_extract", "dx")):
+    for _m in ("qwen7b", "llama8b", "nemotron"):
+        _b, _mn = f"controls.{_g}.{_m}", _GEN[_m]
+        MACROS.update({f"{_gn}RecallMin{_mn}": (f"{_b}.conditional_cond_recall_min", pct),
+                       f"{_gn}RecallMax{_mn}": (f"{_b}.conditional_cond_recall_max", pct),
+                       f"{_gn}RecallSd{_mn}": (f"{_b}.conditional_cond_recall_sd", pct),
+                       f"{_gn}FcMin{_mn}": (f"{_b}.conditional_f1_cond_min", pct),
+                       f"{_gn}FcMax{_mn}": (f"{_b}.conditional_f1_cond_max", pct),
+                       f"{_gn}FcSd{_mn}": (f"{_b}.conditional_f1_cond_sd", pct),
+                       f"{_gn}FcUMin{_mn}": (f"{_b}.unconditional_f1_cond_min", pct),
+                       f"{_gn}FcUMax{_mn}": (f"{_b}.unconditional_f1_cond_max", pct),
+                       f"{_gn}AnyUMin{_mn}": (f"{_b}.unconditional_any_condition_min", pct),
+                       f"{_gn}AnyUMax{_mn}": (f"{_b}.unconditional_any_condition_max", pct)})
+for _m in ("qwen7b", "llama8b", "nemotron"):
+    _b, _mn = f"controls.ejv_top8.{_m}", _GEN[_m]
+    MACROS.update({f"etRecall{_mn}": (f"{_b}.ejv.conditional.cond_recall", pct),
+                   f"etAnyU{_mn}": (f"{_b}.ejv.unconditional.any_condition", pct),
+                   f"etExtRecall{_mn}": (f"{_b}.extract.conditional.cond_recall", pct),
+                   f"etExtAnyU{_mn}": (f"{_b}.extract.unconditional.any_condition", pct),
+                   f"etBaseRecall{_mn}": (f"{_b}.frozen.conditional.cond_recall", pct),
+                   f"etBaseAnyU{_mn}": (f"{_b}.frozen.unconditional.any_condition", pct),
+                   f"etVsFrozenC{_mn}": (f"{_b}.vs_frozen_conditional", short_effect),
+                   f"etVsFrozenU{_mn}": (f"{_b}.vs_frozen_unconditional", short_effect),
+                   f"etExtVsFrozenC{_mn}": (f"{_b}.extract_vs_frozen_conditional", short_effect),
+                   f"etExtVsFrozenU{_mn}": (f"{_b}.extract_vs_frozen_unconditional", short_effect)})
 for _m in ("qwen7b", "llama8b"):
-    _b, _mn = f"controls.demos.{_m}", _GEN[_m]
-    MACROS.update({f"dmRecallMin{_mn}": (f"{_b}.conditional_cond_recall_min", pct),
-                   f"dmRecallMax{_mn}": (f"{_b}.conditional_cond_recall_max", pct),
-                   f"dmRecallSd{_mn}": (f"{_b}.conditional_cond_recall_sd", pct),
-                   f"dmFcMin{_mn}": (f"{_b}.conditional_f1_cond_min", pct),
-                   f"dmFcMax{_mn}": (f"{_b}.conditional_f1_cond_max", pct),
-                   f"dmFcSd{_mn}": (f"{_b}.conditional_f1_cond_sd", pct),
-                   f"dmFcUMin{_mn}": (f"{_b}.unconditional_f1_cond_min", pct),
-                   f"dmFcUMax{_mn}": (f"{_b}.unconditional_f1_cond_max", pct)})
+    _mn = _GEN[_m]
     _b = f"controls.quant.{_m}"
     for _s, _sn in (("gold", "Gold"), ("top8", "Top")):
         MACROS.update({f"qt{_sn}Eight{_mn}": (f"{_b}.{_s}.q8.conditional.f1_cond", pct),
@@ -1282,20 +1309,35 @@ for _m in ("qwen7b", "llama8b"):
 MACROS.update({"heN": ("human_validation.design.n", integer),
                "hePopulation": ("human_validation.design.population", integer),
                "heNoCandidate": ("human_validation.design.no_candidate_share", pct),
-               "heKappa": ("human_validation.labels.kappa", lambda x: f"{x:.2f}"),
-               "heKappaSame": ("human_validation.labels.kappa_same", lambda x: f"{x:.2f}"),
-               "heAgreement": ("human_validation.labels.agreement", pct),
-               "heAddedMax": ("human_validation.labels.both_added_max", pct),
-               "heAddedEitherMax": ("human_validation.labels.either_added_max", pct),
-               "heRecallMax": ("human_validation.labels.both_recall_max", pct),
-               "heRecallEitherMax": ("human_validation.labels.either_recall_max", pct),
-               "heFnShareMax": ("human_validation.labels.both_fn_share_max", pct),
-               "heFnShareEitherMax": ("human_validation.labels.either_fn_share_max", pct)})
+               "heAgreeAll": ("human_validation.labels.agreement_all", pct),
+               "heFleiss": ("human_validation.labels.fleiss", lambda x: f"{x:.2f}"),
+               "heFleissSame": ("human_validation.labels.fleiss_same", lambda x: f"{x:.2f}"),
+               "heKappaPairMin": ("human_validation.labels.kappa_pair_min", lambda x: f"{x:.2f}"),
+               "heKappaPairMax": ("human_validation.labels.kappa_pair_max", lambda x: f"{x:.2f}"),
+               "heAddedMax": ("human_validation.labels.majority_added_max", pct),
+               "heAddedEitherMax": ("human_validation.labels.any_added_max", pct),
+               "heRecallMax": ("human_validation.labels.majority_recall_max", pct),
+               "heRecallEitherMax": ("human_validation.labels.any_recall_max", pct),
+               "heFnShareMax": ("human_validation.labels.majority_fn_share_max", pct),
+               "heFnShareEitherMax": ("human_validation.labels.any_fn_share_max", pct)})
 for _p, _pn in (("token_restate", "Token"), ("nli_mutual", "Mutual"), ("nli_either", "Either")):
     MACROS[f"heProxyPrec{_pn}"] = (f"human_validation.labels.proxies.{_p}.precision", pct)
     MACROS[f"heProxyRec{_pn}"] = (f"human_validation.labels.proxies.{_p}.recall", pct)
 for _l, _ln in (("same", "Same"), ("scope", "Scope"), ("different", "Different"), ("none", "None")):
     MACROS[f"heLabel{_ln}"] = (f"human_validation.labels.agreed_labels.{_l}", pct)
+for _m, _mn in (("qwen3b", "Three"), ("qwen7b", "Seven"), ("qwen14b", "Fourteen"), ("qwen3b_q8", "ThreeEight"),
+                ("qwen3b_fp16", "ThreeSixteen"), ("qwen7b_q8", "SevenEight")):
+    _b = f"controls.ladder.{_m}"
+    MACROS.update({f"ldRecall{_mn}": (f"{_b}.gold.conditional.cond_recall", pct),
+                   f"ldPrec{_mn}": (f"{_b}.gold.conditional.cond_precision", pct),
+                   f"ldAnyU{_mn}": (f"{_b}.gold.unconditional.any_condition", pct),
+                   f"ldFcC{_mn}": (f"{_b}.gold.conditional.f1_cond", pct),
+                   f"ldFcU{_mn}": (f"{_b}.gold.unconditional.f1_cond", pct),
+                   f"ldTopFcC{_mn}": (f"{_b}.top8.conditional.f1_cond", pct),
+                   f"ldGap{_mn}": (f"{_b}.gap", short_effect)})
+for _m in ("oss20b", "gemma31b", "nemotron"):
+    MACROS[f"hcC{_GEN[_m]}"] = (f"controls.hosted_clean.{_m}.conditional", effect)
+    MACROS[f"hcU{_GEN[_m]}"] = (f"controls.hosted_clean.{_m}.unconditional", effect)
 MACROS.update({"rrRerunN": ("controls.rerun.nemotron.n", integer),
                "rrRerunSame": ("controls.rerun.nemotron.identical", pct),
                "rrRerunDiff": ("controls.rerun.nemotron.diff", short_effect)})
@@ -1329,6 +1371,54 @@ for _r, _rn in (("next", "Next"), ("section", "Section"), ("page_any", "Page")):
 MACROS.update({"obAnswers": ("output_budgets.answers", integer), "obTrunc": ("output_budgets.truncated", integer),
                "obInvalid": ("output_budgets.invalid", integer), "obLongest": ("output_budgets.longest", integer),
                "obBudgetMin": ("output_budgets.budget_min", integer)})
+
+# Other collections (R1.2) and the completion scorer's transfer (R1.7, R1.8).
+_AUC2 = lambda x: f"{x:.2f}"  # noqa: E731
+MACROS.update({"odSepMin": ("other_domains.separated_min", pct), "odSepMax": ("other_domains.separated_max", pct)})
+MACROS.update({"dgRecallMin": ("domain_generation.recall_min", pct), "dgRecallMax": ("domain_generation.recall_max", pct)})
+for _c, _cn in (("housingqa", "Hq"), ("trials", "Tr"), ("doc2dial", "Dd")):
+    for _m, _mn in (("qwen7b", "Qwen"), ("llama8b", "Llama"), ("nemotron", "Nemo")):
+        _b = f"domain_generation.{_c}.{_m}"
+        MACROS.update({f"dg{_cn}Recall{_mn}": (f"{_b}.recall", pct),
+                       f"dg{_cn}RecallUnm{_mn}": (f"{_b}.recall_unmentioned", pct),
+                       f"dg{_cn}Prec{_mn}": (f"{_b}.precision", pct),
+                       f"dg{_cn}AnyU{_mn}": (f"{_b}.any_condition_u", pct)})
+    MACROS[f"dg{_cn}Mentioned"] = (f"domain_generation.{_c}.qwen7b.mentioned_share", pct)
+for _c, _cn in (("housingqa", "Hq"), ("trials", "Tr"), ("doc2dial", "Dd")):
+    _b = f"other_domains.{_c}"
+    MACROS.update({f"odN{_cn}Cond": (f"{_b}.counts.conditional", integer),
+                   f"odN{_cn}Uncond": (f"{_b}.counts.unconditional", integer),
+                   f"odN{_cn}Docs": (f"{_b}.counts.docs", integer),
+                   f"odN{_cn}Elements": (f"{_b}.counts.elements", integer),
+                   f"odN{_cn}CondOnly": (f"{_b}.counts.with_condition_only", integer),
+                   f"od{_cn}Words": (f"{_b}.chunking.mean_words", _W0),
+                   f"od{_cn}RecCond": (f"{_b}.retrieval.conditional.condition_chunks", pct),
+                   f"od{_cn}RecAns": (f"{_b}.retrieval.conditional.answer_chunks", pct),
+                   f"od{_cn}RecOnly": (f"{_b}.retrieval.conditional.condition_only_chunks", pct),
+                   f"od{_cn}CovCond": (f"{_b}.retrieval.conditional.condition_coverage", pct)})
+    for _s, _sn in (("fixed", "Fixed"), ("section", "Section"), ("rulex", "Rulex")):
+        MACROS[f"od{_cn}Sep{_sn}"] = (f"{_b}.chunking.{_s}.conditional.separated", pct)
+        MACROS[f"od{_cn}Only{_sn}"] = (f"{_b}.chunking.{_s}.conditional.condition_only", pct)
+        MACROS[f"od{_cn}SepU{_sn}"] = (f"{_b}.chunking.{_s}.unconditional.separated", pct)
+    for _o, _on in (("rerank3", "Rr"), ("nli", "Nli"), ("crs", "Crs")):
+        MACROS[f"od{_cn}{_on}Cond"] = (f"{_b}.reduction.{_o}.condition_dropped", pct)
+        MACROS[f"od{_cn}{_on}Ans"] = (f"{_b}.reduction.{_o}.answer_dropped", pct)
+        MACROS[f"od{_cn}{_on}Changed"] = (f"{_b}.reduction.{_o}.changed", pct)
+for _d, _dn in (("dnli", "Dnli"), ("sharc", "Sharc"), ("microtext", "Micro"), ("conflicts", "Conflicts")):
+    _b = f"other_domains.transfer.{_d}"
+    MACROS.update({f"tfAuc{_dn}": (f"{_b}.trained.auc", _AUC2), f"tfLow{_dn}": (f"{_b}.trained.low", _AUC2),
+                   f"tfHigh{_dn}": (f"{_b}.trained.high", _AUC2), f"tfBase{_dn}": (f"{_b}.reranker.auc", _AUC2),
+                   f"tfN{_dn}": (f"{_b}.n", integer), f"tfPos{_dn}": (f"{_b}.trained.n_pos", integer)})
+
+# Operator validation on RAMDocs's document labels (R1.4).
+for _p, _pn in (("correct_correct", "CC"), ("correct_misinfo", "CM"), ("correct_noise", "CN")):
+    MACROS[f"ovFlag{_pn}"] = (f"operator_validation.nli_flag.{_p}.rate", pct)
+MACROS.update({"ovRrAucNoise": ("operator_validation.rerank_auc.correct_noise.auc", lambda x: f"{x:.2f}"),
+               "ovRrAucMisinfo": ("operator_validation.rerank_auc.correct_misinfo.auc", lambda x: f"{x:.2f}")})
+for _s, _sn in (("grade", "Grade"), ("select", "Select")):
+    for _m, _mn in (("qwen7b", "Qwen"), ("llama8b", "Llama")):
+        for _t, _tn in (("correct", "Correct"), ("misinfo", "Misinfo"), ("noise", "Noise")):
+            MACROS[f"ov{_sn}{_tn}{_mn}"] = (f"operator_validation.{_s}.{_m}.{_t}", pct)
 
 
 # A short form of every confirmatory effect, for prose beside Table 5 (which gives intervals and p-values).
@@ -1392,7 +1482,7 @@ TUNING_TABLE = "\n".join([
     r"\textbf{Table 3.} Generator wording on the tuning set with the gold chunks in context: F1 with conditions (\%) "
     r"on conditional (C) and unconditional (U) questions, and the share of unconditional answers that name any "
     r"condition. Qwen3.8-27B on a fixed 60-question sample of the tuning set.\\\vspace{5pt}",
-    r"{\fontsize{10}{12}\selectfont",
+    r"{\fontsize{9}{11}\selectfont",
     r"\begin{tabular}{L{1.15cm}L{4.05cm}P{1.45cm}P{1.0cm}P{1.45cm}P{1.0cm}P{1.45cm}P{1.0cm}}",
     r"\toprule",
     r" & & \multicolumn{2}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{2}{c}{\textbf{Llama-3.1-8B}} "
@@ -1438,7 +1528,8 @@ def _p(x, places: int = 1) -> str:
 
 
 def _signed(x: float) -> str:
-    return f"{100 * x:+.1f}".replace("-", "$-$")
+    v = round(100 * x, 1)
+    return "0.0" if v == 0 else f"{v:+.1f}".replace("-", "$-$")
 
 
 def _pval(p: float) -> str:
@@ -1469,11 +1560,9 @@ def e2e_rows(results: dict) -> str:
 E2E_TABLE = "\n".join([
     r"% Generated by study/report.py. Do not edit by hand.",
     r"\begin{table}[!htbp]\centering",
-    r"\textbf{Table 5.} End-to-end results on the evaluation set: F1 with conditions (\%) on conditional (C, "
-    r"\nEvalCond{}) and unconditional (U, \nEvalUncond{}) questions, and gold condition elements in context "
-    r"cited anywhere (cited, \%). $^\dagger$\,Exploratory; $^\ddagger$\,clean threshold protocol, primary for "
-    r"completion.\\\vspace{5pt}",
-    r"{\fontsize{10}{12}\selectfont",
+    r"\textbf{Table 5.} End-to-end results on the evaluation set (\%). $^\dagger$\,Exploratory; "
+    r"$^\ddagger$\,clean threshold protocol, primary for completion.\\\vspace{5pt}",
+    r"{\fontsize{9}{11}\selectfont",
     r"\begin{tabular}{L{4.6cm}P{1.35cm}P{1.35cm}P{1.35cm}P{1.35cm}P{1.35cm}P{1.35cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{3}{c}{\textbf{Llama-3.1-8B}} \\",
@@ -1513,7 +1602,7 @@ def confirm_rows(results: dict) -> str:
                 continue
             vals.append(f"{_signed(x['diff'])} [{_signed(x['low'])}, {_signed(x['high'])}]")
             if cid in ("C8", "C8p"):
-                vals.append("yes" if x["non_inferior"] else "no")
+                vals.append("met" if x["non_inferior"] else "not met")
             else:
                 vals.append(_pval(x["p_holm"]) if "p_holm" in x else DASH)
         if cid == "C7p":
@@ -1525,16 +1614,15 @@ def confirm_rows(results: dict) -> str:
 CONFIRM_TABLE = "\n".join([
     r"% Generated by study/report.py. Do not edit by hand.",
     r"\begin{table}[!htbp]\centering",
-    r"\textbf{Table 6.} Confirmatory comparisons: paired difference in F1 with conditions (points), 95\% BCa "
-    r"interval over pages, and Holm-adjusted sign-flip $p$. C: conditional; C$^\dagger$: with a condition-only "
-    r"gold chunk; U: unconditional. C8 tests whether the lower bound exceeds $-2$. C7, C8: clean threshold "
-    r"protocol; C7$^{\mathrm{p}}$, C8$^{\mathrm{p}}$: pre-registered protocol.\\\vspace{5pt}",
-    r"{\fontsize{10}{12}\selectfont",
+    r"\textbf{Table 6.} Confirmatory comparisons: difference in F1 with conditions (points) with 95\% interval, "
+    r"and Holm-adjusted $p$ or, for the non-inferiority tests C8 and C8$^{\mathrm{p}}$, whether the margin of "
+    r"$-2$ points is met.\\\vspace{5pt}",
+    r"{\fontsize{9}{11}\selectfont",
     r"\begin{tabular}{L{0.6cm}L{3.95cm}P{0.85cm}P{2.65cm}P{1.05cm}P{2.65cm}P{1.05cm}}",
     r"\toprule",
     r" & & & \multicolumn{2}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{2}{c}{\textbf{Llama-3.1-8B}} \\",
-    r"\textbf{ID} & \textbf{Comparison} & \textbf{Pop.} & diff.\ [95\% CI] & $p_{\mathrm{Holm}}$ "
-    r"& diff.\ [95\% CI] & $p_{\mathrm{Holm}}$ \\",
+    r"\textbf{ID} & \textbf{Comparison} & \textbf{Pop.} & diff.\ [95\% CI] & $p_{\mathrm{Holm}}$ / NI "
+    r"& diff.\ [95\% CI] & $p_{\mathrm{Holm}}$ / NI \\",
     r"\midrule",
     "%ROWS%" + r"\bottomrule",
     r"\end{tabular}",
@@ -1543,7 +1631,7 @@ CONFIRM_TABLE = "\n".join([
     "",
 ])
 
-HOSTED_SYSTEMS = ("gold", "gold_nocondchk", "top8", "qc")
+HOSTED_SYSTEMS = ("gold", "gold_nocondchk", "top8", "qcclean", "qc")
 
 
 def hosted_rows(results: dict) -> str:
@@ -1573,15 +1661,14 @@ def hosted_rows(results: dict) -> str:
 HOSTED_TABLE = "\n".join([
     r"% Generated by study/report.py. Do not edit by hand.",
     r"\begin{table}[!htbp]\centering",
-    r"\textbf{Table 8.} Larger hosted generators on the stratified subsample (150 conditional, 100 unconditional "
-    r"questions): F1 with conditions (\%) on C and U, and gold conditions cited (N, \%). The last two rows "
-    r"cover the \hCondOnlyN{} conditional questions with a condition-only gold chunk (C$^\dagger$).\\\vspace{5pt}",
-    r"{\fontsize{10}{12}\selectfont",
+    r"\textbf{Table 8.} Hosted generators on the stratified subsample (\%); the last two rows cover the "
+    r"\hCondOnlyN{} conditional questions with a condition-only gold chunk.\\\vspace{5pt}",
+    r"{\fontsize{9}{11}\selectfont",
     r"\begin{tabular}{L{3.6cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{gpt-oss-20b}} & \multicolumn{3}{c}{\textbf{Gemma-4-31B}} "
     r"& \multicolumn{3}{c}{\textbf{Nemotron-3-Ultra}} \\",
-    r"\textbf{System} & C & N & U & C & N & U & C & N & U \\",
+    r"\textbf{System} & C & cited & U & C & cited & U & C & cited & U \\",
     r"\midrule",
     "%ROWS%" + r"\bottomrule",
     r"\end{tabular}",
@@ -1613,7 +1700,7 @@ RAM_TABLE = "\n".join([
     r"\begin{table}[!htbp]\centering",
     r"\textbf{Table 9.} The same operators on RAMDocs: strict accuracy (\%) on all questions and on those with "
     r"misinformation (MI), and MI answers that state a wrong answer (\%).\\\vspace{5pt}",
-    r"{\fontsize{10}{12}\selectfont",
+    r"{\fontsize{9}{11}\selectfont",
     r"\begin{tabular}{L{4.0cm}P{1.45cm}P{1.45cm}P{1.45cm}P{1.45cm}P{1.45cm}P{1.45cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{3}{c}{\textbf{Llama-3.1-8B}} \\",
@@ -1653,11 +1740,9 @@ def dec_rows(results: dict) -> str:
 DEC_TABLE = "\n".join([
     r"% Generated by study/report.py. Do not edit by hand.",
     r"\begin{table}[!htbp]\centering",
-    r"\textbf{Table 7.} The gold conditions in context (conditional questions): stated as a condition (Cond.), "
-    r"cited only as evidence (Ev.) or not cited (None), with gold and top-8 context; with gold context, stated "
-    r"conditions that are not gold (Spur.) and, of those, lines stating the answer (Ans.); answer F1 (F1), exact "
-    r"match with conditions (EM$_c$), and unconditional answers naming any condition (FC). All in \%.\\\vspace{5pt}",
-    r"{\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{3.8pt}",
+    r"\textbf{Table 7.} How each generator cites the gold conditions in its context, and its spurious conditions "
+    r"(\%; local generators on the evaluation set, hosted ones on the subsample).\\\vspace{5pt}",
+    r"{\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3.8pt}",
     r"\begin{tabular}{L{2.7cm}" + r"P{0.84cm}" * 11 + "}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{gold}} & \multicolumn{3}{c}{\textbf{top-8}} & \multicolumn{5}{c}{\textbf{gold}} \\",
@@ -1682,29 +1767,40 @@ PROMPT_ROWS = {
 PROMPT_MODELS = (("qwen7b", "Qwen2.5-7B"), ("llama8b", "Llama-3.1-8B"), ("nemotron", "Nemotron-3-Ultra"))
 
 
+#: Generation controls added as rows of Table 4: (label, where the row lives in results.json, after which prompt).
+CONTROL_ROWS = (("\\quad demonstration set 2", ("demos", "set2"), "v4"),
+                ("\\quad demonstration set 3", ("demos", "set3"), "v4"),
+                ("\\quad demonstration set 2", ("demos_extract", "set2"), "extract"),
+                ("\\quad demonstration set 3", ("demos_extract", "set3"), "extract"),
+                ("extract--judge--verify", ("ejv", "ejv"), "evidence"))
+
+
+def _prompt_cells(row) -> list[str]:
+    if row is None:
+        return [DASH, DASH, DASH]
+    c, u = row["conditional"], row["unconditional"]
+    return [_p(c["cond_recall"]), _p(u["any_condition"]), f"{_p(c['f1_cond'])} / {_p(u['f1_cond'])}"]
+
+
 def prompt_rows(results: dict) -> str:
-    pr = results.get("prompt_robustness", {})
+    pr, ctl = results.get("prompt_robustness", {}), results.get("controls", {})
     lines = []
     for p, label in PROMPT_ROWS.items():
-        cells = []
-        for m, _ in PROMPT_MODELS:
-            row = pr.get(m, {}).get(p)
-            if row is None:
-                cells += [DASH, DASH, DASH]
+        lines.append(f"{label} & " + " & ".join(c for m, _ in PROMPT_MODELS for c in _prompt_cells(pr.get(m, {}).get(p)))
+                     + r" \\")
+        for clabel, (group, name), after in CONTROL_ROWS:
+            if after != p or not any(ctl.get(group, {}).get(m) for m, _ in PROMPT_MODELS):
                 continue
-            c, u = row["conditional"], row["unconditional"]
-            cells += [_p(c["cond_recall"]), _p(u["any_condition"]), f"{_p(c['f1_cond'])} / {_p(u['f1_cond'])}"]
-        lines.append(f"{label} & " + " & ".join(cells) + r" \\")
+            lines.append(f"{clabel} & " + " & ".join(
+                c for m, _ in PROMPT_MODELS for c in _prompt_cells(ctl.get(group, {}).get(m, {}).get(name))) + r" \\")
     return "\n".join(lines) + "\n"
 
 
 PROMPT_TABLE = "\n".join([
     r"% Generated by study/report.py. Do not edit by hand.",
     r"\begin{table}[!htbp]\centering",
-    r"\textbf{Table 4.} The generation deficit under six prompts with the gold chunks in context (hosted "
-    r"subsample). Rec.: gold conditions stated as conditions (\%); on U: unconditional answers naming any "
-    r"condition (\%); F1c: conditional / unconditional (\%). The first row is the frozen prompt; the others are "
-    r"exploratory.\\\vspace{5pt}",
+    r"\textbf{Table 4.} Generation strategies with the gold chunks in context (hosted subsample, \%): condition "
+    r"recall (Rec.), unconditional answers naming a condition (on U) and F1 with conditions (F1c).\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
     r"\setlength{\tabcolsep}{3.5pt}",
     r"\begin{tabular}{L{3.3cm}P{0.8cm}P{0.8cm}P{1.75cm}P{0.8cm}P{0.8cm}P{1.75cm}P{0.8cm}P{0.8cm}P{1.75cm}}",

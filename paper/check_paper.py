@@ -130,7 +130,8 @@ def main() -> int:
               "000", "2,000", "20,000", "95", "1.00", "0.05", "15", "21.15", "40", "60",
               "768", "072", "024", "192", "536", "18",  # token budgets and an example age
               "0.5",  # the contradiction filter's probability threshold
-              "0.3", "0.9", "0.20", "70", "80"}  # sensitivity thresholds, resolver margin, chunk size, power
+              "0.3", "0.9", "0.20", "70", "80",  # sensitivity thresholds, resolver margin, chunk size, power
+              "0.7", "0.95", "16", "24"}  # NLI threshold grid, completion threshold grid, 16-bit, largest k
     stray = [t for t in stray if t not in design]
     if stray:
         failures.append(f"numbers typed into the text instead of a macro: {stray}")

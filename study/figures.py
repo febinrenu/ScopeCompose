@@ -90,30 +90,28 @@ def fig_separation(r: dict) -> None:
     plt.close(fig)
 
 
-def fig_recall(r: dict) -> None:
+def _recall_panel(ax, r: dict) -> None:
     """Recall of answer, condition and condition-only chunks against retrieval depth (hybrid retriever)."""
     rec = r["retrieval"]["hybrid_fixed150"]
     ks = sorted(int(k) for k in rec)
-    series = [("Answer chunks", "answer_recall", BLUE, "o"),
-              ("Condition chunks", "condition_recall", ORANGE, "s"),
-              ("Condition-only chunks", "condition_only_recall", AQUA, "^")]
-    fig, ax = plt.subplots(figsize=(5.6, 2.7))
+    series = [("answer chunks", "answer_recall", BLUE, "o"),
+              ("condition chunks", "condition_recall", ORANGE, "s"),
+              ("condition-only chunks", "condition_only_recall", AQUA, "^")]
     for name, key, colour, marker in series:
         ys = [100 * rec[str(k)][key] for k in ks]
-        ax.plot(ks, ys, color=colour, lw=1.5, marker=marker, ms=4.5, label=name, zorder=3,
-                markeredgecolor="white", markeredgewidth=0.6)
+        ax.plot(ks, ys, color=colour, lw=1.2, marker=marker, ms=3.6, label=name, zorder=3,
+                markeredgecolor="white", markeredgewidth=0.5)
     ax.set_xscale("log")
-    ax.set_xticks(ks)
-    ax.set_xticklabels([str(k) for k in ks])
+    shown = [k for k in ks if k in (1, 3, 8, 20, 50)] or ks
+    ax.set_xticks(shown)
+    ax.set_xticklabels([str(k) for k in shown])
     ax.minorticks_off()
     ax.set_xlabel("Chunks retrieved ($k$)")
-    ax.set_ylabel("Recall (%)")
+    ax.set_ylabel("Recall of gold chunks (%)")
     ax.set_ylim(20, 100)
     ax.axvline(8, color=INK2, lw=0.6, ls=(0, (2, 2)), zorder=1)
-    ax.text(8.3, 23, "$k$ = 8", fontsize=7.5, color=INK2)
-    ax.legend(loc="lower right")
-    fig.savefig(OUT / "recall.pdf", metadata=PDF_META)
-    plt.close(fig)
+    ax.set_title("(a) Recall against depth", loc="left")
+    ax.legend(loc="lower right", fontsize=6.6)
 
 
 def fig_operators(r: dict) -> None:
@@ -154,15 +152,12 @@ def fig_pipeline(r: dict) -> None:
     ret = r["retrieval"]["hybrid_fixed150"]["8"]
     ops = r["operator_survival"]["cqa"]
     e2e = r["end_to_end"]["eval"]
-    host = r["end_to_end"]["hosted"]
     n_cond = r["dataset"]["eval_conditional"]
-    pr = r.get("prompt_robustness", {})
     pc = lambda x: f"{100 * x:.1f}%"  # noqa: E731
+    # One population per box: the generation box gives the two primary generators on the evaluation set,
+    # the same questions as the other three boxes (larger generators: Table 8, other prompts: Table 4).
     gen = [("Qwen2.5-7B", pc(e2e["qwen7b"]["gold"]["conditional"]["cond_recall"])),
-           ("Llama-3.1-8B", pc(e2e["llama8b"]["gold"]["conditional"]["cond_recall"])),
-           ("Nemotron-3-Ultra", pc(host["nemotron"]["gold"]["conditional"]["cond_recall"]))]
-    if "max_recall" in pr:
-        gen.append(("best of six prompts", pc(pr["max_recall"])))
+           ("Llama-3.1-8B", pc(e2e["llama8b"]["gold"]["conditional"]["cond_recall"]))]
     stages = [
         ("1  Chunking", "150-word chunks",
          [("split over chunks", pc(sep["separated"])), ("cond.-only chunk", pc(sep["condition_only"]))],
@@ -176,7 +171,7 @@ def fig_pipeline(r: dict) -> None:
           ("ConflictRAG-style", pc(ops["crs"]["condition_dropped"]))],
          "of retrieved condition chunks", "annotation only"),
         ("4  Generation", "gold conditions stated", gen,
-         "of gold conditions in context", "LLM, oracle context"),
+         "of gold conditions, all in context", "LLM, oracle context"),
     ]
     with plt.rc_context({"axes.grid": False}):
         fig, ax = plt.subplots(figsize=(6.6, 2.15))
@@ -204,39 +199,60 @@ def fig_pipeline(r: dict) -> None:
 
 
 def fig_budget_pr(r: dict) -> None:
-    """(a) Condition coverage against context words; (b) condition precision against recall by prompt."""
+    """(a) Recall against retrieval depth; (b) condition coverage against context words; (c) condition
+    precision against recall, gold context."""
     b = r["budget_sensitivity"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.35))
-    for key, name, colour, marker in (("topk", "top-$k$ chunks", BLUE, "o"), ("sentwin", "sentence windows", ORANGE, "s"),
-                                      ("parentchild", "parent-child sections", AQUA, "^")):
-        pts = sorted((v["words"], 100 * v["coverage"]) for v in b[key].values())
-        ax1.plot([x for x, _ in pts], [y for _, y in pts], color=colour, lw=1.4, marker=marker, ms=4, label=name,
-                 markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+    fig, (ax0, ax1, ax2) = plt.subplots(1, 3, figsize=(7.6, 2.55))
+    _recall_panel(ax0, r)
+    curves = [(b["topk"], "fixed chunks, top $k$", INK, "o", "-"),
+              (b["sentwin"], "sentence windows", ORANGE, "s", "-"),
+              (b["parentchild"], "parent-child sections", AQUA, "^", "-")]
+    curves += [(b["chunkers"][k], name, colour, marker, (0, (3, 1.5)))
+               for k, name, colour, marker in (("section", "section-aware chunks", BLUE, "D"),
+                                               ("rulex", "rule-exception chunks", ORANGE, "v"),
+                                               ("semantic", "semantic chunks", AQUA, "P"))
+               if k in b.get("chunkers", {})]
+    for data, name, colour, marker, ls in curves:
+        pts = sorted((v["words"], 100 * v["coverage"]) for v in data.values())
+        ax1.plot([x for x, _ in pts], [y for _, y in pts], color=colour, lw=1.2, ls=ls, marker=marker, ms=3.6,
+                 label=name, markeredgecolor="white", markeredgewidth=0.5, zorder=3)
     ax1.axvline(r["chunking_designs"]["budget_words"], color=INK2, lw=0.6, ls=(0, (2, 2)), zorder=1)
     ax1.set_xlabel("Context words per question")
     ax1.set_ylabel("Condition coverage (%)")
-    ax1.set_title("(a) Coverage against context size", loc="left")
-    ax1.legend(loc="lower right", fontsize=7.5)
-    pr = r["prompt_robustness"]
+    ax1.set_title("(b) Coverage against context size", loc="left")
+    ax1.legend(loc="lower right", fontsize=6.6, ncol=1, handlelength=2.4)
+    # (b) every generator with the frozen prompt (filled), the other strategies (open), hosted subsample.
+    pr, ctl = r["prompt_robustness"], r.get("controls", {})
+    host = r["end_to_end"]["hosted"]
     names = {"qwen7b": ("Qwen2.5-7B", BLUE, "o"), "llama8b": ("Llama-3.1-8B", ORANGE, "s"),
-             "nemotron": ("Nemotron-3-Ultra", AQUA, "^")}
+             "nemotron": ("Nemotron-3-Ultra", AQUA, "^"), "gemma31b": ("Gemma-4-31B", INK2, "D"),
+             "oss20b": ("gpt-oss-20b", INK, "v")}
     for m, (name, colour, marker) in names.items():
+        points = []
         for v, row in pr.get(m, {}).items():
-            c = row["conditional"]
-            frozen = v == "v4"
+            points.append((row["conditional"], v == "v4"))
+        if m not in pr and "gold" in host.get(m, {}):
+            points.append((host[m]["gold"]["conditional"], True))
+        for group, key in (("ejv", "ejv"), ("demos", "set2"), ("demos", "set3")):
+            row = ctl.get(group, {}).get(m, {}).get(key)
+            if row:
+                points.append((row["conditional"], False))
+        for c, frozen in points:
             ax2.scatter(100 * c["cond_recall"], 100 * c["cond_precision"], s=34 if frozen else 20, marker=marker,
                         facecolor=colour if frozen else "white", edgecolor=colour, linewidth=1.0, zorder=3,
                         label=name if frozen else None)
     ax2.set_xlabel("Condition recall (%)")
     ax2.set_ylabel("Condition precision (%)")
-    ax2.set_title("(b) Six prompts, gold context", loc="left")
-    ax2.legend(loc="lower right", fontsize=7.5, title="filled: frozen prompt", title_fontsize=7)
-    fig.tight_layout(w_pad=2.0)
+    ax2.set_title("(c) Precision and recall, gold context", loc="left")
+    ax2.set_ylim(top=max(ax2.get_ylim()[1], 70) + 24)      # room above the points for the legend
+    ax2.legend(loc="upper center", fontsize=6.2, ncol=2, markerscale=0.65, columnspacing=0.8,
+               handletextpad=0.2, borderpad=0.3)
+    fig.tight_layout(w_pad=1.2)
     fig.savefig(OUT / "budget_pr.pdf", metadata=PDF_META)
     plt.close(fig)
 
 
-FIGURES = (fig_pipeline, fig_separation, fig_recall, fig_operators, fig_budget_pr)
+FIGURES = (fig_pipeline, fig_separation, fig_operators, fig_budget_pr)
 
 
 def main() -> int:
