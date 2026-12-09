@@ -1,0 +1,10 @@
+# Size and precision ladder (journal revision): Qwen2.5-Instruct at 3B, 7B and 14B (4-bit), and at
+# 3B in 4-bit, 8-bit and 16-bit, all other settings as the study's 4-bit Modelfile.
+#
+#   ollama pull qwen2.5:3b-instruct-fp16
+#   ollama create scopecompose-qwen3b-fp16 -f config/ollama/qwen3b-fp16.Modelfile
+FROM qwen2.5:3b-instruct-fp16
+PARAMETER num_ctx 8192
+PARAMETER temperature 0
+PARAMETER seed 0
+PARAMETER top_k 1

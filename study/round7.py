@@ -17,6 +17,7 @@ import argparse
 import json
 import statistics as st
 import time
+from functools import lru_cache
 
 import numpy as np
 
@@ -367,15 +368,33 @@ def _fill_units(q: cqa.Question, unit_for, max_units: int) -> set[str]:
     return {docs[d].elements[j] for d, js in picked.items() for j in js}
 
 
+#: Tokens are counted with the Qwen2.5 tokenizer (the local generator's); Llama 3's gives similar counts.
+TOKENIZER = "Qwen/Qwen2.5-7B-Instruct"
+
+
+@lru_cache(maxsize=None)
+def _tokenizer():
+    from transformers import AutoTokenizer
+
+    return AutoTokenizer.from_pretrained(TOKENIZER)
+
+
+@lru_cache(maxsize=None)
+def _n_tokens(element: str) -> int:
+    return len(_tokenizer()(cqa.split_element(element)[1], add_special_tokens=False)["input_ids"])
+
+
 def _coverage(qs, shown_of) -> dict:
-    cov = tot = complete = words = 0
+    cov = tot = complete = words = tokens = 0
     for q in qs:
         shown = shown_of(q)
         c, a = set(q.conditions), set(q.answer_evidence)
         cov, tot = cov + len(c & shown), tot + len(c)
         complete += (c | a) <= shown
         words += sum(cqa.n_words(cqa.split_element(e)[1]) for e in shown)
-    return {"coverage": cov / tot, "complete": complete / len(qs), "words": words / len(qs)}
+        tokens += sum(_n_tokens(e) for e in shown)
+    return {"coverage": cov / tot, "complete": complete / len(qs), "words": words / len(qs),
+            "tokens": tokens / len(qs)}
 
 
 def budget_sensitivity() -> dict:
@@ -389,24 +408,26 @@ def budget_sensitivity() -> dict:
                           for k in TOPK_CURVE}}
     for name, unit in (("sentwin", baselines._window), ("parentchild", baselines._parent)):
         out[name] = {str(n): _coverage(qs, lambda q, n=n, unit=unit: _fill_units(q, unit, n)) for n in UNIT_COUNTS[name]}
-    # at matched words: the top-k coverage interpolated at each design point's mean words
-    xs = [(v["words"], v["coverage"]) for v in out["topk"].values()]
-
-    def topk_at(w: float) -> float:
-        pts = sorted(xs)
+    # at matched size: the top-k coverage interpolated at each design point's mean words, and tokens
+    def topk_at(size: float, unit: str) -> float:
+        pts = sorted((v[unit], v["coverage"]) for v in out["topk"].values())
         for (w0, c0), (w1, c1) in zip(pts, pts[1:]):
-            if w0 <= w <= w1:
-                return c0 + (c1 - c0) * (w - w0) / (w1 - w0)
+            if w0 <= size <= w1:
+                return c0 + (c1 - c0) * (size - w0) / (w1 - w0)
         return float("nan")
 
-    gaps = []
-    for name in UNIT_COUNTS:
-        for v in out[name].values():
-            v["topk_at_words"] = topk_at(v["words"])
-            if v["topk_at_words"] == v["topk_at_words"]:
-                gaps.append(v["coverage"] - v["topk_at_words"])
-    out["max_gain_over_topk"] = max(gaps) if gaps else float("nan")
-    out["min_gain_over_topk"] = min(gaps) if gaps else float("nan")
+    for unit, key, tag in (("words", "topk_at_words", ""), ("tokens", "topk_at_tokens", "_tokens")):
+        gaps = []
+        for name in UNIT_COUNTS:
+            for v in out[name].values():
+                v[key] = topk_at(v[unit], unit)
+                if v[key] == v[key]:
+                    gaps.append(v["coverage"] - v[key])
+        out[f"max_gain_over_topk{tag}"] = max(gaps) if gaps else float("nan")
+        out[f"min_gain_over_topk{tag}"] = min(gaps) if gaps else float("nan")
+    top8 = out["topk"]["8"]
+    out["tokens_per_word"] = top8["tokens"] / top8["words"]
+    out["top8_tokens"] = top8["tokens"]
     return out
 
 
@@ -712,6 +733,111 @@ def human_validation() -> dict:
     return out
 
 
+# --------------------------------------------------------------------------- #
+# Completion scorer: scenario-conditioned and multi-chunk candidate representations (R2.12)
+# --------------------------------------------------------------------------- #
+
+SCORER_VARIANTS = ARTIFACTS / "qualifier" / "variants.json"
+#: Untrained reranker inputs, each a (query, passage) pair for one candidate chunk of the anchor's page.
+#: ``scenario`` is the study's own zero-shot baseline (question and scenario against the candidate).
+VARIANT_INPUTS = {
+    "question": "question only against the candidate",
+    "anchor": "question, scenario and anchor chunk against the candidate (the trained scorer's input)",
+    "neighbours": "question and scenario against the candidate with the chunks either side of it",
+    "joint": "question and scenario against the anchor and the candidate read together",
+}
+
+
+def _variant_pair(kind: str, q: cqa.Question, env: systems.Env, pair) -> tuple[str, str]:
+    cand, anchor = env.chunk(pair.candidate), env.chunk(pair.anchor)
+    qs = q.retrieval_query
+    if kind == "question":
+        return q.question, cand.text
+    if kind == "anchor":
+        return f"{qs}\n\n{anchor.body}", cand.text
+    if kind == "joint":
+        return qs, f"{anchor.text}\n\n{cand.text}"
+    page = env.doc_chunks(pair.doc)
+    i = next(k for k, c in enumerate(page) if c.id == pair.candidate)
+    return qs, "\n\n".join(c.text for c in page[max(i - 1, 0):i + 2])
+
+
+def scorer_variant_scores() -> dict:
+    """Untrained reranker scores of every evaluation candidate pair under each input variant (cached)."""
+    from study import operators, qualifier
+
+    have = json.loads(SCORER_VARIANTS.read_text(encoding="utf-8")) if SCORER_VARIANTS.exists() else {}
+    env, idx = systems.Env(), cqa.by_id()
+    model = operators._reranker()
+    for kind in VARIANT_INPUTS:
+        rec = have.setdefault(kind, {})
+        for n, q in enumerate(cqa.eval_questions()):
+            if q.id in rec:
+                continue
+            pairs = qualifier.candidate_pairs(idx[q.id], env)
+            texts = [_variant_pair(kind, q, env, p) for p in pairs]
+            s = model.predict(texts, batch_size=16, show_progress_bar=False) if texts else []
+            rec[q.id] = {p.candidate: round(float(x), 4) for p, x in zip(pairs, s)}
+            if n % 100 == 0:
+                SCORER_VARIANTS.write_text(json.dumps(have), encoding="utf-8")
+                print(kind, n, flush=True)
+        SCORER_VARIANTS.write_text(json.dumps(have), encoding="utf-8")
+    return have
+
+
+def _auc(pos: list[float], neg: list[float]) -> float:
+    import bisect
+
+    neg = sorted(neg)
+    wins = sum(bisect.bisect_left(neg, x) + 0.5 * (bisect.bisect_right(neg, x) - bisect.bisect_left(neg, x))
+               for x in pos)
+    return wins / (len(pos) * len(neg)) if pos and neg else float("nan")
+
+
+def scorer_variants() -> dict:
+    """Ranking quality of the condition chunks among a page's candidates under each scorer input:
+    threshold-free AUC over every evaluation candidate pair (as reported for the trained scorer), and,
+    on conditional questions with at least one condition candidate, the share of condition candidates
+    ranked in the top 3 (the most completion may add) and the mean within-question AUC."""
+    from study import qualifier
+
+    if not SCORER_VARIANTS.exists():
+        raise FileNotFoundError(f"{SCORER_VARIANTS} is missing; run `python -m study.round7 variants`")
+    data = json.loads(SCORER_VARIANTS.read_text(encoding="utf-8"))
+    stored = qualifier.load_scores()
+    tables = {"trained": stored["trained"], "scenario": stored["zeroshot"], **data}
+    env, idx = systems.Env(), cqa.by_id()
+    ev = cqa.eval_questions()
+    out: dict = {"inputs": {"trained": "fine-tuned scorer (question, scenario and anchor against the candidate)",
+                            "scenario": "question and scenario against the candidate (the untrained baseline)",
+                            **VARIANT_INPUTS}}
+    k = qualifier.BUDGET - qualifier.ANCHOR_K
+    for name, table in tables.items():
+        pos, neg, at_k, n_gold, within = [], [], 0, 0, []
+        for q in ev:
+            s = table.get(q.id, {})
+            pairs = [p for p in qualifier.candidate_pairs(idx[q.id], env) if p.candidate in s]
+            for p in pairs:
+                (pos if p.label else neg).append(s[p.candidate])
+            gold = {p.candidate for p in pairs if p.label}
+            if gold and len(gold) < len(pairs):
+                top = {p.candidate for p in sorted(pairs, key=lambda p: -s[p.candidate])[:k]}
+                at_k += len(top & gold)
+                n_gold += len(gold)
+                within.append(_auc([s[p.candidate] for p in pairs if p.label],
+                                   [s[p.candidate] for p in pairs if not p.label]))
+        out[name] = {"auc": _auc(pos, neg), "recall_at_k": at_k / n_gold if n_gold else float("nan"),
+                     "within_auc": float(np.mean(within)) if within else float("nan"),
+                     "n_pos": len(pos), "n_neg": len(neg), "n_questions": len(within)}
+    untrained = [v for n, v in out.items() if n not in ("inputs", "trained")]
+    out["untrained_auc_min"] = min(v["auc"] for v in untrained)
+    out["untrained_auc_max"] = max(v["auc"] for v in untrained)
+    out["untrained_recall_min"] = min(v["recall_at_k"] for v in untrained)
+    out["untrained_recall_max"] = max(v["recall_at_k"] for v in untrained)
+    out["k"] = k
+    return out
+
+
 def question_set_hosted():
     from study.run import question_set
 
@@ -721,16 +847,19 @@ def question_set_hosted():
 SECTIONS = {"chunking_designs": chunking, "nli_sensitivity": nli_sensitivity, "reranker_validation": reranker_validation,
             "crs_sensitivity": crs_sensitivity, "budget_sensitivity": budget_sensitivity, "power": power,
             "answer_strata": strata, "precision_recall": precision_recall, "controls": controls,
-            "rulex_end_to_end": rulex_end_to_end, "human_validation": human_validation}
+            "rulex_end_to_end": rulex_end_to_end, "human_validation": human_validation,
+            "scorer_variants": scorer_variants}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=("breaks", "rankings", "nli", *SECTIONS))
+    ap.add_argument("action", choices=("breaks", "rankings", "nli", "variants", *SECTIONS))
     args = ap.parse_args(argv)
     if args.action == "nli":
         for name in NLI_BACKBONES:
             print(name, json.dumps(nli_scores(name)["mnli"]), flush=True)
+    elif args.action == "variants":
+        scorer_variant_scores()
     elif args.action == "breaks":
         print(json.dumps(semantic_breaks()))
     elif args.action == "rankings":

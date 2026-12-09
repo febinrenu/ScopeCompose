@@ -13,11 +13,19 @@
 ``rerun``    Run-to-run variance of a hosted model (R1.6, R2.10): the frozen prompt and gold context
              asked again, uncached, on 100 questions of the hosted subsample. Cell ``gold_rerun__<model>``.
 
-The quantisation control (Q8_0 against the study's Q4_K_M) needs no code here: it is ``study.run``
-with the models ``qwen7b_q8`` and ``llama8b_q8``.
+Second set (``local2``, ``hosted2``): extract-judge-verify inside the retrieval pipeline (the top 8
+instead of the gold chunks; cells ``top8_pextract__<model>`` and ``top8_pejv__<model>``), demonstration
+sets for a non-frozen strategy (the ``extract`` prompt; cells ``gold_pextract_demo<k>__<model>``) and
+for the hosted generator (cells ``gold_demo<k>__nemotron``), and the clean completion protocol on the
+hosted generators (``qcclean``).
+
+The quantisation and size controls need no code here: they are ``study.run`` with the models
+``qwen7b_q8``, ``llama8b_q8`` and the Qwen2.5 ladder ``qwen3b``, ``qwen3b_q8``, ``qwen3b_fp16``, ``qwen14b``.
 
     python -m study.controls local                       # B1 + B2 for Qwen2.5-7B and Llama-3.1-8B
     python -m study.controls hosted --model nemotron     # B1 + rerun for Nemotron-3-Ultra
+    python -m study.controls local2                      # second set, local generators
+    python -m study.controls hosted2                     # second set, hosted generators
 """
 
 from __future__ import annotations
@@ -107,8 +115,22 @@ def demo_sha(demos) -> str:
     return hashlib.sha256(json.dumps({"system": reader.SYSTEM, "demos": demos}, sort_keys=True).encode()).hexdigest()
 
 
-def run_demos(model_key: str, seed: int, *, workers: int = 1) -> dict:
+def _as_extract(reply: str) -> str:
+    """A worked example's reply in the ``extract`` format: its gold conditions are its requirement lines."""
+    r = json.loads(reply)
+    return json.dumps({"requirements": sorted({n for a in r["answers"] for n in a["conditions"]}), **r})
+
+
+def run_demos(model_key: str, seed: int, *, workers: int = 1, variant: str | None = None) -> dict:
+    from study import prompts
+
     demos = demo_set(seed)
+    if variant == "extract":
+        demos = tuple((u, _as_extract(a)) for u, a in demos)
+    elif variant is not None:
+        raise ValueError(f"no demonstration format for the {variant!r} prompt")
+    system_prompt = reader.SYSTEM if variant is None else prompts.VARIANTS[variant]
+    tag = f"demo{seed}" if variant is None else f"p{variant}_demo{seed}"
 
     def build(q, ev):
         msgs = []
@@ -116,9 +138,10 @@ def run_demos(model_key: str, seed: int, *, workers: int = 1) -> dict:
             msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
         return msgs + [{"role": "user", "content": reader.user_prompt(q, ev)}]
 
-    return run_messages(system="gold", cell=f"gold_demo{seed}__{model_key}", label=f"gold_demo{seed}",
-                        sha=demo_sha(demos), model_key=model_key, qset="hosted", build=build,
-                        system_prompt=reader.SYSTEM, max_tokens=768, step=f"study_demo{seed}", workers=workers)
+    sha = hashlib.sha256(json.dumps({"system": system_prompt, "demos": demos}, sort_keys=True).encode()).hexdigest()
+    return run_messages(system="gold", cell=f"gold_{tag}__{model_key}", label=f"gold_{tag}",
+                        sha=sha, model_key=model_key, qset="hosted", build=build, system_prompt=system_prompt,
+                        max_tokens=768, step=f"study_{tag}", workers=workers)
 
 
 # --------------------------------------------------------------------------- #
@@ -218,14 +241,14 @@ def parse_judge(text: str, ev: reader.Evidence, drafts) -> reader.Parsed:
     return reader.Parsed(tuple(out), ok=True, bad_citations=bad)
 
 
-def run_ejv(model_key: str, *, workers: int = 1, limit: int | None = None) -> dict:
-    step1 = read_cell(RUNS / "hosted" / f"gold_pextract__{model_key}.jsonl")
+def run_ejv(model_key: str, *, workers: int = 1, limit: int | None = None, system: str = "gold") -> dict:
+    step1 = read_cell(RUNS / "hosted" / f"{system}_pextract__{model_key}.jsonl")
     drafts_of: dict[str, list] = {}
 
     def build(q, ev):
         rec = step1.get(q.id)
         if rec is None:
-            raise RuntimeError(f"step 1 (gold_pextract__{model_key}) has no answer for {q.id}")
+            raise RuntimeError(f"step 1 ({system}_pextract__{model_key}) has no answer for {q.id}")
         drafts = candidates(rec, ev)
         drafts_of[q.id] = drafts
         if not any(c for _, _, c in drafts):
@@ -235,7 +258,7 @@ def run_ejv(model_key: str, *, workers: int = 1, limit: int | None = None) -> di
     def keep_drafts(q, ev):        # nothing to judge: the drafts stand, with no conditions
         return reader.Parsed(tuple((a, ()) for a, _, _ in drafts_of[q.id]), ok=True)
 
-    return run_messages(system="gold", cell=f"gold_pejv__{model_key}", label="gold_pejv", sha=judge_sha(),
+    return run_messages(system=system, cell=f"{system}_pejv__{model_key}", label=f"{system}_pejv", sha=judge_sha(),
                         model_key=model_key, qset="hosted", build=build, system_prompt=JUDGE_SYSTEM,
                         max_tokens=768, step="study_ejv", workers=workers, extra=keep_drafts, limit=limit,
                         parse=lambda text, ev, q: parse_judge(text, ev, drafts_of[q.id]))
@@ -288,9 +311,50 @@ def hosted(model_key: str, workers: int) -> int:
     return 1
 
 
+HOSTED_COMPLETION = ("nemotron", "gemma31b", "oss20b")
+
+
+def local2() -> int:
+    from study import prompts
+
+    for m in LOCAL:
+        for other in ("scopecompose-qwen7b", "scopecompose-reader"):
+            subprocess.run(["ollama", "stop", other], capture_output=True)
+        print(json.dumps(prompts.run_variant("top8", "extract", m)), flush=True)
+        print(json.dumps(run_ejv(m, system="top8")), flush=True)
+        for seed in DEMO_SEEDS:
+            print(json.dumps(run_demos(m, seed, variant="extract")), flush=True)
+    return 0
+
+
+def hosted2(workers: int) -> int:
+    """Repeat passes until complete, as ``hosted``."""
+    from study import prompts, qualifier  # noqa: F401  (registers the completion systems)
+    from study.run import run_cell
+
+    for _ in range(12):
+        failed = 0
+        try:
+            jobs = [lambda s=s: run_demos("nemotron", s, workers=workers) for s in DEMO_SEEDS]
+            jobs += [lambda: prompts.run_variant("top8", "extract", "nemotron", workers=workers),
+                     lambda: run_ejv("nemotron", workers=workers, system="top8")]
+            jobs += [lambda m=m: run_cell("qcclean", m, "hosted", workers=workers) for m in HOSTED_COMPLETION]
+            for job in jobs:
+                r = job()
+                failed += r.get("failed", 0)
+                print(json.dumps(r), flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"paused ({str(exc)[:120]})", file=sys.stderr, flush=True)
+            failed += 1
+        if not failed:
+            return 0
+        time.sleep(120)
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("which", choices=("local", "hosted", "show-demos"))
+    ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "show-demos"))
     ap.add_argument("--model", default="nemotron")
     ap.add_argument("--workers", type=int, default=2)
     args = ap.parse_args(argv)
@@ -299,6 +363,10 @@ def main(argv: list[str] | None = None) -> int:
             for u, a in demo_set(seed):
                 print(f"--- seed {seed}\n{u}\n=> {a}\n")
         return 0
+    if args.which == "local2":
+        return local2()
+    if args.which == "hosted2":
+        return hosted2(args.workers)
     return local() if args.which == "local" else hosted(args.model, args.workers)
 
 

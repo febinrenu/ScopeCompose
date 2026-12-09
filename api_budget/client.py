@@ -97,6 +97,12 @@ class Tier(str, Enum):
     STUDY_LLAMA8B_Q8 = "STUDY_LLAMA8B_Q8"
     """The two local models at 8-bit (Q8_0), same server and settings: the quantisation control."""
 
+    STUDY_QWEN3B = "STUDY_QWEN3B"
+    STUDY_QWEN3B_Q8 = "STUDY_QWEN3B_Q8"
+    STUDY_QWEN3B_FP16 = "STUDY_QWEN3B_FP16"
+    STUDY_QWEN14B = "STUDY_QWEN14B"
+    """Qwen2.5-Instruct at 3B (Q4_K_M, Q8_0, FP16) and 14B (Q4_K_M): the size and precision ladder."""
+
     STUDY_OSS20B = "STUDY_OSS20B"
     """Hosted gpt-oss-20b. Replication on a subsample."""
 
