@@ -425,6 +425,19 @@ def budget_sensitivity() -> dict:
                     gaps.append(v["coverage"] - v[key])
         out[f"max_gain_over_topk{tag}"] = max(gaps) if gaps else float("nan")
         out[f"min_gain_over_topk{tag}"] = min(gaps) if gaps else float("nan")
+    # the structure-aware chunkers' own top-k curves, against the fixed chunks at equal words
+    out["chunkers"], gaps = {}, []
+    for strategy in ("section", "rulex", "semantic"):
+        e = systems.Env(150, strategy, "hybrid")
+        curve = {str(k): _coverage(qs, lambda q, k=k, e=e: {el for c in e.ranked(q)[:k] for el in c.elements})
+                 for k in TOPK_CURVE}
+        for v in curve.values():
+            v["fixed_at_words"] = topk_at(v["words"], "words")
+            if v["fixed_at_words"] == v["fixed_at_words"]:
+                gaps.append(v["coverage"] - v["fixed_at_words"])
+        out["chunkers"][strategy] = curve
+    out["chunkers_max_gain"] = max(gaps) if gaps else float("nan")
+    out["chunkers_min_gain"] = min(gaps) if gaps else float("nan")
     top8 = out["topk"]["8"]
     out["tokens_per_word"] = top8["tokens"] / top8["words"]
     out["top8_tokens"] = top8["tokens"]
@@ -838,6 +851,99 @@ def scorer_variants() -> dict:
     return out
 
 
+# --------------------------------------------------------------------------- #
+# Recommendation (iv): flag a possibly missing caveat (R1.10)
+# --------------------------------------------------------------------------- #
+
+FLAG_RULES = {
+    "next": "the chunk after the top-ranked chunk on its page is not in the context",
+    "section": "a chunk under the same heading as the top-ranked chunk is not in the context",
+    "page_any": "a chunk adjacent to any retrieved chunk of the top-ranked chunk's page is not in the context",
+}
+
+
+def _flag(rule: str, top: list, env: systems.Env) -> bool:
+    first = top[0]
+    have = {c.id for c in top}
+    page = env.doc_chunks(first.doc)
+    if rule == "next":
+        nxt = [c for c in page if c.index == first.index + 1]
+        return bool(nxt) and nxt[0].id not in have
+    if rule == "section":
+        return any(c.heading == first.heading and c.id not in have for c in page)
+    if rule == "page_any":
+        mine = {c.index for c in top if c.doc == first.doc}
+        return any(c.id not in have and (c.index - 1 in mine or c.index + 1 in mine) for c in page)
+    raise ValueError(rule)
+
+
+def caveat_flag(k: int = systems.DEFAULT_K) -> dict:
+    """A structural flag a pipeline can raise without any model: does the context leave out a chunk
+    the page ties to the top-ranked chunk? Evaluated against whether a gold condition chunk is in
+    fact missing from the top ``k`` (conditional questions), and by how often it fires on
+    unconditional questions, whose answers need no caveat."""
+    env = systems.Env()
+    out: dict = {"rules": FLAG_RULES, "k": k}
+    cond = cqa.eval_questions(["conditional"])
+    unc = cqa.eval_questions(["unconditional"])
+    for rule in FLAG_RULES:
+        tp = fp = fn = tn = 0
+        for q in cond:
+            top = env.ranked(q)[:k]
+            missing = not env.gold(q).condition_chunks <= {c.id for c in top}
+            f = _flag(rule, top, env)
+            tp, fp, fn, tn = tp + (f and missing), fp + (f and not missing), fn + (not f and missing), tn + (not f and not missing)
+        fires_u = st.fmean(_flag(rule, env.ranked(q)[:k], env) for q in unc)
+        out[rule] = {"precision": tp / (tp + fp) if tp + fp else float("nan"),
+                     "recall": tp / (tp + fn) if tp + fn else float("nan"),
+                     "fires_conditional": (tp + fp) / len(cond), "fires_unconditional": fires_u,
+                     "base_rate": (tp + fn) / len(cond)}
+    return out
+
+
+def output_budgets() -> dict:
+    """Do the generators' different output budgets matter? Truncated and unparsable answers, and the
+    longest answer, in every gold and top-8 cell of the five generators."""
+    from study.run import RUNS, model_id
+
+    budgets = {}
+    import settings
+
+    for m in (*LOCAL_MODELS, *HOSTED_MODELS):
+        budgets[m] = settings.models().tier(model_tier(m).value).max_tokens
+    rows, out = [], {}
+    for qset, models in (("eval", LOCAL_MODELS), ("hosted", HOSTED_MODELS)):
+        for m in models:
+            n = trunc = bad = 0
+            longest = 0
+            for system in ("gold", "top8"):
+                for line in (RUNS / qset / f"{system}__{m}.jsonl").read_text(encoding="utf-8").splitlines():
+                    r = json.loads(line)
+                    n += 1
+                    trunc += str(r.get("text", "")).startswith("[truncated]")
+                    bad += not r.get("ok", True)
+                    longest = max(longest, r.get("completion_tokens") or 0)
+            out[m] = {"answers": n, "truncated": trunc, "invalid": bad, "longest": longest, "budget": budgets[m],
+                      "model": model_id(m)}
+            rows.append(out[m])
+    out["answers"] = sum(r["answers"] for r in rows)
+    out["truncated"] = sum(r["truncated"] for r in rows)
+    out["invalid"] = sum(r["invalid"] for r in rows)
+    out["longest"] = max(r["longest"] for r in rows)
+    out["budget_min"] = min(r["budget"] for r in rows)
+    return out
+
+
+LOCAL_MODELS = ("qwen7b", "llama8b")
+HOSTED_MODELS = ("oss20b", "gemma31b", "nemotron")
+
+
+def model_tier(m: str):
+    from study.run import MODELS
+
+    return MODELS[m]
+
+
 def question_set_hosted():
     from study.run import question_set
 
@@ -848,7 +954,7 @@ SECTIONS = {"chunking_designs": chunking, "nli_sensitivity": nli_sensitivity, "r
             "crs_sensitivity": crs_sensitivity, "budget_sensitivity": budget_sensitivity, "power": power,
             "answer_strata": strata, "precision_recall": precision_recall, "controls": controls,
             "rulex_end_to_end": rulex_end_to_end, "human_validation": human_validation,
-            "scorer_variants": scorer_variants}
+            "scorer_variants": scorer_variants, "caveat_flag": caveat_flag, "output_budgets": output_budgets}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1301,6 +1301,36 @@ MACROS.update({"rrRerunN": ("controls.rerun.nemotron.n", integer),
                "rrRerunDiff": ("controls.rerun.nemotron.diff", short_effect)})
 
 
+# Second set of journal-revision analyses: tokens, chunker curves, scorer inputs, caveat flag, budgets
+MACROS.update({"bsMaxGainTok": ("budget_sensitivity.max_gain_over_topk_tokens", lambda x: _pts(x)),
+               "bsMinGainTok": ("budget_sensitivity.min_gain_over_topk_tokens", lambda x: _pts(x)),
+               "bsTokPerWord": ("budget_sensitivity.tokens_per_word", lambda x: f"{x:.2f}"),
+               "bsTopTokens": ("budget_sensitivity.top8_tokens", lambda x: f"{x:,.0f}".replace(",", "{,}")),
+               "bsChunkMinGain": ("budget_sensitivity.chunkers_min_gain", lambda x: _pts(x)),
+               "bsChunkMaxGain": ("budget_sensitivity.chunkers_max_gain", lambda x: _pts(x))})
+for _s, _n in (("section", "Section"), ("rulex", "Rulex"), ("semantic", "Sem")):
+    for _k in (8, 24):
+        MACROS[f"bs{_n}Cov{_NUM[_k]}"] = (f"budget_sensitivity.chunkers.{_s}.{_k}.coverage", pct)
+        MACROS[f"bs{_n}Words{_NUM[_k]}"] = (f"budget_sensitivity.chunkers.{_s}.{_k}.words", _W0)
+        MACROS[f"bs{_n}Fixed{_NUM[_k]}"] = (f"budget_sensitivity.chunkers.{_s}.{_k}.fixed_at_words", pct)
+
+for _v, _vn in (("trained", "Trained"), ("scenario", "Scenario"), ("question", "Question"), ("anchor", "Anchor"),
+                ("neighbours", "Neighbours"), ("joint", "Joint")):
+    MACROS[f"sv{_vn}Auc"] = (f"scorer_variants.{_v}.auc", lambda x: f"{x:.2f}")
+    MACROS[f"sv{_vn}Within"] = (f"scorer_variants.{_v}.within_auc", lambda x: f"{x:.2f}")
+    MACROS[f"sv{_vn}Top"] = (f"scorer_variants.{_v}.recall_at_k", pct)
+MACROS.update({"svN": ("scorer_variants.trained.n_questions", integer), "svK": ("scorer_variants.k", integer)})
+
+for _r, _rn in (("next", "Next"), ("section", "Section"), ("page_any", "Page")):
+    for _k, _kn in (("precision", "Prec"), ("recall", "Rec"), ("fires_unconditional", "FireU"),
+                    ("fires_conditional", "FireC"), ("base_rate", "Base")):
+        MACROS[f"cf{_rn}{_kn}"] = (f"caveat_flag.{_r}.{_k}", pct)
+
+MACROS.update({"obAnswers": ("output_budgets.answers", integer), "obTrunc": ("output_budgets.truncated", integer),
+               "obInvalid": ("output_budgets.invalid", integer), "obLongest": ("output_budgets.longest", integer),
+               "obBudgetMin": ("output_budgets.budget_min", integer)})
+
+
 # A short form of every confirmatory effect, for prose beside Table 5 (which gives intervals and p-values).
 MACROS.update({f"{n}Pt": (path, short_effect) for n, (path, fmt) in list(MACROS.items())
                if fmt is effect and ((path.startswith("confirmatory.")
