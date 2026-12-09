@@ -325,16 +325,6 @@ tiers:
     max_tokens: 1024
     fallback: false
 
-  # Deviation 8: NVIDIA withdrew gpt-oss-20b on 2026-11-18 and Groq's free tier allows about a hundred
-  # study calls a day, so its last control and its top-8 rerun use the released weights locally.
-  STUDY_OSS20B_LOCAL:
-    provider: ollama
-    model: scopecompose-gpt-oss-20b    # gpt-oss:20b (MXFP4), num_ctx 10240, seed 0
-    temperature: 0.0
-    max_tokens: 3072
-    reasoning_effort: low
-    fallback: false
-
   STUDY_MISTRAL4_NV2:
     provider: nvidia2
     model: mistralai/mistral-large-4-1t-a52b

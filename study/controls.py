@@ -317,7 +317,7 @@ HOSTED_COMPLETION = ("nemotron", "gemma31b", "oss20b")
 #: on Groq and on the Gemini API. Their top-8 baselines, mostly NVIDIA's, are asked again on those providers,
 #: so the completion effect compares answers from one provider and the two providers' top-8 answers measure
 #: the provider change itself.
-LATE_PROVIDER = {"gemma31b": "google", "oss20b": "ollama"}
+LATE_PROVIDER = {"gemma31b": "google", "oss20b": "groq"}
 
 
 def top8_rerun_cell(model_key: str) -> str:

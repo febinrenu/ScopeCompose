@@ -254,11 +254,10 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
 
 8. **Provider withdrawals (2026-12-09, after every earlier hosted cell was complete).** NVIDIA withdrew
    `openai/gpt-oss-20b` on 2026-11-18 and `google/gemma-4-31b-it` on 2026-11-24 (HTTP 410 on both keys), before
-   their clean-protocol completion cells (deviation 7, xv) had run. gpt-oss-20b's remaining host, Groq, allows
-   200,000 tokens a day on the free tier, about a hundred of these calls, so after 100 answers there its cell
-   runs on OpenAI's released MXFP4 weights served locally by Ollama (`config/ollama/gpt-oss-20b.Modelfile`;
-   temperature 0, low reasoning effort, 3,072 output tokens, as hosted). Gemma-4-31B's cell runs on Google's
-   Gemini API, which serves the same open weights. Answers given by an earlier provider (Groq's 100, NVIDIA's
-   seven) are kept apart in `study/runs/provider_check/`. Both models' top-8 cells, mostly served by NVIDIA, are asked again on the
+   their clean-protocol completion cells (deviation 7, xv) had run. gpt-oss-20b's cell runs on Groq, which
+   already served part of its earlier answers (deviation 1); its free tier allows 200,000 tokens a day, about
+   a hundred of these calls, so the cell and its rerun take several days. Gemma-4-31B's cell runs on Google's
+   Gemini API, which serves the same open weights; the seven answers NVIDIA gave before the withdrawal are
+   kept apart in `study/runs/provider_check/`. Both models' top-8 cells, mostly served by NVIDIA, are asked again on the
    new provider (`controls.run_top8_rerun`), so that the completion effect compares answers from one provider
    and the two providers' top-8 answers measure the change itself.
