@@ -251,3 +251,11 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    untrained reranker on four independently annotated collections (Defeasible NLI test, ShARC dev+test,
    argumentative microtexts, CONFLICTS), AUC with Hanley-McNeil intervals; it replaces the author-labelled
    transfer check, which is no longer reported.
+
+8. **Provider withdrawals (2026-12-09, after every earlier hosted cell was complete).** NVIDIA withdrew
+   `openai/gpt-oss-20b` on 2026-11-18 and `google/gemma-4-31b-it` on 2026-11-24 (HTTP 410 on both keys), before
+   their clean-protocol completion cells (deviation 7, xv) had run. gpt-oss-20b's cell runs on Groq, which
+   already served part of its earlier answers (deviation 1). Gemma-4-31B's cell runs on Google's Gemini API,
+   which serves the same open weights; the seven answers NVIDIA gave before the withdrawal are kept apart
+   (`study/runs/provider_check/`), and its top-8 cell is asked again on the Gemini API so that the completion
+   effect compares answers from one provider and the two providers' top-8 answers measure the change itself.
