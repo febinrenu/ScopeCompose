@@ -21,7 +21,13 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 PAPER = Path(__file__).resolve().parent
-OUT = PAPER / "submission" / "Conditional_Answer_Fidelity_in_RAG.docx"
+import sys  # noqa: E402
+
+#: ``--highlight`` builds the copy with revised text highlighted, from paper/highlighted (make_highlight.py)
+HIGHLIGHT = "--highlight" in sys.argv
+OUT = PAPER / "submission" / ("Conditional_Answer_Fidelity_in_RAG_highlighted.docx" if HIGHLIGHT
+                              else "Conditional_Answer_Fidelity_in_RAG.docx")
+HL_ON, HL_OFF = "\ue000", "\ue001"      # private-use markers that survive pandoc
 FONT = "Times New Roman"
 
 
@@ -31,6 +37,8 @@ def strip_comments(tex: str) -> str:
 
 def read(rel: str) -> str:
     p = PAPER / (rel if rel.endswith(".tex") else rel + ".tex")
+    if HIGHLIGHT and rel.startswith("sections/") and (PAPER / "highlighted" / p.relative_to(PAPER)).exists():
+        p = PAPER / "highlighted" / p.relative_to(PAPER)
     tex = strip_comments(p.read_text(encoding="utf-8"))
     return re.sub(r"\\input\{([^}]+)\}", lambda m: read(m.group(1)), tex)
 
@@ -100,6 +108,11 @@ def build_tex(tmp: Path) -> str:
                       ("abstract", "introduction", "related", "method", "results", "conclusion", "statements"))
     refs = read("sections/references")
     bio = read("sections/biography")
+
+    # highlighted spans become marker characters, applied as Word highlighting after pandoc
+    while (i := tex.find("\\hl{")) >= 0:
+        body, j = braced(tex, i + 3)
+        tex = tex[:i] + HL_ON + body + HL_OFF + tex[j:]
 
     # generated numbers
     macros = number_macros()
@@ -221,9 +234,64 @@ def style(doc: Document) -> None:
         doc.styles["Footnote Text"].font.size = Pt(10)
 
 
+def apply_highlight(doc: Document) -> None:
+    """Turn the marker characters into yellow highlighting, splitting runs where a marker falls inside one."""
+    from copy import deepcopy
+
+    from docx.enum.text import WD_COLOR_INDEX
+
+    def paragraphs():
+        yield from doc.paragraphs
+        for t in doc.tables:
+            for row in t.rows:
+                for cell in row.cells:
+                    yield from cell.paragraphs
+
+    for par in paragraphs():
+        if HL_ON not in par.text and HL_OFF not in par.text and not getattr(par, "_hl_open", False):
+            continue
+        on = False
+        for run in list(par.runs):
+            text = run.text
+            if HL_ON not in text and HL_OFF not in text:
+                if on:
+                    run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+                continue
+            pieces, cur, states = [], "", []
+            for ch in text:
+                if ch in (HL_ON, HL_OFF):
+                    if cur:
+                        pieces.append(cur)
+                        states.append(on)
+                    cur, on = "", ch == HL_ON
+                else:
+                    cur += ch
+            if cur:
+                pieces.append(cur)
+                states.append(on)
+            if not pieces:
+                run.text = ""
+                continue
+            run.text = pieces[0]
+            if states[0]:
+                run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+            anchor = run._r
+            for piece, st in zip(pieces[1:], states[1:]):
+                new = deepcopy(run._r)
+                anchor.addnext(new)
+                anchor = new
+                from docx.text.run import Run
+
+                r = Run(new, par)
+                r.text = piece
+                r.font.highlight_color = WD_COLOR_INDEX.YELLOW if st else None
+
+
 def postprocess(path: Path) -> None:
     doc = Document(path)
     style(doc)
+    if HIGHLIGHT:
+        apply_highlight(doc)
     paras = doc.paragraphs
     # title block: title, names, affiliations, e-mail, corresponding author
     sizes = [24, 16, 11, 11, 11, 9, 9]

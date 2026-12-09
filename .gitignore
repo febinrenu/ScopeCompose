@@ -84,3 +84,7 @@ paper/review.pdf
 # Raw author photos and biographies (cropped copies used by the paper are in paper/figures/authors)
 paper/authors/
 paper/submission/
+
+# generated highlighted copy (paper/make_highlight.py)
+paper/highlighted/
+paper/main_highlighted.*
