@@ -136,7 +136,7 @@ Section 4.3 reports the sensitivity analysis. Between two passages of gov.uk gui
 
 **R2.6 Report variance across demonstration sets.**
 
-Two further demonstration sets were drawn from the tuning pages with fixed seeds, in the same four slots, and the frozen prompt was run with each on the hosted subsample with the gold chunks (Section 4.4, Table 4). Across the three sets condition recall ranges from 21.6% to 30.1% for Qwen2.5-7B (SD 4.6), 18.1% to 27.4% for Llama-3.1-8B (SD 4.7) and 32.1% to 39.5% for Nemotron-3-Ultra (SD 3.8); under direct extraction it ranges from 15.1% to 21.9% and [pending]% to [pending]%. Unconditional F1 with conditions varies more (12.9 to 30.7 for Qwen2.5-7B). The text therefore presents the scores as estimates for these prompts, not upper bounds.
+Two further demonstration sets were drawn from the tuning pages with fixed seeds, in the same four slots, and the frozen prompt was run with each on the hosted subsample with the gold chunks (Section 4.4, Table 4). Across the three sets condition recall ranges from 21.6% to 30.1% for Qwen2.5-7B (SD 4.6), 18.1% to 27.4% for Llama-3.1-8B (SD 4.7) and 32.1% to 39.5% for Nemotron-3-Ultra (SD 3.8); under direct extraction it ranges from 15.1% to 21.9% and 27.7% to 28.5%. Unconditional F1 with conditions varies more (12.9 to 30.7 for Qwen2.5-7B). The text therefore presents the scores as estimates for these prompts, not upper bounds.
 
 **R2.7 Analyse the root causes of spurious conditions, and why the verification pass over-generates.**
 
