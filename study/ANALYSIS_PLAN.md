@@ -257,5 +257,6 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    their clean-protocol completion cells (deviation 7, xv) had run. gpt-oss-20b's cell runs on Groq, which
    already served part of its earlier answers (deviation 1). Gemma-4-31B's cell runs on Google's Gemini API,
    which serves the same open weights; the seven answers NVIDIA gave before the withdrawal are kept apart
-   (`study/runs/provider_check/`), and its top-8 cell is asked again on the Gemini API so that the completion
-   effect compares answers from one provider and the two providers' top-8 answers measure the change itself.
+   (`study/runs/provider_check/`). Both models' top-8 cells, mostly served by NVIDIA, are asked again on the
+   new provider (`controls.run_top8_rerun`), so that the completion effect compares answers from one provider
+   and the two providers' top-8 answers measure the change itself.
