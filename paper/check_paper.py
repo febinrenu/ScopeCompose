@@ -97,6 +97,21 @@ def main() -> int:
         if not 4 <= len(kws) <= 6:
             failures.append(f"{len(kws)} keywords; the journal asks for 4-6")
 
+    # -- journal decision (TCSST-26-797): title length, impersonal style, Chicago references -- #
+    main_tex = (PAPER / "main.tex").read_text(encoding="utf-8")
+    t = re.search(r"\\fontsize\{24\}\{24\}\\selectfont\\textbf\s*\{(.*?)\}\s*\\end\{center\}", main_tex, re.S)
+    if not t:
+        failures.append("title not found in main.tex")
+    elif not 8 <= len(t.group(1).split()) <= 10:
+        failures.append(f"title has {len(t.group(1).split())} words; the journal asks for 8-10")
+    prose_only = re.sub(r"\\cite\{[^}]*\}|\\url\{[^}]*\}", " ", text)
+    if pron := sorted(set(re.findall(r"\b(?:we|We|our|Our|ours|us|Us|my|My)\b", prose_only))):
+        failures.append(f"personal pronouns in the text: {pron}")
+    if "revision" in prose_only.lower():
+        failures.append("the text still says 'revision' (internal rounds are not the journal's revision)")
+    if old := re.findall(r"\b(19\d\d|20[01]\d)\.", refs_tex):
+        failures.append(f"references dated before 2020: {old}")
+
     # -- pending markers and hand-typed numbers --------------------------- #
     for s in SECTIONS + ["biography"]:
         if "\\pending" in body(s):
@@ -114,7 +129,8 @@ def main() -> int:
     design = {"0", "1", "2", "3", "4", "5", "8", "13", "14", "20", "27", "50", "56.6", "100", "120", "150", "300",
               "000", "2,000", "20,000", "95", "1.00", "0.05", "15", "21.15", "40", "60",
               "768", "072", "024", "192", "536", "18",  # token budgets and an example age
-              "0.5"}  # the contradiction filter's probability threshold
+              "0.5",  # the contradiction filter's probability threshold
+              "0.3", "0.9", "0.20", "70", "80"}  # sensitivity thresholds, resolver margin, chunk size, power
     stray = [t for t in stray if t not in design]
     if stray:
         failures.append(f"numbers typed into the text instead of a macro: {stray}")

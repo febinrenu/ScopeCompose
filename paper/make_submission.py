@@ -20,7 +20,7 @@ from pathlib import Path
 
 PAPER = Path(__file__).resolve().parent
 OUT = PAPER / "submission" / "Conditional_Answer_Fidelity_in_RAG_LaTeX_source.zip"
-README = """Conditional-Answer Fidelity in Retrieval-Augmented Generation: Attributing Condition Loss to Chunk Segmentation, Hybrid Sparse-Dense Retrieval, Evidence-Reducing Operators and LLM Generation
+README = """Conditional-Answer Fidelity in Retrieval-Augmented Generation: A Stage-Wise Study
 LaTeX source for submission to the Journal of Trends in Computer Science and Smart Technology.
 
 Main file: main.tex. Compile with pdfLaTeX or XeLaTeX (run twice for references):

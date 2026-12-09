@@ -89,7 +89,9 @@ def build_manifest(test: list[GoldInstance], test_path: Path, *, h3_comparator: 
         raise ValueError(f"the H3 comparator must be one of {H3_COMPARATORS}, chosen on dev; got {h3_comparator!r}")
     q = quota_report(test)
     by_stratum = {s: sum(c.values()) for s, c in q.table.items()}
-    ollama = {p.name: file_sha256(p) for p in sorted((REPO_ROOT / "config" / "ollama").glob("*.Modelfile"))}
+    # only the two Modelfiles of the earlier pre-registration; later study controls add their own
+    ollama = {p.name: file_sha256(p) for p in sorted((REPO_ROOT / "config" / "ollama").glob("*.Modelfile"))
+              if p.name in ("backbone7b.Modelfile", "reader.Modelfile")}
     return {
         "version": PREREG_TAG,
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),

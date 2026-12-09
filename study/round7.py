@@ -134,6 +134,7 @@ def chunking() -> dict:
                          "coverage_top8": top8_cov / top8_tot, "words_top8": top8_words / len(qs),
                          "index_seconds": cost.get(tag, {}).get("index_seconds")}
     out["budget_words"] = st.fmean(budgets.values())
+    out["n_elements"] = sum(len(d.elements) for d in cqa.documents())
     return out
 
 
@@ -695,6 +696,22 @@ def rulex_end_to_end() -> dict:
     return out
 
 
+def human_validation() -> dict:
+    """The human validation sample's design, and the two annotators' verdicts once both sheets are labelled."""
+    from study import human_eval
+
+    key = json.loads(human_eval.KEY.read_text(encoding="utf-8"))
+    missed = sum(c["missed"] for c in key["counts"].values())
+    no_cand = sum(c["no_candidate"] for c in key["counts"].values())
+    out: dict = {"design": {"n": len(key["items"]), "population": sum(key["population_strata"].values()),
+                            "no_candidate_share": no_cand / missed}}
+    try:
+        out["labels"] = human_eval.analyse()
+    except (FileNotFoundError, ValueError) as exc:          # sheets not back yet
+        print(f"human validation: {exc}")
+    return out
+
+
 def question_set_hosted():
     from study.run import question_set
 
@@ -704,7 +721,7 @@ def question_set_hosted():
 SECTIONS = {"chunking_designs": chunking, "nli_sensitivity": nli_sensitivity, "reranker_validation": reranker_validation,
             "crs_sensitivity": crs_sensitivity, "budget_sensitivity": budget_sensitivity, "power": power,
             "answer_strata": strata, "precision_recall": precision_recall, "controls": controls,
-            "rulex_end_to_end": rulex_end_to_end}
+            "rulex_end_to_end": rulex_end_to_end, "human_validation": human_validation}
 
 
 def main(argv: list[str] | None = None) -> int:

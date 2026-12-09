@@ -203,7 +203,40 @@ def fig_pipeline(r: dict) -> None:
         plt.close(fig)
 
 
-FIGURES = (fig_pipeline, fig_separation, fig_recall, fig_operators)
+def fig_budget_pr(r: dict) -> None:
+    """(a) Condition coverage against context words; (b) condition precision against recall by prompt."""
+    b = r["budget_sensitivity"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.35))
+    for key, name, colour, marker in (("topk", "top-$k$ chunks", BLUE, "o"), ("sentwin", "sentence windows", ORANGE, "s"),
+                                      ("parentchild", "parent-child sections", AQUA, "^")):
+        pts = sorted((v["words"], 100 * v["coverage"]) for v in b[key].values())
+        ax1.plot([x for x, _ in pts], [y for _, y in pts], color=colour, lw=1.4, marker=marker, ms=4, label=name,
+                 markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+    ax1.axvline(r["chunking_designs"]["budget_words"], color=INK2, lw=0.6, ls=(0, (2, 2)), zorder=1)
+    ax1.set_xlabel("Context words per question")
+    ax1.set_ylabel("Condition coverage (%)")
+    ax1.set_title("(a) Coverage against context size", loc="left")
+    ax1.legend(loc="lower right", fontsize=7.5)
+    pr = r["prompt_robustness"]
+    names = {"qwen7b": ("Qwen2.5-7B", BLUE, "o"), "llama8b": ("Llama-3.1-8B", ORANGE, "s"),
+             "nemotron": ("Nemotron-3-Ultra", AQUA, "^")}
+    for m, (name, colour, marker) in names.items():
+        for v, row in pr.get(m, {}).items():
+            c = row["conditional"]
+            frozen = v == "v4"
+            ax2.scatter(100 * c["cond_recall"], 100 * c["cond_precision"], s=34 if frozen else 20, marker=marker,
+                        facecolor=colour if frozen else "white", edgecolor=colour, linewidth=1.0, zorder=3,
+                        label=name if frozen else None)
+    ax2.set_xlabel("Condition recall (%)")
+    ax2.set_ylabel("Condition precision (%)")
+    ax2.set_title("(b) Six prompts, gold context", loc="left")
+    ax2.legend(loc="lower right", fontsize=7.5, title="filled: frozen prompt", title_fontsize=7)
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(OUT / "budget_pr.pdf", metadata=PDF_META)
+    plt.close(fig)
+
+
+FIGURES = (fig_pipeline, fig_separation, fig_recall, fig_operators, fig_budget_pr)
 
 
 def main() -> int:

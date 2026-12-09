@@ -812,6 +812,7 @@
    "separated": 0.7210440456769984,
    "words_top8": 1111.6339285714287
   },
+  "n_elements": 69199,
   "rulex": {
    "complete_budget": 0.5946428571428571,
    "condition_only": 0.33115823817292006,
@@ -9816,6 +9817,13 @@
      }
     }
    }
+  }
+ },
+ "human_validation": {
+  "design": {
+   "n": 151,
+   "no_candidate_share": 0.6817162984309958,
+   "population": 994
   }
  },
  "metric_audit": {
