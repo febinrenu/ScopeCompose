@@ -122,7 +122,9 @@ def highlight(tex: str, base: set[str]) -> str:
         for line in lines:
             opens = len(re.findall(r"\\begin\{(%s)\}" % "|".join(BLOCKS), line))
             closes = len(re.findall(r"\\end\{(%s)\}" % "|".join(BLOCKS), line))
-            if depth or opens:
+            if not depth and re.fullmatch(r"\s*\\(begin|end)\{(enumerate|itemize)\}(\[[^\]]*\])?\s*", line):
+                new_lines.append(line)        # list delimiters are structure, never inside a highlight
+            elif depth or opens:
                 m = re.match(r"(\s*\\textbf\{(?:Table|Figure) [0-9]+\.\}\s*)(.*?)(\\\\\\vspace\{[^}]*\}|\\\\|\s*$)(.*)", line)
                 if m and norm(m.group(2)) and norm(line) not in base and norm(m.group(2)) not in base:
                     line = m.group(1) + "\\hl{" + m.group(2).rstrip() + "}" + m.group(3) + m.group(4)
