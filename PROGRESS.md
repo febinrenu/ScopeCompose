@@ -9,6 +9,24 @@ and targets that the study no longer uses.
 
 ## Sessions
 
+### 2026-12-09 — journal revision, TCSST-26-797 (first journal review: revise and resubmit)
+
+- New title (nine words), impersonal text, single-paragraph conclusion, concise captions; Limitations moved
+  to Section 4.11; new Implications for pipeline design (4.10); Table 1 rebuilt as a methodological
+  comparison; reproducibility table (Table 3); RAMDocs table dropped (numbers kept in the text).
+- References in Chicago author-date style with full given names; BM25, RRF and Holm now cited to
+  post-2020 sources (Lin et al. 2022; Bruch et al. 2024; Menyhart et al. 2021).
+- `study/round7.py`: rule-exception and semantic chunkers, budget curve, reranker validation, NLI filter
+  across four backbones and four thresholds (largest condition-answer gap 1.6 points), resolver
+  sensitivity (TOPSIS degenerates to specificity), power and MDE, single- and multi-answer strata,
+  condition precision and recall, spurious-condition causes; deviation 7 in the analysis plan.
+- `study/controls.py`: extract-judge-verify, alternative demonstration sets, 8-bit control, uncached
+  repeat (runs in progress). `study/human_eval.py`: 151 stratified pairs out to two co-authors.
+- `paper/make_highlight.py`: yellow highlighting of every sentence changed since `submitted-v1` (PDF via
+  soul; Word via `make_docx.py --highlight`). `paper/check_paper.py` also checks title length, pronouns,
+  the word "revision" and reference dates.
+- Response letter draft: `paper/response_TCSST-26-797.md`.
+
 ### 2026-11-18 — eighth review round (proofreading and audit)
 
 - Missing space in the introduction fixed; "largest measured deficit" used throughout.

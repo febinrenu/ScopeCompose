@@ -207,3 +207,23 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    completion analysis: C7 and C8 in the paper use `qcclean`, with Holm over C1-C7 recomputed with that C7.
    The pre-registered protocol is reported beside it as C7^p and C8^p (Holm over C1-C6 with the original C7),
    as a disclosed deviation rather than as independent evidence. The conclusion is the same under both.
+7. **Journal revision, TCSST-26-797 (2026-12-09).** In answer to the journal's first review the following
+   exploratory, unadjusted analyses were added; C1-C8 are unchanged. (i) *Chunking variants*
+   (`study/cqa.py`, `study/round7.py chunking_designs`): rule-exception chunks (headings, list lead-ins and
+   condition-cue elements kept with what they qualify) and semantic chunks (breaks below the 2nd
+   percentile of consecutive-element Contriever similarity), packed to 150 words, measured against the
+   annotation and at the top 8's word budget; rule-exception chunks also end to end (`top8`, `gold`, local
+   generators, evaluation set). (ii) *Budget curve*: top-k up to 24, sentence windows and parent-child
+   sections passed as whole units with no word limit. (iii) *Operator validation*: reranker against the
+   retriever's top 3; contradiction filter with four NLI backbones and thresholds 0.3-0.9, each backbone
+   checked on 2,000 MultiNLI validation-matched items; resolver with entropy and equal weights and margins
+   0-0.20. (iv) *Power*: minimum detectable paired difference as 2.8 page-clustered standard errors.
+   (v) *Single- and multi-answer strata*. (vi) *Condition precision and recall*, the classification of
+   spurious conditions, and a post-hoc rule dropping conditions also cited as evidence. (vii) *Generation
+   controls* (`study/controls.py`): extract-judge-verify (hosted subsample, gold context, Qwen2.5-7B,
+   Llama-3.1-8B, Nemotron-3-Ultra); two further demonstration sets from the tuning pages (seeds 1, 2);
+   8-bit Qwen2.5-7B and Llama-3.1-8B (`gold`, `top8`, hosted subsample) against the 4-bit runs; and
+   Nemotron-3-Ultra's gold-context answers to 100 seeded questions requested again without the cache.
+   (viii) *Human validation of exact condition matching* (`study/human_eval.py`): 151 stratified pairs of a
+   missed gold condition and the nearest stated non-gold condition, labelled independently by two of
+   the authors.
