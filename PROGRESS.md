@@ -9,23 +9,30 @@ and targets that the study no longer uses.
 
 ## Sessions
 
-### 2026-12-09 — journal revision, TCSST-26-797 (first journal review: revise and resubmit)
+### 2026-12-09/10 — journal revision, TCSST-26-797 (first journal review: revise and resubmit)
 
-- New title (nine words), impersonal text, single-paragraph conclusion, concise captions; Limitations moved
-  to Section 4.11; new Implications for pipeline design (4.10); Table 1 rebuilt as a methodological
-  comparison; reproducibility table (Table 3); RAMDocs table dropped (numbers kept in the text).
-- References in Chicago author-date style with full given names; BM25, RRF and Holm now cited to
-  post-2020 sources (Lin et al. 2022; Bruch et al. 2024; Menyhart et al. 2021).
-- `study/round7.py`: rule-exception and semantic chunkers, budget curve, reranker validation, NLI filter
-  across four backbones and four thresholds (largest condition-answer gap 1.6 points), resolver
-  sensitivity (TOPSIS degenerates to specificity), power and MDE, single- and multi-answer strata,
-  condition precision and recall, spurious-condition causes; deviation 7 in the analysis plan.
-- `study/controls.py`: extract-judge-verify, alternative demonstration sets, 8-bit control, uncached
-  repeat (runs in progress). `study/human_eval.py`: 151 stratified pairs out to two co-authors.
-- `paper/make_highlight.py`: yellow highlighting of every sentence changed since `submitted-v1` (PDF via
-  soul; Word via `make_docx.py --highlight`). `paper/check_paper.py` also checks title length, pronouns,
-  the word "revision" and reference dates.
-- Response letter draft: `paper/response_TCSST-26-797.md`.
+- New title (nine words), impersonal text, single-paragraph conclusion, concise captions, 25 pages; new
+  Implications for pipeline design (4.11) and Limitations (4.12); Table 1 rebuilt as a methodological
+  comparison; reproducibility table (Table 3); Figure 2 merges the recall, budget and precision-recall panels.
+- References in Chicago author-date style with full given names, all from 2020 or later; BM25 cited to
+  Lin et al. 2022, RRF defined by its formula, Holm cited to Menyhart et al. 2021.
+- `study/round7.py`: rule-exception and semantic chunkers, budget curves at equal words and tokens,
+  reranker validation, NLI filter across four backbones and four thresholds, resolver sensitivity (TOPSIS
+  degenerates to specificity), power and MDE, single- and multi-answer strata, condition precision and
+  recall, spurious-condition causes, scorer input variants, structural caveat flag, other-collection
+  generation; deviation 7 in the analysis plan.
+- `study/controls.py`: extract-judge-verify (gold and top 8), alternative demonstration sets, 8-bit control,
+  Qwen2.5 size and precision ladder, uncached repeat, clean completion for the hosted generators.
+- Human validation (`study/human_eval.py`): 151 stratified pairs labelled independently by three annotators
+  from the field, none an author; Fleiss' and pairwise Cohen's kappa, majority and any-annotator credit.
+- Other collections (`study/domains/`): HousingQA, TrialGPT and doc2dial stage measurements and gold-context
+  generation; scorer transfer to Defeasible NLI, ShARC, argumentative microtexts and CONFLICTS.
+- NVIDIA withdrew gpt-oss-20b (2026-11-18) and Gemma-4-31B (2026-11-24): later gpt-oss-20b answers come from
+  Groq, Gemma-4-31B's from the Gemini API, with its top 8 repeated there as a provider check
+  (`study/controls.py`, `run_gemma_top8_google`).
+- `paper/make_highlight.py`: yellow highlighting of every sentence changed since `submitted-v1`;
+  `paper/make_response.py` renders the response letter from `paper/response_template.md`, every number from
+  `paper/numbers.tex`.
 
 ### 2026-11-18 — eighth review round (proofreading and audit)
 

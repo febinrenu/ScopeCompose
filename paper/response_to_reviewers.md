@@ -452,3 +452,12 @@ Every use was checked. The retrieval comparison in Section 4.2 now speaks of the
 - **Llama 3 report:** it lists the first 19 authors, an ellipsis and the last author, as APA 7 requires.
 - **Entries without a DOI:** NeurIPS 2020, COLM 2025, ICLR 2023 and 2025, TMLR 2022, the reranker model card, and Holm (1979). These were checked against their proceedings or publisher pages (`paper/references_verified.md`).
 - **Claims:** what each reference is cited for is recorded in the same file.
+
+---
+
+## Journal review, TCSST-26-797 (revise and resubmit, December 2026)
+
+The journal's first review (12 comments from each reviewer and five minor comments) is answered point by point in
+[`response_TCSST-26-797.md`](response_TCSST-26-797.md), the letter sent to the journal. It is rendered by
+`paper/make_response.py` from `paper/response_template.md`, so every number in it comes from `paper/numbers.tex`.
+The rounds above were internal reviews before submission.
