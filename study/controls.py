@@ -313,10 +313,18 @@ def hosted(model_key: str, workers: int) -> int:
 
 HOSTED_COMPLETION = ("nemotron", "gemma31b", "oss20b")
 
-#: Gemma-4-31B's clean completion ran on the Gemini API after NVIDIA withdrew the model; its top-8
-#: baseline is asked again there, so the completion effect compares answers from one provider and the
-#: two providers' top-8 answers measure the provider change itself.
-GEMMA_TOP8_GOOGLE = "top8_google__gemma31b"
+#: NVIDIA withdrew gpt-oss-20b and Gemma-4-31B before their clean completion ran (deviation 8), so it ran
+#: on Groq and on the Gemini API. Their top-8 baselines, mostly NVIDIA's, are asked again on those providers,
+#: so the completion effect compares answers from one provider and the two providers' top-8 answers measure
+#: the provider change itself.
+LATE_PROVIDER = {"gemma31b": "google", "oss20b": "groq"}
+
+
+def top8_rerun_cell(model_key: str) -> str:
+    return f"top8_{LATE_PROVIDER[model_key]}__{model_key}"
+
+
+GEMMA_TOP8_GOOGLE = top8_rerun_cell("gemma31b")
 
 
 def set_aside_gemma_nvidia() -> int:
@@ -338,11 +346,12 @@ def set_aside_gemma_nvidia() -> int:
     return len(old)
 
 
-def run_gemma_top8_google(*, workers: int = 1) -> dict:
+def run_top8_rerun(model_key: str, *, workers: int = 1) -> dict:
+    """The model's top-8 cell asked again through its current route (``LATE_PROVIDER``)."""
     from study.run import applicable
 
-    return run_messages(system="top8", cell=GEMMA_TOP8_GOOGLE, label="top8", sha=reader.prompts_sha(),
-                        model_key="gemma31b", qset="provider_check",
+    return run_messages(system="top8", cell=top8_rerun_cell(model_key), label="top8", sha=reader.prompts_sha(),
+                        model_key=model_key, qset="provider_check",
                         build=lambda q, ev: reader.messages_for(q, ev), system_prompt=reader.SYSTEM,
                         max_tokens=None, step="study_provider_check", workers=workers, use_cache=False,
                         questions=applicable("top8", question_set("hosted")))
@@ -377,7 +386,7 @@ def hosted2(workers: int, models: tuple[str, ...] = HOSTED_COMPLETION) -> int:
         moved = set_aside_gemma_nvidia()
         if moved:
             print(f"set aside {moved} NVIDIA-served gemma31b qcclean answers", file=sys.stderr, flush=True)
-        jobs.append((GEMMA_TOP8_GOOGLE, lambda: run_gemma_top8_google(workers=workers)))
+    jobs += [(top8_rerun_cell(m), lambda m=m: run_top8_rerun(m, workers=workers)) for m in models if m in LATE_PROVIDER]
     for _ in range(12):
         failed = 0
         for name, job in jobs:

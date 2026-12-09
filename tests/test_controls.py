@@ -33,7 +33,7 @@ def test_a_failing_model_does_not_stop_the_others(monkeypatch):
 
     monkeypatch.setattr(study.run, "run_cell", fake_cell)
     monkeypatch.setattr(controls, "set_aside_gemma_nvidia", lambda: 0)
-    monkeypatch.setattr(controls, "run_gemma_top8_google", lambda workers=1: {"failed": 0})
+    monkeypatch.setattr(controls, "run_top8_rerun", lambda m, workers=1: {"failed": 0})
     monkeypatch.setattr(controls.time, "sleep", lambda s: None)
     assert controls.hosted2(1, ("gemma31b", "oss20b")) == 1
     assert ran.count("oss20b") == 12

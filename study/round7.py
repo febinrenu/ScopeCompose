@@ -761,18 +761,20 @@ def controls() -> dict:
         qc, top = score_cell(path), score_cell(cell_path("top8", m, "hosted", systems.Env()))
         if not complete(qc):
             continue
-        provs = {r.get("served_by", "").split(":")[0] for r in read_cell(path).values()}
-        if provs == {"google"}:          # Gemma after NVIDIA's withdrawal: compare within the Gemini API
-            from study.controls import GEMMA_TOP8_GOOGLE
+        from study.controls import LATE_PROVIDER, top8_rerun_cell
 
-            g = RUNS / "provider_check" / f"{GEMMA_TOP8_GOOGLE}.jsonl"
+        provs = {r.get("served_by", "").split(":")[0] for r in read_cell(path).values()}
+        if m in LATE_PROVIDER and provs == {LATE_PROVIDER[m]}:
+            # deviation 8: the completion ran on another provider than most of the top 8, whose rerun there
+            # is the baseline; the two top-8 cells measure the provider change
+            g = RUNS / "provider_check" / f"{top8_rerun_cell(m)}.jsonl"
             if not g.exists() or not complete(score_cell(g)):
                 continue
             nv, top = top, score_cell(g)
             ga, gb = read_cell(cell_path("top8", m, "hosted", systems.Env())), read_cell(g)
             norm = lambda r: tuple(sorted(x[0].strip().lower() for x in r["answers"]))
             keys = sorted(set(ga) & set(gb))
-            out.setdefault("provider_gemma", {})[m] = {
+            out.setdefault("provider_top8", {})[m] = {
                 "n": len(keys), "same_answers": st.fmean(norm(ga[k]) == norm(gb[k]) for k in keys),
                 "parse_ok_nvidia": st.fmean(bool(ga[k].get("ok")) for k in keys),
                 "parse_ok_google": st.fmean(bool(gb[k].get("ok")) for k in keys),
