@@ -50,8 +50,9 @@ MODELS: dict[str, Tier] = {
 #: Providers serving the same open weights, tried in order when one's quota is spent or it is
 #: unreachable. The cell's model id stays the primary tier's; each answer records ``served_by``.
 ROUTES: dict[str, tuple[Tier, ...]] = {
-    # NVIDIA withdrew gpt-oss-20b on 2026-11-18 (HTTP 410); later gpt-oss-20b answers come from Groq alone.
-    "oss20b": (Tier.STUDY_OSS20B,),
+    # NVIDIA withdrew gpt-oss-20b on 2026-11-18 (HTTP 410), and Groq's free tier allows about a hundred
+    # study calls a day: later gpt-oss-20b answers come from the released weights served locally.
+    "oss20b": (Tier.STUDY_OSS20B_LOCAL,),
     # NVIDIA withdrew Gemma-4-31B on 2026-11-24 (HTTP 410 on both keys); the Gemini API serves the same
     # weights. Cells keep the primary tier's model id; ``served_by`` records the provider of each answer.
     "gemma31b": (Tier.STUDY_GEMMA31B_GG,),

@@ -8,16 +8,18 @@ def _line(qid: str, prov: str) -> str:
     return json.dumps({"qid": qid, "served_by": f"{prov}:m"})
 
 
-def test_nvidia_answers_are_set_aside_and_the_rest_kept(tmp_path, monkeypatch):
+def test_earlier_providers_are_set_aside_and_the_rest_kept(tmp_path, monkeypatch):
     monkeypatch.setattr(controls, "RUNS", tmp_path)
     cell = tmp_path / "hosted" / "qcclean__gemma31b.jsonl"
     cell.parent.mkdir()
-    cell.write_text("\n".join([_line("a", "nvidia"), _line("b", "google"), _line("c", "nvidia")]) + "\n")
-    assert controls.set_aside_gemma_nvidia() == 2
+    cell.write_text("\n".join([_line("a", "nvidia"), _line("b", "google"), _line("c", "nvidia"),
+                               _line("d", "nvidia2")]) + "\n")
+    assert controls.set_aside_other_providers("gemma31b") == 3
     kept = [json.loads(x)["qid"] for x in cell.read_text().splitlines()]
     moved = [json.loads(x)["qid"] for x in (tmp_path / "provider_check" / "qcclean__gemma31b_nvidia.jsonl").read_text().splitlines()]
-    assert kept == ["b"] and moved == ["a", "c"]
-    assert controls.set_aside_gemma_nvidia() == 0          # idempotent
+    moved2 = [json.loads(x)["qid"] for x in (tmp_path / "provider_check" / "qcclean__gemma31b_nvidia2.jsonl").read_text().splitlines()]
+    assert kept == ["b"] and moved == ["a", "c"] and moved2 == ["d"]
+    assert controls.set_aside_other_providers("gemma31b") == 0          # idempotent
 
 
 def test_a_failing_model_does_not_stop_the_others(monkeypatch):
@@ -32,7 +34,7 @@ def test_a_failing_model_does_not_stop_the_others(monkeypatch):
         return {"failed": 0}
 
     monkeypatch.setattr(study.run, "run_cell", fake_cell)
-    monkeypatch.setattr(controls, "set_aside_gemma_nvidia", lambda: 0)
+    monkeypatch.setattr(controls, "set_aside_other_providers", lambda m: 0)
     monkeypatch.setattr(controls, "run_top8_rerun", lambda m, workers=1: {"failed": 0})
     monkeypatch.setattr(controls.time, "sleep", lambda s: None)
     assert controls.hosted2(1, ("gemma31b", "oss20b")) == 1

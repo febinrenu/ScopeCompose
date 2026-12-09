@@ -27,9 +27,10 @@ and targets that the study no longer uses.
   from the field, none an author; Fleiss' and pairwise Cohen's kappa, majority and any-annotator credit.
 - Other collections (`study/domains/`): HousingQA, TrialGPT and doc2dial stage measurements and gold-context
   generation; scorer transfer to Defeasible NLI, ShARC, argumentative microtexts and CONFLICTS.
-- NVIDIA withdrew gpt-oss-20b (2026-11-18) and Gemma-4-31B (2026-11-24): later gpt-oss-20b answers come from
-  Groq, Gemma-4-31B's from the Gemini API, with its top 8 repeated there as a provider check
-  (`study/controls.py`, `run_gemma_top8_google`).
+- NVIDIA withdrew gpt-oss-20b (2026-11-18) and Gemma-4-31B (2026-11-24) (deviation 8): gpt-oss-20b's last
+  control runs on its released weights locally (Groq's free tier allows about a hundred calls a day),
+  Gemma-4-31B's on the Gemini API; each model's top 8 is repeated there as the baseline and provider check
+  (`study/controls.py`, `run_top8_rerun`).
 - `paper/make_highlight.py`: yellow highlighting of every sentence changed since `submitted-v1`;
   `paper/make_response.py` renders the response letter from `paper/response_template.md`, every number from
   `paper/numbers.tex`.

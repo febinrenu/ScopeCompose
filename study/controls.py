@@ -317,7 +317,7 @@ HOSTED_COMPLETION = ("nemotron", "gemma31b", "oss20b")
 #: on Groq and on the Gemini API. Their top-8 baselines, mostly NVIDIA's, are asked again on those providers,
 #: so the completion effect compares answers from one provider and the two providers' top-8 answers measure
 #: the provider change itself.
-LATE_PROVIDER = {"gemma31b": "google", "oss20b": "groq"}
+LATE_PROVIDER = {"gemma31b": "google", "oss20b": "ollama"}
 
 
 def top8_rerun_cell(model_key: str) -> str:
@@ -327,22 +327,24 @@ def top8_rerun_cell(model_key: str) -> str:
 GEMMA_TOP8_GOOGLE = top8_rerun_cell("gemma31b")
 
 
-def set_aside_gemma_nvidia() -> int:
-    """Move Gemma's NVIDIA-served ``qcclean`` answers (written before the withdrawal) to the provider
-    check, so the cell comes from one provider; they stay as NVIDIA-Google pairs. Returns the count."""
-    src = RUNS / "hosted" / "qcclean__gemma31b.jsonl"
+def set_aside_other_providers(model_key: str) -> int:
+    """Move the model's ``qcclean`` answers served by another provider than ``LATE_PROVIDER`` (written
+    before the change) to the provider check, one file per provider, so the cell comes from one provider;
+    they stay as pairs with it. Returns the count moved."""
+    src = RUNS / "hosted" / f"qcclean__{model_key}.jsonl"
     if not src.exists():
         return 0
     lines = [ln for ln in src.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    old = [ln for ln in lines if json.loads(ln).get("served_by", "").startswith("nvidia")]
-    if not old:
-        return 0
-    dst = RUNS / "provider_check" / "qcclean__gemma31b_nvidia.jsonl"
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    with dst.open("a", encoding="utf-8", newline="\n") as fh:
-        fh.write("\n".join(old) + "\n")
-    keep = [ln for ln in lines if ln not in old]
-    src.write_text("".join(ln + "\n" for ln in keep), encoding="utf-8", newline="\n")
+    prov = lambda ln: json.loads(ln).get("served_by", "").split(":")[0]
+    old = [ln for ln in lines if prov(ln) != LATE_PROVIDER[model_key]]
+    for p in sorted({prov(ln) for ln in old}):
+        dst = RUNS / "provider_check" / f"qcclean__{model_key}_{p}.jsonl"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with dst.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write("".join(ln + "\n" for ln in old if prov(ln) == p))
+    if old:
+        keep = [ln for ln in lines if prov(ln) == LATE_PROVIDER[model_key]]
+        src.write_text("".join(ln + "\n" for ln in keep), encoding="utf-8", newline="\n")
     return len(old)
 
 
@@ -382,10 +384,9 @@ def hosted2(workers: int, models: tuple[str, ...] = HOSTED_COMPLETION) -> int:
         jobs += [("extract", lambda: prompts.run_variant("top8", "extract", "nemotron", workers=workers)),
                  ("ejv", lambda: run_ejv("nemotron", workers=workers, system="top8"))]
     jobs += [(f"qcclean__{m}", lambda m=m: run_cell("qcclean", m, "hosted", workers=workers)) for m in models]
-    if "gemma31b" in models:
-        moved = set_aside_gemma_nvidia()
-        if moved:
-            print(f"set aside {moved} NVIDIA-served gemma31b qcclean answers", file=sys.stderr, flush=True)
+    for m in models:
+        if m in LATE_PROVIDER and (moved := set_aside_other_providers(m)):
+            print(f"set aside {moved} {m} qcclean answers from earlier providers", file=sys.stderr, flush=True)
     jobs += [(top8_rerun_cell(m), lambda m=m: run_top8_rerun(m, workers=workers)) for m in models if m in LATE_PROVIDER]
     for _ in range(12):
         failed = 0
