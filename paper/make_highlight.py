@@ -82,7 +82,17 @@ def mark(sentence: str) -> str:
     return f"{lead}\\hl{{{body.rstrip()}}}" + sentence[len(sentence.rstrip()):]
 
 
+_HEAD_LINE = re.compile(r"\s*\\(section|subsection|label|noindent|vspace)")
+
+
 def highlight_par(par: str, base: set[str]) -> str:
+    # a heading or label on the paragraph's first lines is kept as it is; the text after it is prose
+    lines = par.split("\n")
+    k = 0
+    while k < len(lines) - 1 and _HEAD_LINE.match(lines[k]):
+        k += 1
+    if k:
+        return "\n".join(lines[:k]) + "\n" + highlight_par("\n".join(lines[k:]), base)
     if not _highlightable(par):
         return par
     out = []
@@ -184,6 +194,12 @@ def main() -> int:
     pre += [r"\soulregister{\cite}{7}", r"\soulregister{\ref}{7}"]
     pre += [r"\soulregister{\%}{0}", r"\soulregister{\ldots}{0}", r"\soulregister{\dots}{0}"]
     main_tex = main_tex.replace(r"\input{numbers}", "\n".join(pre), 1)
+    # the title, if it changed since the submitted version
+    old_title = re.search(r"\\selectfont\\textbf\s*\{([^{}]+)\}", base_text("main.tex"))
+    new_title = re.search(r"(\\selectfont\\textbf\s*\{)([^{}]+)(\})", main_tex)
+    if new_title and (old_title is None or norm(old_title.group(1)) != norm(new_title.group(2))):
+        main_tex = (main_tex[:new_title.start()] + new_title.group(1) + r"\hl{" + new_title.group(2) + "}"
+                    + new_title.group(3) + main_tex[new_title.end():])
     main_tex = re.sub(r"\\input\{sections/(%s)\}" % "|".join(SECTIONS), r"\\input{highlighted/sections/\1}", main_tex)
     (PAPER / "main_highlighted.tex").write_text(main_tex, encoding="utf-8")
     n = sum(t.count(r"\hl{") for t in (p.read_text(encoding="utf-8") for p in OUT.rglob("*.tex")))
