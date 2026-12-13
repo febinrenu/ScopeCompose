@@ -318,11 +318,14 @@ tiers:
 
   # NVIDIA withdrew google/gemma-4-31b-it on 2026-11-24 (HTTP 410). The same weights from the Gemini
   # API finish Gemma's last control; its top-8 cell is rerun there too, so that comparison is within one provider.
+  # The Gemini API thinks by default (a <thought> preamble that exhausts the budget); "minimal" is its lowest
+  # setting for Gemma ("none" and a zero thinking budget are rejected) and returns no reasoning, as on NVIDIA.
   STUDY_GEMMA31B_GG:
     provider: google
     model: gemma-4-31b-it
     temperature: 0.0
     max_tokens: 1024
+    reasoning_effort: minimal
     fallback: false
 
   STUDY_MISTRAL4_NV2:

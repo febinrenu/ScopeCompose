@@ -67,7 +67,7 @@ class BackendResponse:
 #: Model families that accept a ``reasoning_effort`` parameter. Sending it to
 #: one that does not (allam-2-7b) is a 400, which would turn an overflow
 #: fallback into a hard failure at exactly the moment throughput matters.
-_REASONING_EFFORT_FAMILIES = ("gpt-oss", "qwen")
+_REASONING_EFFORT_FAMILIES = ("gpt-oss", "qwen", "gemma-4")
 
 
 def supports_reasoning_effort(model: str) -> bool:
