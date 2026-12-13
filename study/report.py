@@ -1406,8 +1406,9 @@ for _c, _cn in (("housingqa", "Hq"), ("trials", "Tr"), ("doc2dial", "Dd")):
         MACROS[f"od{_cn}Only{_sn}"] = (f"{_b}.chunking.{_s}.conditional.condition_only", pct)
         MACROS[f"od{_cn}SepU{_sn}"] = (f"{_b}.chunking.{_s}.unconditional.separated", pct)
     for _o, _on in (("rerank3", "Rr"), ("nli", "Nli"), ("crs", "Crs")):
-        MACROS[f"od{_cn}{_on}Cond"] = (f"{_b}.reduction.{_o}.condition_dropped", pct)
-        MACROS[f"od{_cn}{_on}Ans"] = (f"{_b}.reduction.{_o}.answer_dropped", pct)
+        _opct = lambda x: "--" if x is None else pct(x)  # noqa: E731  (None: too few questions to estimate)
+        MACROS[f"od{_cn}{_on}Cond"] = (f"{_b}.reduction.{_o}.condition_dropped", _opct)
+        MACROS[f"od{_cn}{_on}Ans"] = (f"{_b}.reduction.{_o}.answer_dropped", _opct)
         MACROS[f"od{_cn}{_on}Changed"] = (f"{_b}.reduction.{_o}.changed", pct)
 for _d, _dn in (("dnli", "Dnli"), ("sharc", "Sharc"), ("microtext", "Micro"), ("conflicts", "Conflicts")):
     _b = f"other_domains.transfer.{_d}"

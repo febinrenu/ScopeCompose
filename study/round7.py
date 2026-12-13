@@ -1041,6 +1041,9 @@ HOSTED_MODELS = ("oss20b", "gemma31b", "nemotron")
 
 
 OTHER_COLLECTIONS = ("housingqa", "trials", "doc2dial")
+#: An operator's removal rates are reported only when at least this many questions have a condition chunk
+#: in the retrieved top 8 for it to act on; TrialGPT, with patient notes as queries, has one.
+MIN_OPERATOR_N = 30
 
 
 def other_domains() -> dict:
@@ -1052,6 +1055,10 @@ def other_domains() -> dict:
         if path.exists():
             rec = json.loads(path.read_text(encoding="utf-8"))
             rec.pop("notes", None)
+            for op in rec.get("reduction", {}).values():
+                op["estimable"] = op["n_condition"] >= MIN_OPERATOR_N
+                if not op["estimable"]:
+                    op["condition_dropped"] = op["answer_dropped"] = op["condition_minus_answer"] = None
             out[name] = rec
     seps = [out[n]["chunking"]["fixed"]["conditional"]["separated"] for n in out]
     if seps:
