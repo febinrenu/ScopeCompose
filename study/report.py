@@ -1316,6 +1316,8 @@ MACROS.update({"heN": ("human_validation.design.n", integer),
                "heKappaPairMax": ("human_validation.labels.kappa_pair_max", lambda x: f"{x:.2f}"),
                "heAddedMax": ("human_validation.labels.majority_added_max", pct),
                "heAddedEitherMax": ("human_validation.labels.any_added_max", pct),
+               "heAddedHiMax": ("human_validation.labels.majority_added_hi_max", pct),
+               "heAddedEitherHiMax": ("human_validation.labels.any_added_hi_max", pct),
                "heRecallMax": ("human_validation.labels.majority_recall_max", pct),
                "heRecallEitherMax": ("human_validation.labels.any_recall_max", pct),
                "heFnShareMax": ("human_validation.labels.majority_fn_share_max", pct),
@@ -1420,8 +1422,8 @@ for _d, _dn in (("dnli", "Dnli"), ("sharc", "Sharc"), ("microtext", "Micro"), ("
 # Operator validation on RAMDocs's document labels (R1.4).
 for _p, _pn in (("correct_correct", "CC"), ("correct_misinfo", "CM"), ("correct_noise", "CN")):
     MACROS[f"ovFlag{_pn}"] = (f"operator_validation.nli_flag.{_p}.rate", pct)
-MACROS.update({"ovRrAucNoise": ("operator_validation.rerank_auc.correct_noise.auc", lambda x: f"{x:.2f}"),
-               "ovRrAucMisinfo": ("operator_validation.rerank_auc.correct_misinfo.auc", lambda x: f"{x:.2f}")})
+MACROS.update({"ovRrAucNoise": ("operator_validation.rerank_auc.correct_noise.auc", pct),
+               "ovRrAucMisinfo": ("operator_validation.rerank_auc.correct_misinfo.auc", pct)})
 for _s, _sn in (("grade", "Grade"), ("select", "Select")):
     for _m, _mn in (("qwen7b", "Qwen"), ("llama8b", "Llama")):
         for _t, _tn in (("correct", "Correct"), ("misinfo", "Misinfo"), ("noise", "Noise")):

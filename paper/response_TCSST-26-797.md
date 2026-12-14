@@ -30,7 +30,7 @@ The stage measurements are now repeated on three public collections from other d
 - **TrialGPT** (clinical): patient notes from the SIGIR 2016 collection paired with trials whose every eligibility criterion physicians labelled for that patient; criteria met are answer elements and criteria the note leaves open are conditions;
 - **doc2dial** (United States public services): agency pages whose spans are labelled as the solution an agent gives or the precondition it depends on.
 
-On each collection the chunking, retrieval and evidence-reduction measurements are repeated with the same code, retriever, operators and thresholds, and both local generators answer a seeded sample with the gold chunks under the frozen prompt. With 150-word chunks the gold of 26.4% to 84.8% of conditional questions no longer fits in one chunk. As on ConditionalQA, condition chunks are retrieved about as often as answer chunks and condition-only chunks less often, and the operators remove condition and answer chunks at similar rates (reranking to 3: 45.8% against 43.9% in HousingQA, 17.8% against 18.2% in doc2dial). In TrialGPT, whose queries are patient notes, the top 8 seldom reach the gold trial, so its operator rows are marked as not estimated rather than reported from one question. With the gold chunks in context the two generators state 2.4% to 19.0% of the gold conditions. Because the three annotation designs differ, the text compares the pattern across collections, not the levels, and says that doc2dial's automatically derived labels are weaker gold (Section 4.12).
+On each collection the chunking, retrieval and evidence-reduction measurements are repeated with the same code, retriever, operators and thresholds, and both local generators answer a seeded sample with the gold chunks under the frozen prompt. With 150-word chunks the gold of 26.4% to 84.8% of conditional questions no longer fits in one chunk. As on ConditionalQA, HousingQA and doc2dial retrieve condition chunks about as often as answer chunks and condition-only chunks less often, and there the operators remove condition and answer chunks at similar rates; TrialGPT's retrieval is near the floor, so its chunk types are not compared and its operator rows are not estimated (reranking to 3: 45.8% against 43.9% in HousingQA, 17.8% against 18.2% in doc2dial). In TrialGPT, whose queries are patient notes, the top 8 seldom reach the gold trial, so its operator rows are marked as not estimated rather than reported from one question. With the gold chunks in context the two generators state 2.4% to 19.0% of the gold conditions. Because the three annotation designs differ, the text compares the pattern across collections, not the levels, and says that doc2dial's automatically derived labels are weaker gold (Section 4.12).
 
 **R1.3 Compare adaptive or semantic chunking, semantic-dependency chunking, and chunkers that keep rules with their exceptions, with their compute and budget costs.**
 
@@ -45,12 +45,12 @@ Rule–exception chunks split the gold of 67.7% of conditional questions and sem
 
 Section 4.3 now validates each implementation where its published job can be checked:
 
-- **Reranker:** it keeps 81.0% of the retrieved gold chunks of conditional questions, against 70.1% for the retriever's own top 3, and on RAMDocs ranks correct documents above noise in a share 0.84 of pairs.
+- **Reranker:** it keeps 81.0% of the retrieved gold chunks of conditional questions, against 70.1% for the retriever's own top 3, and on RAMDocs ranks correct documents above noise in 84.1% of pairs.
 - **Relevance grading:** it keeps 64.9% and 68.2% of correct RAMDocs documents and only 10.7% and 14.0% of noise.
 - **Contradiction filter:** rerun with four NLI backbones, each 87.1% to 90.0% accurate on 2,000 MultiNLI pairs, in line with its model card, at thresholds from 0.3 to 0.9 (see R2.4).
 - **ConflictRAG-style resolver:** rerun with entropy and equal weights and decision margins from 0 to 0.20 (see R2.5).
 
-None of them separates misinformation from correct evidence: the reranker ranks correct documents above misinformation in only 0.41 of pairs, and the filter's model flags 32.2% of correct–misinformation pairs against 28.5% of correct–correct ones. The negative findings therefore concern what relevance and sentence-level contradiction detect, not a broken implementation. Section 3.3 explains why the resolver scores three of ConflictRAG's five credibility criteria (the other two need cross-source agreement and citation metadata that the pages lack) and that grading and listwise selection are single-call reductions; the text and Section 4.12 state that the results concern these implementations, not the published systems.
+None of them separates misinformation from correct evidence: the reranker ranks correct documents above misinformation in only 40.5% of pairs, and the filter's model flags 32.2% of correct–misinformation pairs against 28.5% of correct–correct ones. The negative findings therefore concern what relevance and sentence-level contradiction detect, not a broken implementation. Section 3.3 explains why the resolver scores three of ConflictRAG's five credibility criteria (the other two need cross-source agreement and citation metadata that the pages lack) and that grading and listwise selection are single-call reductions; the text and Section 4.12 state that the results concern these implementations, not the published systems.
 
 **R1.5 Generation shows a precision–recall trade-off; test structured extraction, explicit applicability checks and verification.**
 
@@ -67,12 +67,12 @@ Together with the condition-verification pass and the five condition-aware promp
 - **Quantisation:** both local generators were rerun at 8-bit on the hosted subsample (Section 4.8). With the gold chunks Qwen2.5-7B states 20.8% of the gold conditions at 8-bit against 21.6% at 4-bit, and Llama-3.1-8B 11.2% against 18.1%; the gap between the gold chunks and the top 8 is +8.5 points and +1.8 points at 8-bit (+4.7 points and +7.2 points at 4-bit). Precision thus moves the levels, for Llama-3.1-8B substantially, but not the direction: at both precisions both generators state a minority of the gold conditions and score higher with the gold chunks than with the top 8.
 - **Size and precision within one family:** Qwen2.5 at 3B, 7B and 14B parameters, served alike, states 3.0%, 21.6% and 22.7% of the gold conditions, and the 3B model at 4-, 8- and 16-bit precision 3.0%, 5.5% and 5.5%.
 - **Providers and repeated runs:** asked again on NVIDIA, 67.2% of the questions Groq answered for gpt-oss-20b received the same answers, and F1 with conditions differed by −2.7 points (95% CI −7.7 to +1.7; p = 0.252); with the response cache disabled, Nemotron-3-Ultra repeated its answers and conditions exactly for 86.0% of 100 questions, and F1 with conditions differed by −0.6 points. NVIDIA withdrew gpt-oss-20b and Gemma-4-31B from its API during the revision period, so their last control ran on Groq (gpt-oss-20b) and on Google's Gemini API (Gemma-4-31B), which serve the same open weights. Their top-8 cells were asked again there: 66.7% of gpt-oss-20b's and 88.7% of Gemma-4-31B's answers matched NVIDIA's, with F1 with conditions differing by −0.3 points and −0.6 points, and that control compares answers from one provider.
-- **Confounds:** the text states that family, size, quantisation, serving and reasoning vary together across the five generators, so no ordering by parameter count is claimed.
+- **Confounds:** the text states that family, size, quantisation, serving, reasoning and output budget vary together across the five generators, so their differences are not read as a controlled comparison of scale; the within-family Qwen2.5 ladder is the evidence on size.
 - **Confirmatory versus exploratory:** Section 3.7 has an explicit evidential-status paragraph. Only C1–C8 are confirmatory, with the clean threshold protocol primary for C7 and C8; everything else is exploratory, reported with unadjusted intervals, and listed as a documented deviation. Table 2 marks every exploratory system.
 
 **R1.7 Completion: the scorer's AUC limits the conclusion, and the oracle shows an interaction with generation; do not generalise the negative result.**
 
-Section 4.7 now states the interaction explicitly. An oracle that adds exactly the missed condition chunks raises condition coverage from 72.7% to 89.1%, yet condition recall rises only from 13.0% to 18.8% for Qwen2.5-7B and from 7.1% to 11.2% for Llama-3.1-8B, and not at all for Nemotron-3-Ultra and Gemma-4-31B: completion's ceiling is set by generation. The section also explains why the scorer is weak (see R2.12). Under the clean protocol, which is now primary, completion changes F1 with conditions against the top 8 by −0.7 points and +1.6 points for the local generators and by +0.9 points (95% CI −3.4 to +5.0; p = 0.682), −3.5 points (95% CI −6.9 to −1.3; p = 0.006) and −0.3 points (95% CI −3.0 to +1.4; p = 0.781) for the hosted ones; for Gemma-4-31B completion lowers the score, with an unadjusted interval that excludes zero. The negative result is worded throughout as specific to this scorer, these generators and this corpus, not as evidence against qualifier-aware retrieval in general, and scenario-conditioned, multi-chunk scoring and listwise selection are named as the better designs.
+Section 4.7 now states the interaction explicitly. An oracle that adds exactly the missed condition chunks raises condition coverage from 72.7% to 89.1%, yet condition recall rises only from 13.0% to 18.8% for Qwen2.5-7B and from 7.1% to 11.2% for Llama-3.1-8B, and not at all for Nemotron-3-Ultra and Gemma-4-31B: completion's ceiling is set by generation. The section also explains why the scorer is weak (see R2.12). Under the clean protocol, which is now primary, completion changes F1 with conditions against the top 8 by −0.7 points and +1.6 points for the local generators and by +0.9 points (95% CI −3.4 to +5.0; p = 0.682), −3.5 points (95% CI −6.9 to −1.3; p = 0.006) and −0.3 points (95% CI −3.0 to +1.4; p = 0.781) for the hosted ones; for Gemma-4-31B completion lowers the score, with an unadjusted interval that excludes zero. The negative result is worded throughout as specific to this scorer, these generators and this corpus, not as evidence against qualifier-aware retrieval in general, and scenario-conditioned, multi-chunk scoring and listwise selection are named as promising directions for further study.
 
 **R1.8 The transfer corpus is small and author-labelled; use independent annotation with agreement statistics.**
 
@@ -85,22 +85,21 @@ A human validation was added (Section 3.7, Section 4.6):
 - **Sample:** 151 pairs, each a missed gold condition and the closest condition the same generator stated for that question, drawn from the gold-context outputs of all five generators and stratified by the automatic proxies' scores.
 - **Annotation:** three annotators from the study's field, none of them an author or otherwise involved in the study, labelled every pair independently, blind to generator and stratum, following a written guide: the same requirement; the same requirement with narrower or broader scope; a different requirement; not a requirement.
 - **Agreement:** all three gave the same label to 66.9% of the pairs (Fleiss' κ 0.57, moderate; Cohen's κ between any two 0.55 to 0.59), and agreed more on the decision that matters, same requirement or not (κ 0.63).
-- **Effect on the metric:** pairs a majority judged the same requirement, re-weighted to each generator's missed conditions, add at most 0.3 points of condition recall, and 1.3 if one annotator's judgement suffices.
+- **Effect on the metric:** pairs a majority judged the same requirement, re-weighted to each generator's missed conditions, add an estimated 0.3 points of condition recall at most, and 1.3 if one annotator's judgement suffices; exact binomial limits per stratum give 95% upper bounds of 2.7 and 4.3 points.
 - **Error types:** of the labels all three gave alike, 73.3% were a different requirement, 13.9% not a requirement, 8.9% the same requirement with different scope and 4.0% the same requirement. For 68.2% of the missed gold conditions the generator stated no other condition at all.
 - **Proxies:** the mutual-entailment proxy has precision 50.0% and recall 80.0% against the majority label.
 
-Exact matching therefore understates condition recall by at most 1.3 points: the missed conditions are omitted, not paraphrased. Section 4.6 adds the error-type breakdown of the generation loss (Table 7: conditions stated, cited only as evidence, or not cited).
+On this sample, exact matching thus understates condition recall by an estimated 1.3 points under the most lenient rule, and by under 4.3 at 95% confidence: the missed conditions are mostly omitted, not paraphrased. Section 4.6 adds the error-type breakdown of the generation loss (Table 7: conditions stated, cited only as evidence, or not cited).
 
 **R1.10 Give practical recommendations for deployment.**
 
-A new subsection, Implications for pipeline design (Section 4.11), gives six recommendations, each bounded by the evidence:
+A new subsection, Implications for pipeline design (Section 4.11), gives five recommendations, each bounded by the evidence:
 
 1. Chunk by structure, but compare chunkers at equal size.
 2. Test evidence reducers on conditional data, and do not let contradiction between passages of one authoritative source trigger removal (an exception contradicts its rule in up to 11.3% of condition–answer pairs).
 3. Separate extraction from the applicability judgement, and test the judgement.
 4. Do not rely on a structural flag for missing caveats: flagging an answer when the chunk after the top-ranked one is missing catches 65.5% of contexts that lack a condition chunk but fires on 44.2% of unconditional questions.
-5. Show the source section with eligibility answers, so readers can check omitted conditions.
-6. Report F1 with conditions separately for conditional and unconditional questions, with condition precision and recall.
+5. Report F1 with conditions separately for conditional and unconditional questions, with condition precision and recall.
 
 **R1.11 Reproducibility: document settings, and make the clean threshold protocol the primary analysis.**
 
@@ -148,7 +147,7 @@ Section 3.7 defines condition precision and recall beside the official metric, a
 
 **R2.9 Human annotation of false negatives.**
 
-See R1.9: a stratified sample of 151 pairs was labelled independently by three annotators who are not authors, with Fleiss' κ 0.57 (0.63 for same requirement or not), and the human-credited matches, re-weighted to each generator's missed conditions, add at most 1.3 points of condition recall.
+See R1.9: a stratified sample of 151 pairs was labelled independently by three annotators who are not authors, with Fleiss' κ 0.57 (0.63 for same requirement or not), and the human-credited matches, re-weighted to each generator's missed conditions, add an estimated 1.3 points of condition recall at most under the most lenient rule (95% upper bound 4.3).
 
 **R2.10 Separate quantisation from model family, and report provider variance.**
 
@@ -169,7 +168,7 @@ The text states that the hosted comparisons test direction only and that smaller
 
 Section 4.7 now tests the explanations directly, by scoring the same 160 questions' candidates with the untrained reranker under different inputs:
 
-1. Positives are rare among the candidates (201 against 17,674), too rare to learn qualification from.
+1. Positives are rare among the candidates (201 against 17,674), which may make qualification hard to learn; this role is not isolated.
 2. Condition chunks share page, topic and vocabulary with the anchor: adding the anchor to the question and scenario lowers the AUC from 0.78 to 0.63, because the comparison then rewards similarity to the answer rather than qualification of it.
 3. Multi-chunk input helps: reading each candidate with its neighbouring chunks ranks best within a question, placing 61.7% of condition chunks among the 3 highest-scored candidates, against 47.8% for the trained scorer.
 

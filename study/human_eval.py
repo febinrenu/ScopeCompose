@@ -325,8 +325,24 @@ def analyse_labels(key: dict, labs: dict[str, dict[str, str]]) -> dict:
             row[f"{crit}_recall"] = exact + credited / c["gold"]
             row[f"{crit}_fn_share"] = credited / c["missed"] if c["missed"] else 0.0
         per_model[m] = row
+    # A 95% upper bound on the credited recall: each stratum's exact (Clopper-Pearson) one-sided limit at
+    # 1 - 0.05/len(STRATA), plugged in together, so all strata hold at once with probability at least 0.95
+    # (Bonferroni) and with them the bound. Valid with zero credited pairs in a stratum, unlike a bootstrap.
+    from scipy.stats import beta
+
+    level = 1 - 0.05 / len(STRATA)
+    for crit in crits:
+        hi = {}
+        for s in STRATA:
+            ids = [i for i in every if items[i]["stratum"] == s]
+            k, n = sum(verdict[i][crit] for i in ids), len(ids)
+            hi[s] = 1.0 if not n or k == n else float(beta.ppf(level, k + 1, n - k))
+        for m, c in key["counts"].items():
+            pop = key["population_by_model"].get(m, {})
+            per_model[m][f"{crit}_added_hi"] = sum(pop.get(s, 0) * hi[s] for s in STRATA) / c["gold"]
     out["per_model"] = per_model
     for crit in crits:
+        out[f"{crit}_added_hi_max"] = max(r[f"{crit}_added_hi"] for r in per_model.values())
         out[f"{crit}_added_max"] = max(r[f"{crit}_added"] for r in per_model.values())
         out[f"{crit}_recall_max"] = max(r[f"{crit}_recall"] for r in per_model.values())
         out[f"{crit}_fn_share_max"] = max(r[f"{crit}_fn_share"] for r in per_model.values())
