@@ -1066,11 +1066,14 @@ def other_domains() -> dict:
         out["separated_min"], out["separated_max"] = min(seps), max(seps)
     path = ARTIFACTS / "domains" / "transfer_summary.json"
     if path.exists():
+        from study.domains.transfer import AGREEMENT_STAT
+
         rec = json.loads(path.read_text(encoding="utf-8"))
         for ds in ("dnli", "sharc", "microtext", "conflicts"):
             if ds in rec:
                 for m in ("trained", "reranker"):
                     rec[ds][m].pop("groups", None)
+                rec[ds]["agreement_stat"] = AGREEMENT_STAT[ds]
         out["transfer"] = rec
     if not present and "transfer" not in out:
         raise FileNotFoundError("no other-collection measurements yet")

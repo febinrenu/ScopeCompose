@@ -102,7 +102,7 @@ def _runs(par, text: str) -> None:
 
 def to_docx(md: str, path: Path) -> None:
     from docx import Document
-    from docx.shared import Pt
+    from docx.shared import Cm, Pt
 
     doc = Document()
     st = doc.styles["Normal"]
@@ -139,7 +139,13 @@ def to_docx(md: str, path: Path) -> None:
         elif re.match(r"\s*- ", ln):
             _runs(doc.add_paragraph(style="List Bullet"), re.sub(r"^\s*- ", "", ln))
         elif re.match(r"\s*\d+\. ", ln):
-            _runs(doc.add_paragraph(style="List Number"), re.sub(r"^\s*\d+\. ", "", ln))
+            # literal numbers with a hanging indent: Word's "List Number" style continues one
+            # numbering across the whole letter, so each response's list would not restart at 1
+            num, text = re.match(r"\s*(\d+)\. (.*)", ln).groups()
+            par = doc.add_paragraph()
+            par.paragraph_format.left_indent, par.paragraph_format.first_line_indent = Cm(0.9), Cm(-0.6)
+            par.add_run(f"{num}.\t")
+            _runs(par, text)
         elif ln.strip():
             _runs(doc.add_paragraph(), ln.strip())
         i += 1

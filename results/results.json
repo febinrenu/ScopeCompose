@@ -14285,6 +14285,11 @@
   "transfer": {
    "conflicts": {
     "agreement": "No inter-annotator agreement statistic is reported. Each instance 'was annotated by two independent annotators with linguistic expertise, followed by a reconciliation phase to resolve discrepancies and a review step performed by a third expert annotator' (Cattan et al. 2025, arXiv:2506.08500v2, section 3 'Annotation Process', p. 5). Label counts (Table 2, p. 5): no conflict 161, complementary information 115, conflicting opinions 115, outdated information 62, misinformation 5 (458 queries).",
+    "agreement_stat": {
+     "high": null,
+     "low": null,
+     "statistic": null
+    },
     "n": 6798,
     "reranker": {
      "auc": 0.48721382479826336,
@@ -14317,6 +14322,11 @@
    },
    "dnli": {
     "agreement": "Krippendorff's alpha = 0.62 (SNLI), 0.67 (ATOMIC), 0.69 (Social Norms): three crowd workers rated each collected update on a 5-point scale from 'weakens a lot' to 'strengthens a lot' (Rudinger et al., Findings of EMNLP 2020, section 5.3 'Validation', p. 4665). The same page (Figure 2) reports that validators assigned the intended type to 77.2/69.0/84.6% of weakeners and 89.7/87.4/90.1% of strengtheners (SNLI/ATOMIC/SOCIAL).",
+    "agreement_stat": {
+     "high": 0.69,
+     "low": 0.62,
+     "statistic": "Krippendorff's alpha"
+    },
     "n": 15398,
     "reranker": {
      "auc": 0.4380362844880079,
@@ -14343,6 +14353,11 @@
    },
    "microtext": {
     "agreement": "Fleiss' kappa = 0.83 on the full label set (role, function incl. support/rebut/undercut, attachment), 0.95 for supporting vs attacking, perfect agreement for proponent vs opponent: three expert annotators (two guideline authors, one postdoc) on 23 microtexts (Peldszus 2014, ArgMining workshop at ACL, section 3 'Reliability of annotation', p. 90; restated in Peldszus & Stede 2016, ECA proceedings, section 4). The full corpus was then annotated by one expert annotator, checked, with controversial instances reconciled by two or more experts (Peldszus & Stede, section 4); annotation was done on the German originals and carried to the professional English translation, which preserves segmentation and order. No per-category kappa for undercut is reported.",
+    "agreement_stat": {
+     "high": 0.83,
+     "low": 0.83,
+     "statistic": "Fleiss' kappa"
+    },
     "n": 464,
     "reranker": {
      "auc": 0.57037109375,
@@ -14375,6 +14390,11 @@
    },
    "sharc": {
     "agreement": "Dialog construction: 'a three-way annotator agreement at a Fleiss' Kappa level of 0.71' (Saeidi et al., EMNLP 2018, section 1, p. 2088). On 200 rule texts annotated by three workers each, deciding YES / NO / follow-up question: 72.3% three-way answer agreement, Cohen's kappa 0.82 (two of three annotators, 100 random draws averaged), BLEU-1..4 between annotators' follow-up questions 0.71/0.63/0.58/0.58 (section 4.1, p. 2091). No agreement is reported for which rule-text unit a follow-up question asks about; the unit alignment here is this module's own rule.",
+    "agreement_stat": {
+     "high": 0.71,
+     "low": 0.71,
+     "statistic": "Fleiss' kappa"
+    },
     "n": 800,
     "reranker": {
      "auc": 0.5618015906341854,
@@ -14640,74 +14660,74 @@
   "truncated": 3
  },
  "power": {
-  "eval_c2_max": 4.717733856315333,
-  "eval_c2_min": 4.2693686886105535,
-  "eval_completion_vs_top8_max": 2.0845898078193414,
-  "eval_completion_vs_top8_min": 1.6654767703715458,
-  "eval_gold_vs_top8_max": 3.2950526685556896,
-  "eval_gold_vs_top8_min": 2.764467321556994,
+  "eval_c2_max": 4.717733856315335,
+  "eval_c2_min": 4.26936868861055,
+  "eval_completion_vs_top8_max": 2.0845898078193423,
+  "eval_completion_vs_top8_min": 1.665476770371546,
+  "eval_gold_vs_top8_max": 3.295052668555691,
+  "eval_gold_vs_top8_min": 2.7644673215569937,
   "eval_llama8b": {
    "c2": {
-    "mde": 4.717733856315333,
+    "mde": 4.717733856315335,
     "n": 216,
-    "se": 1.684904948684048
+    "se": 1.6849049486840482
    },
    "completion_vs_top8": {
-    "mde": 2.0845898078193414,
+    "mde": 2.0845898078193423,
     "n": 560,
-    "se": 0.7444963599354792
+    "se": 0.7444963599354794
    },
    "gold_vs_top8": {
-    "mde": 3.2950526685556896,
+    "mde": 3.295052668555691,
     "n": 560,
-    "se": 1.1768045244841752
+    "se": 1.1768045244841756
    }
   },
   "eval_qwen7b": {
    "c2": {
-    "mde": 4.2693686886105535,
+    "mde": 4.26936868861055,
     "n": 216,
-    "se": 1.5247745316466264
+    "se": 1.5247745316466252
    },
    "completion_vs_top8": {
-    "mde": 1.6654767703715458,
+    "mde": 1.665476770371546,
     "n": 560,
     "se": 0.5948131322755522
    },
    "gold_vs_top8": {
-    "mde": 2.764467321556994,
+    "mde": 2.7644673215569937,
     "n": 560,
-    "se": 0.9873097576989266
+    "se": 0.9873097576989265
    }
   },
-  "hosted_c2_max": 10.394429727075115,
-  "hosted_c2_min": 10.110371693768395,
+  "hosted_c2_max": 10.394429727075119,
+  "hosted_c2_min": 10.11037169376839,
   "hosted_completion_vs_top8_max": 4.444948668600215,
   "hosted_completion_vs_top8_min": 3.499418105145201,
   "hosted_gemma31b": {
    "c2": {
-    "mde": 10.110371693768395,
+    "mde": 10.11037169376839,
     "n": 61,
-    "se": 3.610847033488712
+    "se": 3.6108470334887106
    },
    "completion_vs_top8": {
-    "mde": 3.499703038233376,
+    "mde": 3.4997030382333696,
     "n": 150,
-    "se": 1.2498939422262059
+    "se": 1.2498939422262034
    },
    "gold_vs_top8": {
-    "mde": 6.8822187856563914,
+    "mde": 6.882218785656388,
     "n": 150,
-    "se": 2.457935280591568
+    "se": 2.4579352805915673
    }
   },
-  "hosted_gold_vs_top8_max": 6.8822187856563914,
+  "hosted_gold_vs_top8_max": 6.882218785656388,
   "hosted_gold_vs_top8_min": 6.024789926987988,
   "hosted_nemotron": {
    "c2": {
-    "mde": 10.264076337582836,
+    "mde": 10.264076337582834,
     "n": 61,
-    "se": 3.6657415491367273
+    "se": 3.6657415491367265
    },
    "completion_vs_top8": {
     "mde": 3.499418105145201,
@@ -14715,16 +14735,16 @@
     "se": 1.2497921804090004
    },
    "gold_vs_top8": {
-    "mde": 6.662131352222084,
+    "mde": 6.662131352222085,
     "n": 150,
-    "se": 2.3793326257936016
+    "se": 2.379332625793602
    }
   },
   "hosted_oss20b": {
    "c2": {
-    "mde": 10.394429727075115,
+    "mde": 10.394429727075119,
     "n": 61,
-    "se": 3.7122963310982553
+    "se": 3.7122963310982566
    },
    "completion_vs_top8": {
     "mde": 4.444948668600215,

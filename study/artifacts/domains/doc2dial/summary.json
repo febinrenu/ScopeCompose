@@ -1,0 +1,207 @@
+{
+ "collection": "doc2dial",
+ "domain": "U.S. government service pages (doc2dial: dmv, ssa, studentaid, va)",
+ "counts": {
+  "docs": 488,
+  "elements": 35659,
+  "questions": 19460,
+  "conditional": 7443,
+  "unconditional": 12017,
+  "with_condition_only": 7441
+ },
+ "notes": {
+  "source": "https://doc2dial.github.io/file/doc2dial_v1.0.1.zip",
+  "zip_sha256": "94499fa5259f69018d2458cb948552e7a05f424711a95a562bb9e816a515dc23",
+  "splits": [
+   "train",
+   "validation"
+  ],
+  "dialogues": 4135,
+  "dropped_heading_precondition_refs": 8719,
+  "dropped_heading_solution_refs": 9,
+  "agent_turns_without_answer_element": 9,
+  "agent_turns_without_user_utterance": 0,
+  "condition_elements": 9646,
+  "condition_elements_also_answer": 129,
+  "questions_with_condition_also_answer": 129,
+  "condition_elements_same_section_as_answer": 8278,
+  "by_split": {
+   "train": 16341,
+   "validation": 3119
+  }
+ },
+ "chunking": {
+  "fixed": {
+   "chunks": 3070,
+   "conditional": {
+    "n": 7443,
+    "separated": 0.2642751578664517,
+    "separated_ci": [
+     0.2480916612875409,
+     0.2806990550253095
+    ],
+    "condition_only": 0.21429531103049845,
+    "condition_only_ci": [
+     0.19981324035060105,
+     0.22846526242647297
+    ],
+    "documents": 444
+   },
+   "unconditional": {
+    "n": 12017,
+    "separated": 0.06698843305317467,
+    "separated_ci": [
+     0.058272526016786494,
+     0.07589989097749382
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 451
+   }
+  },
+  "section": {
+   "chunks": 3929,
+   "conditional": {
+    "n": 7443,
+    "separated": 0.2503022974607013,
+    "separated_ci": [
+     0.23450020845518327,
+     0.2655375814277923
+    ],
+    "condition_only": 0.20918984280532044,
+    "condition_only_ci": [
+     0.19491122311239698,
+     0.22340927475673913
+    ],
+    "documents": 444
+   },
+   "unconditional": {
+    "n": 12017,
+    "separated": 0.05092785220937006,
+    "separated_ci": [
+     0.04406127272125938,
+     0.05797276191440285
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 451
+   }
+  },
+  "rulex": {
+   "chunks": 3244,
+   "conditional": {
+    "n": 7443,
+    "separated": 0.2974607013301088,
+    "separated_ci": [
+     0.2803697503118174,
+     0.31663992537784147
+    ],
+    "condition_only": 0.24895875319091765,
+    "condition_only_ci": [
+     0.23336256064114425,
+     0.26591817056854083
+    ],
+    "documents": 444
+   },
+   "unconditional": {
+    "n": 12017,
+    "separated": 0.07339602230173921,
+    "separated_ci": [
+     0.06405803228338829,
+     0.08424330144773438
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 451
+   }
+  },
+  "mean_words": 131.67817589576546
+ },
+ "retrieval": {
+  "k": 8,
+  "conditional": {
+   "n": 7443,
+   "condition_chunks": 0.549285682296565,
+   "answer_chunks": 0.5437323659814591,
+   "condition_minus_answer": 0.005553316315105916,
+   "condition_minus_answer_ci": [
+    -0.0006606201010531381,
+    0.011625127935984478
+   ],
+   "condition_only_chunks": 0.5109717868338558,
+   "condition_only_chunks_ci": [
+    0.47939381982600465,
+    0.541394265682274
+   ],
+   "condition_coverage": 0.5493886873572484,
+   "answer_coverage": 0.5443817457118546
+  },
+  "unconditional": {
+   "n": 12017,
+   "condition_chunks": null,
+   "answer_chunks": 0.5815511358908213,
+   "condition_minus_answer": null,
+   "condition_minus_answer_ci": [
+    NaN,
+    NaN
+   ],
+   "condition_only_chunks": null,
+   "condition_only_chunks_ci": [
+    NaN,
+    NaN
+   ],
+   "condition_coverage": null,
+   "answer_coverage": 0.5817730437435855
+  }
+ },
+ "reduction": {
+  "rerank3": {
+   "condition_dropped": 0.17779783393501805,
+   "answer_dropped": 0.18181818181818182,
+   "condition_minus_answer": 0.0,
+   "condition_minus_answer_ci": [
+    -0.01759716608349421,
+    0.01834243917981782
+   ],
+   "changed": 1.0,
+   "n_condition": 554,
+   "n_answer": 528,
+   "n_both": 510
+  },
+  "nli": {
+   "condition_dropped": 0.0740072202166065,
+   "answer_dropped": 0.06628787878787878,
+   "condition_minus_answer": 0.0029411764705882353,
+   "condition_minus_answer_ci": [
+    -0.009341246713756295,
+    0.015937848605577686
+   ],
+   "changed": 0.54,
+   "n_condition": 554,
+   "n_answer": 528,
+   "n_both": 510
+  },
+  "crs": {
+   "condition_dropped": 0.18501805054151624,
+   "answer_dropped": 0.17613636363636365,
+   "condition_minus_answer": 0.0058823529411764705,
+   "condition_minus_answer_ci": [
+    -0.006206634698408782,
+    0.018219012021416302
+   ],
+   "changed": 0.535,
+   "n_condition": 554,
+   "n_answer": 528,
+   "n_both": 510
+  }
+ }
+}

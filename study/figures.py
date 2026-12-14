@@ -155,7 +155,7 @@ def fig_pipeline(r: dict) -> None:
     n_cond = r["dataset"]["eval_conditional"]
     pc = lambda x: f"{100 * x:.1f}%"  # noqa: E731
     # One population per box: the generation box gives the two primary generators on the evaluation set,
-    # the same questions as the other three boxes (larger generators: Table 8, other prompts: Table 4).
+    # the same questions as the other three boxes (larger generators: Table 9, other prompts: Table 4).
     gen = [("Qwen2.5-7B", pc(e2e["qwen7b"]["gold"]["conditional"]["cond_recall"])),
            ("Llama-3.1-8B", pc(e2e["llama8b"]["gold"]["conditional"]["cond_recall"]))]
     stages = [

@@ -71,6 +71,10 @@ study/artifacts/*
 !study/artifacts/qualifier/
 study/artifacts/qualifier/*
 !study/artifacts/qualifier/*.json
+# other collections and scorer transfer: rankings, stage summaries, generation samples and
+# transfer scores are committed; their embeddings are regenerable
+!study/artifacts/domains/
+study/artifacts/domains/*/embeddings/
 
 # Model outputs per cell (large; results.json and tables are committed instead)
 

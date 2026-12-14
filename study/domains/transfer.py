@@ -249,6 +249,15 @@ AGREEMENT: dict[str, str] = {
     ),
 }
 
+#: the headline statistic of ``AGREEMENT`` in structured form, for the paper's transfer table
+#: (low == high when one value is published; None when no statistic is reported)
+AGREEMENT_STAT: dict[str, dict] = {
+    "dnli": {"statistic": "Krippendorff's alpha", "low": 0.62, "high": 0.69},
+    "sharc": {"statistic": "Fleiss' kappa", "low": 0.71, "high": 0.71},
+    "microtext": {"statistic": "Fleiss' kappa", "low": 0.83, "high": 0.83},
+    "conflicts": {"statistic": None, "low": None, "high": None},
+}
+
 SOCIAL_SITUATION_AS_QUERY = False
 SHARC_SPLITS = ("dev", "test")
 SHARC_MIN_RECALL = 0.5

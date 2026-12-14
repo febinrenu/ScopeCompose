@@ -18,9 +18,9 @@ is the set of \emph{condition-only chunks}: chunks that carry a condition and no
 A condition can be lost at four stages (Figure~1): (i) \textbf{chunking} places it in a chunk apart from the answer; (ii) \textbf{retrieval} ranks that chunk below the cut-off $k$; (iii) \textbf{evidence reduction}, by a reranker, relevance grader, contradiction filter or conflict resolver, removes it after retrieval; (iv) in \textbf{generation} the condition is in the context and the model does not state it, or states one that does not apply. The first three stages are measured against the human annotation with no language model; generation is measured with the gold chunks in context, so that nothing upstream is missing. Each share has its own denominator, and in multi-answer questions a lost chunk can affect several answers (Section~\ref{sec:endtoend} reports both kinds separately), so the shares rank the measured deficits but are not additive: \emph{attribution} here means stage-wise diagnosis through controlled comparisons, not a causal decomposition of the end-to-end error.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=1.0\textwidth]{pipeline.pdf}
+\includegraphics[width=0.92\textwidth]{pipeline.pdf}
 \vspace{2pt}\\
-\textbf{Figure 1.} The four stages at which a condition can be lost, with the headline measurement and its denominator at each stage.
+\textbf{Figure 1.} Stage-wise condition loss and measurement denominators.
 \end{figure}
 
 \subsection{Testbed: ConditionalQA as chunked open retrieval}

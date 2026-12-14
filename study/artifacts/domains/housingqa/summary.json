@@ -1,0 +1,1654 @@
+{
+ "collection": "housingqa",
+ "domain": "U.S. state housing statutes",
+ "counts": {
+  "docs": 21651,
+  "elements": 212896,
+  "questions": 6538,
+  "conditional": 1290,
+  "unconditional": 5248,
+  "with_condition_only": 832
+ },
+ "notes": {
+  "source": "huggingface reglab/housing_qa@761550cc974fa1d9141ffd39014db89efa2a7230 (CC-BY-SA-4.0)",
+  "rules": "see the module docstring of study.domains.housingqa (rules 1-7)",
+  "counts": {
+   "questions_in_file": 6853,
+   "excluded_state": 108,
+   "excluded_no_gold_statute": 0,
+   "excluded_no_gold_located": 17,
+   "excluded_caveat_unmatched": 190,
+   "kept": 6538
+  },
+  "caveat_questions_with_located_gold": 1480,
+  "caveat_questions_matched": 1290,
+  "caveat_unmatched_reasons": {
+   "caveat: no citation parsed": 155,
+   "caveat: no citation matched": 35
+  },
+  "caveat_unmatched_why": {
+   "no statute citation in caveat": 155,
+   "unmatched: section only, several elements, no gold": 23,
+   "unmatched: subsection not found": 12
+  },
+  "caveat_unmatched_questions": [
+   {
+    "idx": 3859,
+    "state": "Alaska",
+    "caveat": "See the caution note in question 12.2 for instances where the amount of notice is not specified.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3861,
+    "state": "Arizona",
+    "caveat": "See the caution note for question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3862,
+    "state": "Arkansas",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 936,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 937,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 938,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 939,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 940,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 941,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 942,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 943,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 944,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 945,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 946,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 947,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 948,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 949,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 950,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 951,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 952,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 953,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 954,
+    "state": "Connecticut",
+    "caveat": "During the COVID-19 pandemic, evictions were limited to only certain causes. Executive Order 9T(1)(a).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3561,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3562,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3563,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3564,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3565,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3566,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3567,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3568,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3569,
+    "state": "Connecticut",
+    "caveat": "Additional notice content requirements were imposed during the COVID-19 pandemic. Executive Order 9T(1)(b)-(e).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3865,
+    "state": "Connecticut",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3866,
+    "state": "Delaware",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 172,
+    "state": "District of Columbia",
+    "caveat": "No minimum is specified pursuant to the non-COVID related law that is effective after the COVID-related provisions expire.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3588,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3589,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3590,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3591,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3592,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3593,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3594,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3595,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3596,
+    "state": "Florida",
+    "caveat": "For evictions for nonpayment of rent, the amount owed must be specified in the notice. Fla. Stat. \u00a7 83.625.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 83.625"
+    ]
+   },
+   {
+    "idx": 3869,
+    "state": "Georgia",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not specified.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 175,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 363,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 364,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1050,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1051,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1052,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1053,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1054,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1055,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1056,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1057,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1058,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1059,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1060,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1061,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1062,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1063,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1064,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1065,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1066,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1067,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1068,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3871,
+    "state": "Hawaii",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4082,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4083,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4084,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4085,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4086,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4087,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4088,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4089,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4090,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4091,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4092,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4093,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 4094,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8918,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8919,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8920,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8921,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8922,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8923,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8924,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 8925,
+    "state": "Hawaii",
+    "caveat": "During the COVID-19 pandemic, certain eviction actions are suspended until February 14, 2021. Seventeenth Proclamation related to the COVID-19 emergency.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3872,
+    "state": "Idaho",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required or specified.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1088,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1089,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1090,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1091,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1092,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1093,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1094,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1095,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1096,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1097,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1098,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1099,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1100,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1101,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1102,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1103,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1104,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1105,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1106,
+    "state": "Illinois",
+    "caveat": "Executive Order 2020-72 continued an eviction moratorium in Illinois.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3874,
+    "state": "Indiana",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3879,
+    "state": "Maine",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1221,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1222,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1223,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1224,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1225,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1226,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1227,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1228,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1229,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1230,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1231,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1232,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1233,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1234,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1235,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1236,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1237,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1238,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1239,
+    "state": "Maryland",
+    "caveat": "During the COVID-19 emergency, a landlord cannot evict a tenant for nonpayment or breach if the tenant has suffered a substantial loss of income. Additionally, a landlord cannot evict a tenant because they have been diagnosed with COVID-19. Executive Order Number 20-12-17-02(V).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3884,
+    "state": "Mississippi",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3885,
+    "state": "Missouri",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 2110,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2111,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2112,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2113,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2114,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2115,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2116,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2117,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 2118,
+    "state": "New Hampshire",
+    "caveat": "A landlord need not accept a cure for nonpayment more than 3 times within a 12-month period. N.H. Rev. Stat. \u00a7 540:9.",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 540:9"
+    ]
+   },
+   {
+    "idx": 3463,
+    "state": "New Jersey",
+    "caveat": "New Jersey law specifically permits executive orders that prohibit initiation of eviction or foreclosure proceedings during public health emergencies. N.J. Stat 2A:18-59.3. All enforcement of eviction judgments is stayed, unless the court determines that enforcement is necessary in the interest of justice. N.J. Executive Order 106, N.J. Executive Order 210",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 2a:18-59.3"
+    ]
+   },
+   {
+    "idx": 3464,
+    "state": "New Jersey",
+    "caveat": "New Jersey law specifically permits executive orders that prohibit initiation of eviction or foreclosure proceedings during public health emergencies. N.J. Stat 2A:18-59.3. All enforcement of eviction judgments is stayed, unless the court determines that enforcement is necessary in the interest of justice. N.J. Executive Order 106, N.J. Executive Order 210",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 2a:18-59.3"
+    ]
+   },
+   {
+    "idx": 3465,
+    "state": "New Jersey",
+    "caveat": "New Jersey law specifically permits executive orders that prohibit initiation of eviction or foreclosure proceedings during public health emergencies. N.J. Stat 2A:18-59.3. All enforcement of eviction judgments is stayed, unless the court determines that enforcement is necessary in the interest of justice. N.J. Executive Order 106, N.J. Executive Order 210",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 2a:18-59.3"
+    ]
+   },
+   {
+    "idx": 3466,
+    "state": "New Jersey",
+    "caveat": "New Jersey law specifically permits executive orders that prohibit initiation of eviction or foreclosure proceedings during public health emergencies. N.J. Stat 2A:18-59.3. All enforcement of eviction judgments is stayed, unless the court determines that enforcement is necessary in the interest of justice. N.J. Executive Order 106, N.J. Executive Order 210",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 2a:18-59.3"
+    ]
+   },
+   {
+    "idx": 3467,
+    "state": "New Jersey",
+    "caveat": "New Jersey law specifically permits executive orders that prohibit initiation of eviction or foreclosure proceedings during public health emergencies. N.J. Stat 2A:18-59.3. All enforcement of eviction judgments is stayed, unless the court determines that enforcement is necessary in the interest of justice. N.J. Executive Order 106, N.J. Executive Order 210",
+    "why": "unmatched: section only, several elements, no gold",
+    "citations": [
+     "[] 2a:18-59.3"
+    ]
+   },
+   {
+    "idx": 3890,
+    "state": "New Jersey",
+    "caveat": "See caution note for question 12.1 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3892,
+    "state": "New York",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not specified.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3893,
+    "state": "North Carolina",
+    "caveat": "See the caution note in question 12.2 for instances where the notice period is not specified.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 6564,
+    "state": "North Carolina",
+    "caveat": "During the pandemic, if a tenant files a CDC Declaration (describing their financial circumstances in light of the COVID-19 pandemic and showing they are eligible for relief) in response to an eviction based on nonpayment of rent, the landlord is not entitled to the writ, but may respond to the declaration and the court may determine whether the eviction should proceed. Executive Order No. 171(2)(E), extended by Executive Order No. 184(1).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 6565,
+    "state": "North Carolina",
+    "caveat": "During the pandemic, if a tenant files a CDC Declaration (describing their financial circumstances in light of the COVID-19 pandemic and showing they are eligible for relief) in response to an eviction based on nonpayment of rent, the landlord is not entitled to the writ, but may respond to the declaration and the court may determine whether the eviction should proceed. Executive Order No. 171(2)(E), extended by Executive Order No. 184(1).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 6566,
+    "state": "North Carolina",
+    "caveat": "During the pandemic, if a tenant files a CDC Declaration (describing their financial circumstances in light of the COVID-19 pandemic and showing they are eligible for relief) in response to an eviction based on nonpayment of rent, the landlord is not entitled to the writ, but may respond to the declaration and the court may determine whether the eviction should proceed. Executive Order No. 171(2)(E), extended by Executive Order No. 184(1).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 6567,
+    "state": "North Carolina",
+    "caveat": "During the pandemic, if a tenant files a CDC Declaration (describing their financial circumstances in light of the COVID-19 pandemic and showing they are eligible for relief) in response to an eviction based on nonpayment of rent, the landlord is not entitled to the writ, but may respond to the declaration and the court may determine whether the eviction should proceed. Executive Order No. 171(2)(E), extended by Executive Order No. 184(1).",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3897,
+    "state": "Oklahoma",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3900,
+    "state": "Rhode Island",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3901,
+    "state": "South Carolina",
+    "caveat": "See the caution note in question 12.2 for instances where the amount of notice is not specified.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 154,
+    "state": "Tennessee",
+    "caveat": "Late fees are regulated in counties that have a population of more than 75,000. Tenn. Code \u00a7 66-28-201(d); Tenn. Code \u00a7 66-28-102 (a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-201(d)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 463,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, notice is specifically waived upon the nonpayment of rent by the tenant only if such a waiver is provided for in a written rental agreement. Tenn. Code \u00a7 66-28-201(c); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-201(c)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 464,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, notice is specifically waived upon the nonpayment of rent by the tenant only if such a waiver is provided for in a written rental agreement. Tenn. Code \u00a7 66-28-201(c); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-201(c)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3813,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3814,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3815,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3816,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3817,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3818,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3819,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3820,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3821,
+    "state": "Tennessee",
+    "caveat": "In counties with a population of more than 75,000, the notice for termination based on behavior that threatens the health, safety, or welfare of the life or property of other people must contain the reason for eviction. Tenn. Code \u00a7 66-28-517(b); Tenn. Code \u00a7 66-28-102(a).",
+    "why": "unmatched: subsection not found",
+    "citations": [
+     "[] 66-28-517(b)",
+     "[] 66-28-102(a)"
+    ]
+   },
+   {
+    "idx": 3903,
+    "state": "Tennessee",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3907,
+    "state": "Vermont",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3908,
+    "state": "Virginia",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1791,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1792,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1793,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1794,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1795,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1796,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1797,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1798,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1799,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1800,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1801,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1802,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1803,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1804,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1805,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1806,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1807,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1808,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 1809,
+    "state": "Washington",
+    "caveat": "Due to the COVID-19 pandemic, all landlords are prohibited from evicting tenants except where the eviction is necessary to respond to an immediate and significant risk to the health, safety, or property of others, or where the landlord provides 60 days' notice of their intent to sell the property or personally occupy the property as their primary residence. Proclamation by the Governor 20-19.5.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   },
+   {
+    "idx": 3910,
+    "state": "West Virginia",
+    "caveat": "See the caution note in question 12.2 for instances where notice is not required.",
+    "why": "no statute citation in caveat",
+    "citations": []
+   }
+  ],
+  "caveat_citation_status": {
+   "matched": 1922,
+   "section only, several elements, no gold": 116,
+   "subsection not found": 136,
+   "section not in corpus": 15
+  },
+  "caveat_citation_how": {
+   "section: gold in section": 689,
+   "enumerator search": 429,
+   "gold same subsection": 632,
+   "section only, several elements, no gold": 116,
+   "gold shallower subsection": 52,
+   "enumerator search; gold same subsection": 47,
+   "subsection not found": 136,
+   "enumerator search; gold shallower subsection": 30,
+   "gold deeper subsection": 34,
+   "enumerator search; subsection not found": 9
+  },
+  "gold_entries": {
+   "located (exact)": 14161,
+   "located (pieces)": 728,
+   "located (aligned)": 567,
+   "located (exact), relinked": 1986,
+   "not located": 188,
+   "located (aligned), relinked": 81,
+   "located (pieces), relinked": 43
+  },
+  "excluded_states": {
+   "Puerto Rico": "corpus text is Spanish; questions and gold excerpts are English"
+  },
+  "chapter_level": "path minus the section heading (Illinois: full path; New York: cut before the section number)"
+ },
+ "chunking": {
+  "fixed": {
+   "chunks": 57137,
+   "conditional": {
+    "n": 1290,
+    "separated": 0.8480620155038759,
+    "separated_ci": [
+     0.7841891255994901,
+     0.9051046939183679
+    ],
+    "condition_only": 0.586046511627907,
+    "condition_only_ci": [
+     0.501552706412054,
+     0.6624929529822979
+    ],
+    "documents": 154
+   },
+   "unconditional": {
+    "n": 5248,
+    "separated": 0.6781631097560976,
+    "separated_ci": [
+     0.626998268017194,
+     0.7253495804690959
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 496
+   }
+  },
+  "section": {
+   "chunks": 57137,
+   "conditional": {
+    "n": 1290,
+    "separated": 0.8480620155038759,
+    "separated_ci": [
+     0.7841891255994901,
+     0.9051046939183679
+    ],
+    "condition_only": 0.586046511627907,
+    "condition_only_ci": [
+     0.501552706412054,
+     0.6624929529822979
+    ],
+    "documents": 154
+   },
+   "unconditional": {
+    "n": 5248,
+    "separated": 0.6781631097560976,
+    "separated_ci": [
+     0.626998268017194,
+     0.7253495804690959
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 496
+   }
+  },
+  "rulex": {
+   "chunks": 57287,
+   "conditional": {
+    "n": 1290,
+    "separated": 0.8410852713178295,
+    "separated_ci": [
+     0.7757000045647511,
+     0.8999267657497857
+    ],
+    "condition_only": 0.5906976744186047,
+    "condition_only_ci": [
+     0.5038045226045598,
+     0.6684110913830229
+    ],
+    "documents": 154
+   },
+   "unconditional": {
+    "n": 5248,
+    "separated": 0.6756859756097561,
+    "separated_ci": [
+     0.6249336498555458,
+     0.7228157900638297
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 496
+   }
+  },
+  "mean_words": 107.89715945884453
+ },
+ "retrieval": {
+  "k": 8,
+  "conditional": {
+   "n": 1290,
+   "condition_chunks": 0.2976938065447857,
+   "answer_chunks": 0.30504888148707,
+   "condition_minus_answer": -0.007355074942284243,
+   "condition_minus_answer_ci": [
+    -0.05024507310203302,
+    0.030853677704421573
+   ],
+   "condition_only_chunks": 0.22458647319758432,
+   "condition_only_chunks_ci": [
+    0.16603576374084209,
+    0.2832229968714155
+   ],
+   "condition_coverage": 0.3015294993710695,
+   "answer_coverage": 0.2985372056254095
+  },
+  "unconditional": {
+   "n": 5248,
+   "condition_chunks": null,
+   "answer_chunks": 0.3106827735695876,
+   "condition_minus_answer": null,
+   "condition_minus_answer_ci": [
+    NaN,
+    NaN
+   ],
+   "condition_only_chunks": null,
+   "condition_only_chunks_ci": [
+    NaN,
+    NaN
+   ],
+   "condition_coverage": null,
+   "answer_coverage": 0.3202442586328303
+  }
+ },
+ "reduction": {
+  "rerank3": {
+   "condition_dropped": 0.4582802547770701,
+   "answer_dropped": 0.4388888888888889,
+   "condition_minus_answer": 0.01620879120879121,
+   "condition_minus_answer_ci": [
+    -0.04322902162814443,
+    0.07115904928404929
+   ],
+   "changed": 1.0,
+   "n_condition": 471,
+   "n_answer": 489,
+   "n_both": 364
+  },
+  "nli": {
+   "condition_dropped": 0.2705944798301486,
+   "answer_dropped": 0.2685071574642127,
+   "condition_minus_answer": -0.00531135531135531,
+   "condition_minus_answer_ci": [
+    -0.04091000836902476,
+    0.030399208247892457
+   ],
+   "changed": 0.932,
+   "n_condition": 471,
+   "n_answer": 489,
+   "n_both": 364
+  },
+  "crs": {
+   "condition_dropped": 0.42356687898089174,
+   "answer_dropped": 0.4287661895023858,
+   "condition_minus_answer": -0.037545787545787544,
+   "condition_minus_answer_ci": [
+    -0.08965248187186962,
+    0.009508215962441295
+   ],
+   "changed": 0.93,
+   "n_condition": 471,
+   "n_answer": 489,
+   "n_both": 364
+  }
+ }
+}

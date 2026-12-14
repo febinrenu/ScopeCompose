@@ -1,0 +1,518 @@
+{
+ "collection": "trialgpt-sigir",
+ "domain": "clinical-trial eligibility",
+ "counts": {
+  "docs": 3405,
+  "elements": 61979,
+  "questions": 56,
+  "conditional": 46,
+  "unconditional": 10,
+  "with_condition_only": 46
+ },
+ "notes": {
+  "source": "TrialGPT criterion annotations (HF ncbi/TrialGPT-Criterion-Annotations) on SIGIR 2016 patients; trial records and qrels from TrialGPT dataset/sigir",
+  "annotation_rows": 1015,
+  "annotated_pairs": 105,
+  "annotated_patients": 53,
+  "annotated_trials": 103,
+  "label_distribution_all_rows": {
+   "not enough information": 293,
+   "included": 150,
+   "not excluded": 484,
+   "not applicable": 55,
+   "not included": 23,
+   "excluded": 10
+  },
+  "match_tiers": {
+   "exact": 892,
+   "contained": 45,
+   "case_punct": 48,
+   "other_section": 1,
+   "span": 16,
+   "near": 3,
+   "no_criterion": 2,
+   "exact_duplicate": 8
+  },
+  "rows_with_criterion_text": 1013,
+  "match_rate_exact": 0.8885,
+  "match_rate_exact_or_whitespace": 0.8885,
+  "match_rate_mapped_to_element": 0.999,
+  "annotated_pairs_not_in_qrels": [
+   "sigir-201426/NCT00373048",
+   "sigir-201426/NCT00497471"
+  ],
+  "near_matches": [
+   {
+    "annotation_id": 299,
+    "trial": "NCT02374814",
+    "type": "exclusion",
+    "label": "not enough information",
+    "text": "Subject is pregnant, or lactifying, or of childbearing potential (to be considered of non-childbearing potential, a female must be post- menopausal for at least 1 year, surgically sterile, or using an effective method of contraception or abstinence from at least 4 weeks prior to the first vaccination and until at least 4 weeks after the last vaccination).",
+    "element": "Subject is pregnant, or lactating, or of childbearing potential (to be considered of non-childbearing potential, a female must be post- menopausal for at least 1 year, surgically sterile, or using an effective method of contraception or abstinence from at least 4 weeks prior to the first vaccination and until at least 4 weeks after the last vaccination).",
+    "ratio": 0.993
+   },
+   {
+    "annotation_id": 744,
+    "trial": "NCT01255670",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "patient speaks and understands Finnish or Swedish",
+    "element": "patient speaks and understands Finnish of Swedish",
+    "ratio": 0.98
+   },
+   {
+    "annotation_id": 873,
+    "trial": "NCT00534066",
+    "type": "inclusion",
+    "label": "included",
+    "text": "age 18 or older",
+    "element": "age18 or older",
+    "ratio": 0.966
+   }
+  ],
+  "span_matches": [
+   {
+    "annotation_id": 243,
+    "trial": "NCT00180739",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "1. Subject with uterine fibroids, who desire pregnancy within 12 months and has the one of the following criteria: Women 20-40 age. Women age < 46 years old who plan to have egg donation. Women above 38 should test for normal ovarian function as judged by endocrinological evaluation. If the couple has failed to conceive for more that 1 year, the woman should test for normal ovarian function as judged by endocrinological evaluation, and the male must have adequate sperm test. Women undergoing fertility treatment or plan to have sperm donation.",
+    "elements": 3,
+    "cover": 0.993
+   },
+   {
+    "annotation_id": 305,
+    "trial": "NCT01745731",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Standard analytical parameters, defined by: Leukocytes \u2265 3000 Neutrophils \u2265 1500 Platelets \u2265 100,000 Aspartate aminotransferase (AST) / Alanine aminotransferase (ALT) \u2264 1.5 standard range institution creatinine \u2264 1.5 mg / dl",
+    "elements": 6,
+    "cover": 0.973
+   },
+   {
+    "annotation_id": 307,
+    "trial": "NCT01745731",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Patient selection should be cautious, covering basically 5 types of liver damage which must be submitted prior to liver volumetry: Metastatic Disease subsidiary right hepatectomy extended to segment IV Metastatic Disease subsidiary right hepatectomy with suspected diseased liver (neoadjuvant chemotherapy) (in cases of doubt may be used liver function test indocyanine green) Bilobar liver metastases with multiple nodules in the right lobe and more than 3 nodules greater than 30 mm in the left hepatic lobe (LHI) will perform lumpectomies the LHI + right portal branch ligation (or postoperative percutaneous embolization) in order to make right hepatectomy 4-6 weeks (two stage surgery) Subsidiary Hepatocarcinoma extended right hepatectomy Liver Injury benign / malignant (Hemangiomas, hydatid cysts or liver tumors / primary bile hepatoblastoma), which by extension threatens the viability of the remaining liver tissue.",
+    "elements": 6,
+    "cover": 0.994
+   },
+   {
+    "annotation_id": 334,
+    "trial": "NCT00557219",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "at least one risk factor for acute renal failure: oliguria < 0.5 ml/kg/hour for over 3 hours despite adequate blood volume and furosemide intravenously",
+    "elements": 2,
+    "cover": 0.987
+   },
+   {
+    "annotation_id": 383,
+    "trial": "NCT00997100",
+    "type": "inclusion",
+    "label": "included",
+    "text": "Present with active SLE disease with at least one of the following symptoms: i) Arthritis - > 2 joints with pain and signs of inflammation (i.e. tenderness, swelling, or effusion) ii) Inflammatory-type skin rash iii) Oral ulcers",
+    "elements": 2,
+    "cover": 0.991
+   },
+   {
+    "annotation_id": 384,
+    "trial": "NCT00997100",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Laboratory values as follows Hemoglobin \u2265 100 g/L Absolute neutrophil count \u2265 1.0 x 109/L Total bilirubin \u2264 1.5 x upper limit of normal (ULN) AST (SGOT) / ALT (SGPT) \u2264 2.5 x ULN",
+    "elements": 5,
+    "cover": 0.977
+   },
+   {
+    "annotation_id": 509,
+    "trial": "NCT01187901",
+    "type": "exclusion",
+    "label": "not excluded",
+    "text": "Patients who have any severe and/or uncontrolled medical conditions or other conditions that could affect their participation in the study as determined by the Principal Investigator such as: Unstable angina pectoris, symptomatic congestive heart failure, myocardial infarction \u2264 6 months prior to first study treatment, serious uncontrolled cardiac arrhythmia Severely impaired lung function Any active (acute or chronic) or uncontrolled infection/ disorders. Nonmalignant medical illnesses that are uncontrolled or whose control may be jeopardized by the treatment with the study therapy Liver disease such as cirrhosis, chronic active hepatitis or chronic persistent hepatitis",
+    "elements": 6,
+    "cover": 0.99
+   },
+   {
+    "annotation_id": 510,
+    "trial": "NCT01187901",
+    "type": "exclusion",
+    "label": "not enough information",
+    "text": "Screening clinical laboratory values that indicate any of the following: anemia thrombocytopenia leucopenia elevations of transaminases greater than 2X ULN elevation of bilirubin > 1.5 X ULN alkaline phosphatase elevation > 1.5 X ULN increased creatinine, urinary protein, or urinary casts outside the clinically normal range.",
+    "elements": 8,
+    "cover": 0.975
+   },
+   {
+    "annotation_id": 628,
+    "trial": "NCT01139632",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Intermediate Risk patients for having significant CAD is de\ufb01ned as: chest pain or dyspnea in the presence of negative stress tests; the absence of chest pain but positive stress tests; the absence of chest pain and of positive stress tests but intermittent arrhythmias",
+    "elements": 4,
+    "cover": 0.978
+   },
+   {
+    "annotation_id": 629,
+    "trial": "NCT01139632",
+    "type": "exclusion",
+    "label": "not enough information",
+    "text": "Acute coronary syndrome presentation: ST segment deviation on ECG and/or Cardiac troponin elevation.",
+    "elements": 3,
+    "cover": 0.97
+   },
+   {
+    "annotation_id": 678,
+    "trial": "NCT02562040",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Diagnosis of mild sleep-disordered breathing (MSDB) defined as meeting all of the following criteria: Caregiver report of habitual snoring that occurs most of the night on at least three nights per week, and has been present for at least three months (on average occurring > 3 nights per week or more half of sleep time)",
+    "elements": 2,
+    "cover": 0.994
+   },
+   {
+    "annotation_id": 687,
+    "trial": "NCT02562040",
+    "type": "exclusion",
+    "label": "not excluded",
+    "text": "Severe chronic health conditions that might hamper participation or confound key variables under study, including but not limited to: Severe cardiopulmonary disorders such as cystic fibrosis, and congenital heart disease. Bleeding disorders Sickle Cell Disease Epilepsy requiring medication Significant cardiac arrhythmia noted on PSG including: non-sustained ventricular tachycardia, atrial fibrillation, second degree atrioventricular block, sustained bradycardia, or sustained tachycardia. Other severe chronic health problems such as diabetes, narcolepsy, and poorly controlled asthma. Known genetic, craniofacial, neurological or psychiatric conditions likely to affect the airway, cognition or behavior; Current use of psychotropic medication (other than medications for attention deficit hyperactivity disorder, hypnotics, antihypertensives, hypoglycemic agents including insulin, anticonvulsants, anticoagulants, or growth hormone. Diagnosis of autism spectrum disorder. Intellectual deficit or assigned to a self-contained classroom for all academic subjects. History of severe developmental disability or Adaptive Behavior Assessment System (ABAS-3) score \u226460.",
+    "elements": 12,
+    "cover": 0.984
+   },
+   {
+    "annotation_id": 732,
+    "trial": "NCT02467309",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Probable bacterial meningitis patients: Clinical manifestation (Any person with sudden onset of fever (> 38.5 \u00b0C rectal or 38.0 \u00b0C axillary) and one of the following signs: neck stiffness, altered consciousness or other meningeal sign) with cerebrospinal fluid examination showing at least one of the following: A. turbid appearance; B.leukocytosis (> 100 cells/mm3); C.leukocytosis (10-100 cells/ mm3) AND either an elevated protein (> 100 mg/dl) or decreased glucose (< 40 mg/dl)",
+    "elements": 2,
+    "cover": 0.996
+   },
+   {
+    "annotation_id": 830,
+    "trial": "NCT00839124",
+    "type": "inclusion",
+    "label": "not enough information",
+    "text": "Normal lung function, defined as (Knudson 1976/1984 predicted set): FVC of > 80 % of that predicted for gender, ethnicity, age and height FEV1 of > 80 % of that predicted for gender, ethnicity, age and height FEV1/FVC ratio of > .75",
+    "elements": 2,
+    "cover": 0.991
+   },
+   {
+    "annotation_id": 992,
+    "trial": "NCT00540072",
+    "type": "inclusion",
+    "label": "included",
+    "text": "Exhibit at least two of the following clinical symptoms of pneumonia on history or physical: Cough, Production of purulent sputum or change in character of sputum, Auscultatory findings on pulmonary examination of rales and/or evidence of pulmonary consolidation (dullness to percussion, bronchial breath sounds, or egophony), Dyspnea or tachypnea, Documented fever, defined as body temperature >38.0 \u00baC (100.4 \u00baF) taken orally; >38.5 \u00baC (101.2 \u00baF) tympanically; or >39.0 \u00baC (102.2 \u00baF) rectally or hypothermia, defined as core body temperature of <35.0 \u00baC (95.0 \u00baF)",
+    "elements": 6,
+    "cover": 0.982
+   },
+   {
+    "annotation_id": 999,
+    "trial": "NCT00540072",
+    "type": "exclusion",
+    "label": "not excluded",
+    "text": "Any of the following pulmonary conditions that may preclude interpretation of study results: Cystic fibrosis Primary lung cancer or another malignancy metastatic to the lungs Known bronchial obstruction or a history of post-obstructive pneumonia Known or suspected active tuberculosis.",
+    "elements": 5,
+    "cover": 0.982
+   }
+  ],
+  "other_section_matches": [
+   {
+    "annotation_id": 155,
+    "trial": "NCT02615912",
+    "type": "inclusion",
+    "label": "included",
+    "text": "Subjects with visible skin disease, tattoos, skin condition, or abnormal skin color"
+   }
+  ],
+  "unmatched": [],
+  "no_criterion_rows": [
+   {
+    "annotation_id": 883,
+    "trial": "NCT02213809",
+    "type": "exclusion",
+    "label": "not excluded",
+    "text": null
+   },
+   {
+    "annotation_id": 886,
+    "trial": "NCT00806091",
+    "type": "exclusion",
+    "label": "not excluded",
+    "text": "none"
+   }
+  ],
+  "pair_outcomes": {
+   "conditional": 46,
+   "ineligible": 26,
+   "unconditional": 10,
+   "no_included": 23
+  },
+  "dropped_ineligible": 26,
+  "dropped_no_included": 23,
+  "dropped_unconditional_incomplete": 0,
+  "dropped_no_answer_element": 0,
+  "dropped_pairs": {
+   "ineligible": [
+    "sigir-201410/NCT02097186",
+    "sigir-201410/NCT02264964",
+    "sigir-201411/NCT01526382",
+    "sigir-201413/NCT00163709",
+    "sigir-201413/NCT02264769",
+    "sigir-201415/NCT00180739",
+    "sigir-201416/NCT02238756",
+    "sigir-201416/NCT02374814",
+    "sigir-201418/NCT01260883",
+    "sigir-20142/NCT00711399",
+    "sigir-20142/NCT02618655",
+    "sigir-201425/NCT00282269",
+    "sigir-201426/NCT00373048",
+    "sigir-201429/NCT00703417",
+    "sigir-20143/NCT02490059",
+    "sigir-20146/NCT00015626",
+    "sigir-20147/NCT01863628",
+    "sigir-20148/NCT01519271",
+    "sigir-20149/NCT02615912",
+    "sigir-201516/NCT00839124",
+    "sigir-201519/NCT00806091",
+    "sigir-20152/NCT00034437",
+    "sigir-201521/NCT01959048",
+    "sigir-201522/NCT02534727",
+    "sigir-201523/NCT02334514",
+    "sigir-20156/NCT02375451"
+   ],
+   "no_included": [
+    "sigir-201412/NCT00271427",
+    "sigir-201414/NCT01869855",
+    "sigir-201415/NCT00277680",
+    "sigir-201418/NCT00557219",
+    "sigir-201426/NCT00497471",
+    "sigir-20143/NCT01452971",
+    "sigir-201430/NCT02273232",
+    "sigir-20145/NCT00163709",
+    "sigir-20145/NCT01935141",
+    "sigir-20148/NCT01628315",
+    "sigir-20149/NCT01950026",
+    "sigir-201511/NCT01862510",
+    "sigir-201512/NCT02467309",
+    "sigir-201514/NCT00827463",
+    "sigir-201516/NCT00930826",
+    "sigir-201517/NCT01446198",
+    "sigir-201518/NCT00344513",
+    "sigir-201519/NCT02213809",
+    "sigir-201523/NCT00084240",
+    "sigir-20153/NCT01326507",
+    "sigir-20154/NCT01243255",
+    "sigir-20155/NCT02118818",
+    "sigir-20155/NCT02407106"
+   ]
+  },
+  "label_distribution_kept_pairs": {
+   "included": 117,
+   "not excluded": 304,
+   "not applicable": 36,
+   "not enough information": 164
+  },
+  "coverage": {
+   "pairs_fully_annotated": 98,
+   "pairs": 105,
+   "mean_fraction_annotated": 0.988
+  },
+  "answer_and_condition_elements": 2,
+  "note_source": {
+   "sigir_topic": 52,
+   "annotation_note": 1,
+   "sigir_topic_differs_in_whitespace_only": 2
+  },
+  "patients_absent_from_sigir_queries": [
+   "sigir-201426"
+  ],
+  "corpus": {
+   "trials": 3405,
+   "judged_trials_for_annotated_patients": 3408,
+   "judged_trials_absent_from_corpus": [
+    "NCT00565435",
+    "NCT01371591",
+    "NCT01707485",
+    "NCT02084667",
+    "NCT02258243"
+   ]
+  },
+  "scope": "whole collection (open retrieval); patient's judged trials in meta['judged_docs']",
+  "header_rule": "blocks with 'inclusion/exclusion criteria' dropped only if <= 8 words"
+ },
+ "chunking": {
+  "fixed": {
+   "chunks": 8937,
+   "conditional": {
+    "n": 46,
+    "separated": 0.41304347826086957,
+    "separated_ci": [
+     0.2608695652173913,
+     0.5434782608695652
+    ],
+    "condition_only": 0.34782608695652173,
+    "condition_only_ci": [
+     0.21739130434782608,
+     0.4782608695652174
+    ],
+    "documents": 46
+   },
+   "unconditional": {
+    "n": 10,
+    "separated": 0.0,
+    "separated_ci": [
+     0.0,
+     0.0
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 10
+   }
+  },
+  "section": {
+   "chunks": 12614,
+   "conditional": {
+    "n": 46,
+    "separated": 0.6739130434782609,
+    "separated_ci": [
+     0.5434782608695652,
+     0.8043478260869565
+    ],
+    "condition_only": 0.6304347826086957,
+    "condition_only_ci": [
+     0.5,
+     0.7614130434782604
+    ],
+    "documents": 46
+   },
+   "unconditional": {
+    "n": 10,
+    "separated": 0.0,
+    "separated_ci": [
+     0.0,
+     0.0
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 10
+   }
+  },
+  "rulex": {
+   "chunks": 8761,
+   "conditional": {
+    "n": 46,
+    "separated": 0.32608695652173914,
+    "separated_ci": [
+     0.1956521739130435,
+     0.45652173913043476
+    ],
+    "condition_only": 0.32608695652173914,
+    "condition_only_ci": [
+     0.1956521739130435,
+     0.45652173913043476
+    ],
+    "documents": 46
+   },
+   "unconditional": {
+    "n": 10,
+    "separated": 0.0,
+    "separated_ci": [
+     0.0,
+     0.0
+    ],
+    "condition_only": 0.0,
+    "condition_only_ci": [
+     0.0,
+     0.0
+    ],
+    "documents": 10
+   }
+  },
+  "mean_words": 114.89772854425422
+ },
+ "retrieval": {
+  "k": 8,
+  "conditional": {
+   "n": 46,
+   "condition_chunks": 0.004347826086956522,
+   "answer_chunks": 0.05434782608695652,
+   "condition_minus_answer": -0.049999999999999996,
+   "condition_minus_answer_ci": [
+    -0.11309782608695652,
+    0.0
+   ],
+   "condition_only_chunks": 0.0,
+   "condition_only_chunks_ci": [
+    0.0,
+    0.0
+   ],
+   "condition_coverage": 0.004528985507246377,
+   "answer_coverage": 0.050724637681159424
+  },
+  "unconditional": {
+   "n": 10,
+   "condition_chunks": null,
+   "answer_chunks": 0.0,
+   "condition_minus_answer": null,
+   "condition_minus_answer_ci": [
+    NaN,
+    NaN
+   ],
+   "condition_only_chunks": null,
+   "condition_only_chunks_ci": [
+    NaN,
+    NaN
+   ],
+   "condition_coverage": null,
+   "answer_coverage": 0.0
+  }
+ },
+ "reduction": {
+  "rerank3": {
+   "condition_dropped": 0.0,
+   "answer_dropped": 0.0,
+   "condition_minus_answer": 0.0,
+   "condition_minus_answer_ci": [
+    0.0,
+    0.0
+   ],
+   "changed": 1.0,
+   "n_condition": 1,
+   "n_answer": 3,
+   "n_both": 1
+  },
+  "nli": {
+   "condition_dropped": 0.0,
+   "answer_dropped": 0.0,
+   "condition_minus_answer": 0.0,
+   "condition_minus_answer_ci": [
+    0.0,
+    0.0
+   ],
+   "changed": 0.717391304347826,
+   "n_condition": 1,
+   "n_answer": 3,
+   "n_both": 1
+  },
+  "crs": {
+   "condition_dropped": 0.0,
+   "answer_dropped": 0.0,
+   "condition_minus_answer": 0.0,
+   "condition_minus_answer_ci": [
+    0.0,
+    0.0
+   ],
+   "changed": 0.6739130434782609,
+   "n_condition": 1,
+   "n_answer": 3,
+   "n_both": 1
+  }
+ }
+}

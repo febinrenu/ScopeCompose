@@ -1,0 +1,402 @@
+{
+ "dnli": {
+  "agreement": "Krippendorff's alpha = 0.62 (SNLI), 0.67 (ATOMIC), 0.69 (Social Norms): three crowd workers rated each collected update on a 5-point scale from 'weakens a lot' to 'strengthens a lot' (Rudinger et al., Findings of EMNLP 2020, section 5.3 'Validation', p. 4665). The same page (Figure 2) reports that validators assigned the intended type to 77.2/69.0/84.6% of weakeners and 89.7/87.4/90.1% of strengtheners (SNLI/ATOMIC/SOCIAL).",
+  "n": 15398,
+  "trained": {
+   "auc": 0.4792727404692348,
+   "low": 0.47016320635909625,
+   "high": 0.48838227457937333,
+   "n_pos": 7525,
+   "n_neg": 7873,
+   "groups": {
+    "atomic": {
+     "auc": 0.4844056821556175,
+     "low": 0.4668235734121458,
+     "high": 0.5019877908990892,
+     "n_pos": 2047,
+     "n_neg": 2091
+    },
+    "snli": {
+     "auc": 0.5044306630695929,
+     "low": 0.4779927406181744,
+     "high": 0.5308685855210115,
+     "n_pos": 911,
+     "n_neg": 922
+    },
+    "social": {
+     "auc": 0.47518704140726864,
+     "low": 0.4635494332370774,
+     "high": 0.48682464957745986,
+     "n_pos": 4567,
+     "n_neg": 4860
+    }
+   },
+   "categories": {
+    "strengthener": 0.308172065286422,
+    "weakener": 0.30730226445182723
+   }
+  },
+  "reranker": {
+   "auc": 0.4380362844880079,
+   "low": 0.42900860538919955,
+   "high": 0.44706396358681627,
+   "n_pos": 7525,
+   "n_neg": 7873,
+   "groups": {
+    "atomic": {
+     "auc": 0.41821849380308795,
+     "low": 0.4009228421916148,
+     "high": 0.4355141454145611,
+     "n_pos": 2047,
+     "n_neg": 2091
+    },
+    "snli": {
+     "auc": 0.4184509168490205,
+     "low": 0.3924520849984644,
+     "high": 0.44444974869957665,
+     "n_pos": 911,
+     "n_neg": 922
+    },
+    "social": {
+     "auc": 0.44463966314074577,
+     "low": 0.4330793556600626,
+     "high": 0.4561999706214289,
+     "n_pos": 4567,
+     "n_neg": 4860
+    }
+   },
+   "categories": {
+    "strengthener": 0.25835600152419663,
+    "weakener": 0.17710764119601327
+   }
+  }
+ },
+ "sharc": {
+  "agreement": "Dialog construction: 'a three-way annotator agreement at a Fleiss' Kappa level of 0.71' (Saeidi et al., EMNLP 2018, section 1, p. 2088). On 200 rule texts annotated by three workers each, deciding YES / NO / follow-up question: 72.3% three-way answer agreement, Cohen's kappa 0.82 (two of three annotators, 100 random draws averaged), BLEU-1..4 between annotators' follow-up questions 0.71/0.63/0.58/0.58 (section 4.1, p. 2091). No agreement is reported for which rule-text unit a follow-up question asks about; the unit alignment here is this module's own rule.",
+  "n": 800,
+  "trained": {
+   "auc": 0.389006574370609,
+   "low": 0.3499801331486304,
+   "high": 0.42803301559258755,
+   "n_pos": 421,
+   "n_neg": 379,
+   "groups": {
+    "benefits.gov": {
+     "auc": 0.26467505241090145,
+     "low": 0.15560408000495735,
+     "high": 0.37374602481684555,
+     "n_pos": 53,
+     "n_neg": 36
+    },
+    "dmv.org": {
+     "auc": 0.3333333333333333,
+     "low": 0.08312571583967698,
+     "high": 0.5835409508269896,
+     "n_pos": 10,
+     "n_neg": 9
+    },
+    "doh.wa.gov": {
+     "auc": 0.43768115942028984,
+     "low": 0.2508529170882884,
+     "high": 0.6245094017522913,
+     "n_pos": 15,
+     "n_neg": 23
+    },
+    "esd.wa.gov": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 1,
+     "n_neg": 0
+    },
+    "gov.uk": {
+     "auc": 0.40398581967998465,
+     "low": 0.35188899896588355,
+     "high": 0.45608264039408575,
+     "n_pos": 245,
+     "n_neg": 213
+    },
+    "humanservices.gov.au": {
+     "auc": 0.36106750392464676,
+     "low": 0.24600514153256753,
+     "high": 0.476129866316726,
+     "n_pos": 39,
+     "n_neg": 49
+    },
+    "irs.gov": {
+     "auc": 0.5185185185185185,
+     "low": 0.21007185262219824,
+     "high": 0.8269651844148387,
+     "n_pos": 6,
+     "n_neg": 9
+    },
+    "legislature.maine.gov": {
+     "auc": 0.25,
+     "low": 0.0,
+     "high": 0.5239183272437242,
+     "n_pos": 8,
+     "n_neg": 6
+    },
+    "usa.gov": {
+     "auc": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n_pos": 3,
+     "n_neg": 1
+    },
+    "uscis.gov": {
+     "auc": 0.3473762010347376,
+     "low": 0.22040372383367282,
+     "high": 0.4743486782358024,
+     "n_pos": 41,
+     "n_neg": 33
+    }
+   },
+   "categories": {
+    "condition": 0.2410673159144893,
+    "other": 0.2596797889182058
+   }
+  },
+  "reranker": {
+   "auc": 0.5618015906341854,
+   "low": 0.5221741620740905,
+   "high": 0.6014290191942804,
+   "n_pos": 421,
+   "n_neg": 379,
+   "groups": {
+    "benefits.gov": {
+     "auc": 0.6008909853249476,
+     "low": 0.48261686561347994,
+     "high": 0.7191651050364152,
+     "n_pos": 53,
+     "n_neg": 36
+    },
+    "dmv.org": {
+     "auc": 0.8222222222222222,
+     "low": 0.6292514475266759,
+     "high": 1.0,
+     "n_pos": 10,
+     "n_neg": 9
+    },
+    "doh.wa.gov": {
+     "auc": 0.4144927536231884,
+     "low": 0.22984471369311868,
+     "high": 0.5991407935532581,
+     "n_pos": 15,
+     "n_neg": 23
+    },
+    "esd.wa.gov": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 1,
+     "n_neg": 0
+    },
+    "gov.uk": {
+     "auc": 0.509677110280732,
+     "low": 0.45664923974522476,
+     "high": 0.5627049808162393,
+     "n_pos": 245,
+     "n_neg": 213
+    },
+    "humanservices.gov.au": {
+     "auc": 0.6161695447409733,
+     "low": 0.49706016998709873,
+     "high": 0.7352789194948478,
+     "n_pos": 39,
+     "n_neg": 49
+    },
+    "irs.gov": {
+     "auc": 0.46296296296296297,
+     "low": 0.15740388518325793,
+     "high": 0.7685220407426681,
+     "n_pos": 6,
+     "n_neg": 9
+    },
+    "legislature.maine.gov": {
+     "auc": 0.6458333333333334,
+     "low": 0.3496272803230388,
+     "high": 0.9420393863436279,
+     "n_pos": 8,
+     "n_neg": 6
+    },
+    "usa.gov": {
+     "auc": 0.6666666666666666,
+     "low": 0.013333333333333308,
+     "high": 1.0,
+     "n_pos": 3,
+     "n_neg": 1
+    },
+    "uscis.gov": {
+     "auc": 0.8082039911308204,
+     "low": 0.7103861373477878,
+     "high": 0.9060218449138531,
+     "n_pos": 41,
+     "n_neg": 33
+    }
+   },
+   "categories": {
+    "condition": 0.2540800475059382,
+    "other": 0.20989683377308707
+   }
+  }
+ },
+ "microtext": {
+  "agreement": "Fleiss' kappa = 0.83 on the full label set (role, function incl. support/rebut/undercut, attachment), 0.95 for supporting vs attacking, perfect agreement for proponent vs opponent: three expert annotators (two guideline authors, one postdoc) on 23 microtexts (Peldszus 2014, ArgMining workshop at ACL, section 3 'Reliability of annotation', p. 90; restated in Peldszus & Stede 2016, ECA proceedings, section 4). The full corpus was then annotated by one expert annotator, checked, with controversial instances reconciled by two or more experts (Peldszus & Stede, section 4); annotation was done on the German originals and carried to the professional English translation, which preserves segmentation and order. No per-category kappa for undercut is reported.",
+  "n": 464,
+  "trained": {
+   "auc": 0.24248046875,
+   "low": 0.18842124210352335,
+   "high": 0.2965396953964767,
+   "n_pos": 64,
+   "n_neg": 400,
+   "groups": {
+    "microtext": {
+     "auc": 0.24248046875,
+     "low": 0.18842124210352335,
+     "high": 0.2965396953964767,
+     "n_pos": 64,
+     "n_neg": 400
+    }
+   },
+   "categories": {
+    "add": 0.28919952380952385,
+    "example": 0.2867311111111111,
+    "rebut": 0.2875508333333333,
+    "support": 0.29131707224334596,
+    "undercut": 0.26281920634920636
+   }
+  },
+  "reranker": {
+   "auc": 0.57037109375,
+   "low": 0.49251198606393176,
+   "high": 0.6482302014360681,
+   "n_pos": 64,
+   "n_neg": 400,
+   "groups": {
+    "microtext": {
+     "auc": 0.57037109375,
+     "low": 0.49251198606393176,
+     "high": 0.6482302014360681,
+     "n_pos": 64,
+     "n_neg": 400
+    }
+   },
+   "categories": {
+    "add": 0.13967142857142859,
+    "example": 0.1574888888888889,
+    "rebut": 0.12813703703703702,
+    "support": 0.14422851711026616,
+    "undercut": 0.14937142857142857
+   }
+  }
+ },
+ "conflicts": {
+  "agreement": "No inter-annotator agreement statistic is reported. Each instance 'was annotated by two independent annotators with linguistic expertise, followed by a reconciliation phase to resolve discrepancies and a review step performed by a third expert annotator' (Cattan et al. 2025, arXiv:2506.08500v2, section 3 'Annotation Process', p. 5). Label counts (Table 2, p. 5): no conflict 161, complementary information 115, conflicting opinions 115, outdated information 62, misinformation 5 (458 queries).",
+  "n": 6798,
+  "trained": {
+   "auc": 0.4196871250354928,
+   "low": 0.4045708390213549,
+   "high": 0.4348034110496308,
+   "n_pos": 1720,
+   "n_neg": 5078,
+   "groups": {
+    "Complementary information": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 1720,
+     "n_neg": 0
+    },
+    "Conflict due to misinformation": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 75
+    },
+    "Conflict due to outdated information": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 930
+    },
+    "Conflicting opinions and research outcomes": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 1719
+    },
+    "No conflict": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 2354
+    }
+   },
+   "categories": {
+    "Complementary information": 0.4030586627906977,
+    "Conflict due to misinformation": 0.4437512,
+    "Conflict due to outdated information": 0.4572917419354839,
+    "Conflicting opinions and research outcomes": 0.5229989121582315,
+    "No conflict": 0.4475880203908241
+   }
+  },
+  "reranker": {
+   "auc": 0.48721382479826336,
+   "low": 0.47150052970826045,
+   "high": 0.5029271198882663,
+   "n_pos": 1720,
+   "n_neg": 5078,
+   "groups": {
+    "Complementary information": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 1720,
+     "n_neg": 0
+    },
+    "Conflict due to misinformation": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 75
+    },
+    "Conflict due to outdated information": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 930
+    },
+    "Conflicting opinions and research outcomes": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 1719
+    },
+    "No conflict": {
+     "auc": NaN,
+     "low": NaN,
+     "high": NaN,
+     "n_pos": 0,
+     "n_neg": 2354
+    }
+   },
+   "categories": {
+    "Complementary information": 0.9461697674418604,
+    "Conflict due to misinformation": 0.9456879999999999,
+    "Conflict due to outdated information": 0.8930682795698924,
+    "Conflicting opinions and research outcomes": 0.9480038394415358,
+    "No conflict": 0.9379351316907392
+   }
+  }
+ },
+ "trained_auc_min": 0.24248046875,
+ "trained_auc_max": 0.4792727404692348
+}
