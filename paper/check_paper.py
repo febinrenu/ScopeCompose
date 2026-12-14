@@ -116,7 +116,11 @@ def main() -> int:
     for s in SECTIONS + ["biography"]:
         if "\\pending" in body(s):
             failures.append(f"sections/{s}.tex still has a \\pending marker")
-    prose = re.sub(r"\\begin\{(equation|tabular)\}.*?\\end\{\1\}", " ", text, flags=re.DOTALL)
+        # a bare % after a digit starts a comment and silently drops the rest of the line
+        raw = (PAPER / "sections" / f"{s}.tex").read_text(encoding="utf-8")
+        if bare := re.findall(r".{0,30}\d%.{0,20}", raw):
+            failures.append(f"sections/{s}.tex has an unescaped % after a number: {bare}")
+    prose =re.sub(r"\\begin\{(equation|tabular)\}.*?\\end\{\1\}", " ", text, flags=re.DOTALL)
     prose = re.sub(r"\$[^$]*\$|\\cite\{[^}]*\}|\\ref\{[^}]*\}|\\label\{[^}]*\}|\\includegraphics(\[[^]]*\])?\{[^}]*\}"
                    r"|\\texttt\{[^}]*\}|\\fontsize\{[^}]*\}\{[^}]*\}|\\vspace\{[^}]*\}|\\setlength\{[^}]*\}\{[^}]*\}|\[[0-9.]+(pt|cm|em)\]"
                    r"|width=[0-9.]+\\textwidth", " ", prose)
@@ -146,6 +150,12 @@ def main() -> int:
             if n > 25:
                 failures.append(f"{n} pages; the journal allows 25")
             print(f"pages: {n}")
+            hl = PAPER / "main_highlighted.pdf"
+            if hl.exists():
+                n_hl = len(pypdf.PdfReader(str(hl)).pages)
+                if n_hl > 25:
+                    failures.append(f"highlighted copy has {n_hl} pages; the journal allows 25")
+                print(f"pages (highlighted): {n_hl}")
         except Exception as exc:  # noqa: BLE001
             failures.append(f"could not read main.pdf: {exc}")
     else:

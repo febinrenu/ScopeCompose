@@ -79,7 +79,22 @@ def mark(sentence: str) -> str:
     """Wrap a sentence in \\hl, keeping leading commands such as \\item or \\textbf{...} titles inside."""
     lead = re.match(r"\s*(\\item\s*)?", sentence).group(0)
     body = sentence[len(lead):]
-    return f"{lead}\\hl{{{body.rstrip()}}}" + sentence[len(sentence.rstrip()):]
+    trail = sentence[len(sentence.rstrip()):]
+    # soul cannot typeset \url inside \hl: the URL is left unhighlighted and the text around it highlighted
+    parts = re.split(r"(\\url\{[^}]*\})", body.rstrip())
+    if len(parts) > 1 and all(_balanced(p) for p in parts):
+        return lead + "".join(p if p.startswith("\\url{") or not p.strip() else f"\\hl{{{p}}}" for p in parts) + trail
+    return f"{lead}\\hl{{{body.rstrip()}}}" + trail
+
+
+def _balanced(s: str) -> bool:
+    depth = 0
+    for i, ch in enumerate(s):
+        if ch in "{}" and (i == 0 or s[i - 1] != "\\"):
+            depth += 1 if ch == "{" else -1
+            if depth < 0:
+                return False
+    return depth == 0
 
 
 _HEAD_LINE = re.compile(r"\s*\\(section|subsection|label|noindent|vspace)")

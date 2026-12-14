@@ -1671,7 +1671,7 @@ HOSTED_TABLE = "\n".join([
     r"\textbf{Table 8.} Hosted generators on the stratified subsample (\%); the last two rows cover the "
     r"\hCondOnlyN{} conditional questions with a condition-only gold chunk.\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
-    r"\begin{tabular}{L{3.6cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}P{0.85cm}}",
+    r"\begin{tabular}{L{5.05cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{gpt-oss-20b}} & \multicolumn{3}{c}{\textbf{Gemma-4-31B}} "
     r"& \multicolumn{3}{c}{\textbf{Nemotron-3-Ultra}} \\",
@@ -1809,8 +1809,8 @@ PROMPT_TABLE = "\n".join([
     r"\textbf{Table 4.} Generation strategies with the gold chunks in context (hosted subsample, \%): condition "
     r"recall (Rec.), unconditional answers naming a condition (on U) and F1 with conditions (F1c).\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
-    r"\setlength{\tabcolsep}{3.5pt}",
-    r"\begin{tabular}{L{3.3cm}P{0.8cm}P{0.8cm}P{1.75cm}P{0.8cm}P{0.8cm}P{1.75cm}P{0.8cm}P{0.8cm}P{1.75cm}}",
+    r"\setlength{\tabcolsep}{2.5pt}",
+    r"\begin{tabular}{L{4.9cm}P{0.62cm}P{0.62cm}P{1.7cm}P{0.62cm}P{0.62cm}P{1.7cm}P{0.62cm}P{0.62cm}P{1.7cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{3}{c}{\textbf{Llama-3.1-8B}} "
     r"& \multicolumn{3}{c}{\textbf{Nemotron-3-Ultra}} \\",
