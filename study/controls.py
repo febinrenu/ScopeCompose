@@ -404,9 +404,89 @@ def hosted2(workers: int, models: tuple[str, ...] = HOSTED_COMPLETION) -> int:
     return 1
 
 
+class GroqKeyPool:
+    """One Groq backend per key, the calls spread over them: a key that answers 429 rests for the time Groq
+    asks (at least a minute) while the others carry on; with every key resting the last 429 is raised and
+    the client's own backoff applies. The provider and model stay the same, so ``served_by`` is unchanged."""
+
+    def __init__(self, backends: list) -> None:
+        import threading
+
+        self.backends = backends
+        self.rest_until = [0.0] * len(backends)
+        self.turn = 0
+        self.lock = threading.Lock()
+
+    def _pick(self) -> int | None:
+        with self.lock:
+            now, n = time.time(), len(self.backends)
+            order = [(self.turn + k) % n for k in range(n)]
+            self.turn = (self.turn + 1) % n
+            return next((j for j in order if self.rest_until[j] <= now), None)
+
+    def complete(self, **kwargs):
+        from api_budget.backends import RateLimitError
+        from api_budget.client import retry_after_seconds
+
+        last: Exception | None = None
+        for _ in self.backends:
+            j = self._pick()
+            if j is None:
+                break
+            try:
+                return self.backends[j].complete(**kwargs)
+            except RateLimitError as exc:
+                last = exc
+                wait = min(max(retry_after_seconds(str(exc)) or 60.0, 60.0), 3600.0)
+                limit = "per day" if "(TPD)" in str(exc) or "per day" in str(exc) else "per minute"
+                with self.lock:
+                    self.rest_until[j] = time.time() + wait
+                print(f"  groq key {j + 1}: 429 {limit}, resting {wait:.0f}s", file=sys.stderr, flush=True)
+        with self.lock:
+            wake = max(min(self.rest_until) - time.time(), 1.0)
+        raise RateLimitError(f"429: every Groq key is resting; try again in {wake:.1f}s") from last
+
+
+def groq_keys(names: str = r"GROQ_KEY-\d+") -> list[str]:
+    """The Groq keys in ``.env`` whose names match ``names``, in name order (values never printed)."""
+    import re
+
+    from dotenv import dotenv_values
+
+    import settings
+
+    vals = dotenv_values(settings.REPO_ROOT / ".env")
+    return [v.strip() for k, v in sorted(vals.items()) if re.fullmatch(names, k) and v and v.strip()]
+
+
+def groq_pool(workers: int) -> int:
+    """gpt-oss-20b's top-8 repeat on Groq with every key in ``groq_keys()`` sharing the calls."""
+    from api_budget.backends import OpenAICompatibleBackend
+    from api_budget.client import get_client
+
+    import settings
+
+    keys = groq_keys()
+    if not keys:
+        print("no GROQ_KEY-n entries in .env", file=sys.stderr)
+        return 1
+    spec = settings.models().provider("groq")
+    client = get_client()
+    client._backends["groq"] = GroqKeyPool(
+        [OpenAICompatibleBackend("groq", spec.base_url, k, timeout=spec.timeout_s) for k in keys])
+    print(f"groq pool: {len(keys)} keys, {workers} workers", file=sys.stderr, flush=True)
+    for _ in range(12):
+        r = run_top8_rerun("oss20b", workers=workers)
+        print(json.dumps(r), flush=True)
+        if not r.get("failed", 0):
+            return 0
+        time.sleep(120)
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "show-demos"))
+    ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "groq-pool", "show-demos"))
     ap.add_argument("--model", default="nemotron")
     ap.add_argument("--models", nargs="+", choices=HOSTED_COMPLETION, default=list(HOSTED_COMPLETION),
                     help="hosted2 only: the generators to finish")
@@ -421,6 +501,8 @@ def main(argv: list[str] | None = None) -> int:
         return local2()
     if args.which == "hosted2":
         return hosted2(args.workers, tuple(args.models))
+    if args.which == "groq-pool":
+        return groq_pool(args.workers)
     return local() if args.which == "local" else hosted(args.model, args.workers)
 
 
