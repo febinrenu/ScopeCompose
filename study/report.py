@@ -1410,6 +1410,7 @@ for _c, _cn in (("housingqa", "Hq"), ("trials", "Tr"), ("doc2dial", "Dd")):
         MACROS[f"od{_cn}{_on}Cond"] = (f"{_b}.reduction.{_o}.condition_dropped", _opct)
         MACROS[f"od{_cn}{_on}Ans"] = (f"{_b}.reduction.{_o}.answer_dropped", _opct)
         MACROS[f"od{_cn}{_on}Changed"] = (f"{_b}.reduction.{_o}.changed", pct)
+MACROS["odMinN"] = ("other_domains.min_operator_n", integer)
 for _d, _dn in (("dnli", "Dnli"), ("sharc", "Sharc"), ("microtext", "Micro"), ("conflicts", "Conflicts")):
     _b = f"other_domains.transfer.{_d}"
     MACROS.update({f"tfAuc{_dn}": (f"{_b}.trained.auc", _AUC2), f"tfLow{_dn}": (f"{_b}.trained.low", _AUC2),

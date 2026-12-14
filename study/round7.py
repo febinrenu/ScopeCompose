@@ -1049,7 +1049,7 @@ MIN_OPERATOR_N = 30
 def other_domains() -> dict:
     """The model-free stage measurements on the other collections (``study.domains.measure``, one
     ``summary.json`` per collection) and the scorer's transfer (``study.domains.scorer_transfer``)."""
-    out: dict = {}
+    out: dict = {"min_operator_n": MIN_OPERATOR_N}
     for name in OTHER_COLLECTIONS:
         path = ARTIFACTS / "domains" / name / "summary.json"
         if path.exists():
@@ -1060,7 +1060,8 @@ def other_domains() -> dict:
                 if not op["estimable"]:
                     op["condition_dropped"] = op["answer_dropped"] = op["condition_minus_answer"] = None
             out[name] = rec
-    seps = [out[n]["chunking"]["fixed"]["conditional"]["separated"] for n in out]
+    present = [n for n in OTHER_COLLECTIONS if n in out]
+    seps = [out[n]["chunking"]["fixed"]["conditional"]["separated"] for n in present]
     if seps:
         out["separated_min"], out["separated_max"] = min(seps), max(seps)
     path = ARTIFACTS / "domains" / "transfer_summary.json"
@@ -1071,7 +1072,7 @@ def other_domains() -> dict:
                 for m in ("trained", "reranker"):
                     rec[ds][m].pop("groups", None)
         out["transfer"] = rec
-    if not out:
+    if not present and "transfer" not in out:
         raise FileNotFoundError("no other-collection measurements yet")
     return out
 
