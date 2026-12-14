@@ -99,7 +99,7 @@ def biographies(tex: str) -> str:
         text, _ = braced(tex, m.end())
         img = (PAPER / "figures" / "authors" / f"{m.group(1)}.jpg").as_posix()
         rows.append(f"\\includegraphics[width=2.3cm]{{{img}}} & {text} \\\\")
-    return ("\\section*{Author's biography}\n\n\\begin{tabular}{p{2.6cm}p{13.4cm}}\n"
+    return ("\\section*{Authors' biographies}\n\n\\begin{tabular}{p{2.6cm}p{13.4cm}}\n"
             + "\n".join(rows) + "\n\\end{tabular}\n")
 
 

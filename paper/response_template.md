@@ -8,7 +8,7 @@ title: "Response to Reviewers — Manuscript TCSST-26-797"
 
 Dear Editor and Reviewers,
 
-We thank the editor and both reviewers for careful and constructive reports, which have led to a substantially stronger study. Every comment has been addressed in the manuscript, most with new experiments. All revised text is highlighted in yellow in the accompanying highlighted copy (PDF and Word). The clean manuscript has 25 pages; references are cited by number in order of first appearance, as the journal's template shows, and each entry follows the Chicago format the template asks for; the title has nine words; the conclusion is a single paragraph; the figure and table captions have been shortened; and personal pronouns have been removed.
+We thank the editor and both reviewers for careful and constructive reports, which have led to a substantially stronger study. Every comment has been addressed in the manuscript, most with new experiments. All revised text is highlighted in yellow in the accompanying highlighted copy (PDF and Word). The clean manuscript has 25 pages; references are cited by number in order of first appearance, as the journal's template shows, and each entry follows the Chicago format the template asks for; the title has eight words (hyphenated compounds counted as one); the conclusion is a single paragraph; the figure and table captions have been shortened; and personal pronouns have been removed.
 
 Every number in the paper, and in this letter, is produced by script from the released model outputs (`study/report.py` writes `paper/numbers.tex`, and this letter is rendered from the same file), so no value was typed by hand. All analyses added in response to the reviews are exploratory, are labelled as such in the text, and are recorded as dated deviations in the analysis plan (`study/ANALYSIS_PLAN.md`), which was committed before the first evaluation run. The pre-specified confirmatory comparisons C1–C8 are retained; for C7 and C8 the corrected clean threshold protocol is now primary, and the results under the originally pre-registered protocol are reported beside it for transparency.
 
@@ -20,7 +20,7 @@ Reviewer comments are summarised in bold; our responses follow. Section, table a
 
 **R1.1 The novelty relative to existing chunking, retrieval, evidence-filtering and conditional-QA work should be clarified.**
 
-Section 2 now ends with a methodological comparison, and Table 1 has been rebuilt for it. Instead of describing each line of work, the table marks for each of the closest studies five design features: condition-level human gold; chunked open retrieval; stage measurements made against the gold without a language model; evidence reduction tested where the removed passage can be a valid condition; and generation scored on conditions. Each feature exists somewhere in prior work, and the text says so; no prior work combines them. The novelty claim is therefore limited to that combination and to the three measurements it makes possible, which the text names: where along the pipeline a condition is lost, whether evidence reducers remove conditions as readily as answers, and whether generators state conditions they are given. The introduction states the contributions in these terms, and the closest work (Chain of Condition, Wan et al., Kumar) is set against them directly.
+Section 2 now ends with a methodological comparison, and Table 1 has been rebuilt for it. Instead of describing each line of work, the table marks for each of the closest studies five design features: condition-level human gold; chunked open retrieval; stage measurements made against the gold without a language model; evidence reduction tested where the removed passage can be a valid condition; and generation scored on conditions. Each feature exists somewhere in prior work, and the text says so; no prior work combines them. The novelty claim is therefore limited to that combination and to the three measurements it makes possible, which the text names: the cost of losing a separately chunked condition while everything else the answer needs is present (C2); whether evidence reducers delete valid conditions, scored against condition-level gold where removal is wrong; and an oracle that adds exactly the missing condition chunks, separating a weak scorer from a generation ceiling. The introduction states the contributions in these terms, and the closest work (Chain of Condition, Wan et al., Kumar) is set against them directly.
 
 **R1.2 The conclusions may not generalise beyond UK government guidance; evaluate other domains.**
 
@@ -68,7 +68,7 @@ Together with the condition-verification pass and the five condition-aware promp
 - **Size and precision within one family:** Qwen2.5 at 3B, 7B and 14B parameters, served alike, states {{ldRecallThree}}%, {{ldRecallSeven}}% and {{ldRecallFourteen}}% of the gold conditions, and the 3B model at 4-, 8- and 16-bit precision {{ldRecallThree}}%, {{ldRecallThreeEight}}% and {{ldRecallThreeSixteen}}%.
 - **Providers and repeated runs:** asked again on NVIDIA, {{provSame}}% of the questions Groq answered for gpt-oss-20b received the same answers, and F1 with conditions differed by {{provDiff}}; with the response cache disabled, Nemotron-3-Ultra repeated its answers and conditions exactly for {{rrRerunSame}}% of {{rrRerunN}} questions, and F1 with conditions differed by {{rrRerunDiff}}. NVIDIA withdrew gpt-oss-20b and Gemma-4-31B from its API during the revision period, so their last control ran on Groq (gpt-oss-20b) and on Google's Gemini API (Gemma-4-31B), which serve the same open weights. Their top-8 cells were asked again there: {{pgOssSame}}% of gpt-oss-20b's and {{pgGemmaSame}}% of Gemma-4-31B's answers matched NVIDIA's, with F1 with conditions differing by {{pgOssC}} and {{pgGemmaC}}. This control therefore compares two providers serving the same weights, and completion for these two generators is tested against the top 8 from the same provider (Table 9).
 - **Confounds:** the text states that family, size, quantisation, serving, reasoning and output budget vary together across the five generators, so their differences are not read as a controlled comparison of scale; the within-family Qwen2.5 ladder is the evidence on size.
-- **Confirmatory versus exploratory:** Section 3.7 has an explicit evidential-status paragraph. Only C1–C8 are confirmatory, with the clean threshold protocol primary for C7 and C8; everything else is exploratory, reported with unadjusted intervals, and listed as a documented deviation. Table 2 marks every exploratory system.
+- **Confirmatory versus exploratory:** Section 3.7 has an explicit evidential-status paragraph. C1–C8 are the pre-specified confirmatory comparisons, with the clean threshold protocol primary for C7 and C8 and the pre-registered analysis beside it; everything else is exploratory, reported with unadjusted intervals, and listed as a documented deviation. Table 2 marks every exploratory system.
 
 **R1.7 Completion: the scorer's AUC limits the conclusion, and the oracle shows an interaction with generation; do not generalise the negative result.**
 
@@ -140,7 +140,7 @@ Section 4.3 reports the filter with four NLI cross-encoders (the study's DeBERTa
 
 **R2.5 Justify Entropy-TOPSIS and explain how the CRAG and Astute RAG simplifications limit validity.**
 
-Section 4.3 reports the sensitivity analysis. Between two passages of gov.uk guidance, specificity is the only criterion that differs, so the TOPSIS closeness of the two candidates is always 1 and 0. As a result every weighting (entropy or equal) and every decision margin from 0 to 0.20 gives identical decisions; raising the contradiction threshold to 0.9 lowers condition-chunk removal only from {{csCondMax}}% to {{csCondMin}}% (answer chunks: {{csAnsMax}}% to {{csAnsMin}}%); and without specificity the resolver removes nothing. On this corpus the resolver therefore reduces to keeping the more specific passage, and the text says so. Section 3.3 states that relevance grading (after CRAG) and listwise selection (after Astute RAG) keep the published decision but replace the multi-step procedure by one call, and that the results concern these implementations, not the published systems (also Section 4.12).
+Section 4.3 reports the sensitivity analysis. Between two passages of gov.uk guidance, specificity is the only criterion that differs, so the TOPSIS closeness of the two candidates is always 1 and 0. As a result every weighting (entropy or equal) and every decision margin from 0 to 0.20 gives identical decisions; raising the contradiction threshold to 0.9 lowers condition-chunk removal only from {{csCondMax}}% to {{csCondMin}}% (answer chunks: {{csAnsMax}}% to {{csAnsMin}}%); and without specificity the resolver removes nothing. On this corpus the resolver therefore reduces in effect to keeping the more specific passage. Section 3.3 states that relevance grading (after CRAG) and listwise selection (after Astute RAG) keep the published decision but replace the multi-step procedure by one call, and that the results concern these implementations, not the published systems (also Section 4.12).
 
 **R2.6 Report variance across demonstration sets.**
 
@@ -148,7 +148,7 @@ Two further demonstration sets were drawn from the tuning pages with fixed seeds
 
 **R2.7 Analyse the root causes of spurious conditions, and why the verification pass over-generates.**
 
-Section 4.6 now classifies every stated condition that is not gold. Between {{prcAnsLineCondMin}}% and {{prcAnsLineCondMax}}% on conditional questions, and between {{prcAnsLineUncondMin}}% and {{prcAnsLineUncondMax}}% on unconditional ones, are lines that state the answer itself; most of the rest are other requirement-like lines on the page. The generators thus confuse the evidence that an answer holds with a requirement that must also hold. A post-hoc rule that drops any condition also cited as evidence raises unconditional F1 with conditions by {{prcRuleUMin}} to {{prcRuleUMax}} points but lowers it on conditional questions by {{prcRuleCMax}} to {{prcRuleCMin}} points, because the same double citation also hits true conditions. The verification pass over-generates for the same reason: with the gold chunks it raises Qwen2.5-7B's condition recall from {{revVerGoldCondQwenRecallBase}}% to {{revVerGoldCondQwenRecall}}%, but attaches a condition to {{revVerGoldUncondQwenAny}}% of unconditional answers (from {{revVerGoldUncondQwenAnyBase}}%).
+Section 4.6 now classifies every stated condition that is not gold. Between {{prcAnsLineCondMin}}% and {{prcAnsLineCondMax}}% on conditional questions, and between {{prcAnsLineUncondMin}}% and {{prcAnsLineUncondMax}}% on unconditional ones, are lines that state the answer itself; most of the rest are other requirement-like lines on the page. The generators thus confuse the evidence that an answer holds with a requirement that must also hold. A post-hoc rule that drops any condition also cited as evidence changes unconditional F1 with conditions by {{prcRuleUMin}} to {{prcRuleUMax}} points and conditional F1 with conditions by {{prcRuleCMax}} to {{prcRuleCMin}} points, because the same double citation also hits true conditions. The verification pass over-generates for the same reason: with the gold chunks it raises Qwen2.5-7B's condition recall from {{revVerGoldCondQwenRecallBase}}% to {{revVerGoldCondQwenRecall}}%, but attaches a condition to {{revVerGoldUncondQwenAny}}% of unconditional answers (from {{revVerGoldUncondQwenAnyBase}}%).
 
 **R2.8 F1 with conditions can distort comparisons; report condition precision and recall.**
 
@@ -164,30 +164,30 @@ Two controls now vary one factor at a time (Section 4.8): the 8-bit runs vary qu
 
 **R2.11 Report power and the minimum detectable effect for the hosted subsample.**
 
-Section 3.7 defines the minimum detectable paired difference at 80% power and a two-sided 5% level from page-clustered standard errors, and Section 4.8 reports it:
+Section 3.7 defines the minimum detectable paired difference at 80% power and a two-sided 5% level from page-clustered standard errors, and Section 4.8 reports it for the hosted subsample; the full evaluation set is shown here for comparison:
 
 | Comparison | Hosted subsample | Full evaluation set |
 |---|---|---|
 | Gold chunks against the top 8 | {{pwHostedGoldMin}}–{{pwHostedGoldMax}} points | {{pwLocalGoldMin}}–{{pwLocalGoldMax}} points |
 | C2 | {{pwHostedCTwoMin}}–{{pwHostedCTwoMax}} points | {{pwLocalCTwoMin}}–{{pwLocalCTwoMax}} points |
 
-The text states that the hosted comparisons test direction only and that smaller effects on the subsample are not evidence of no effect.
+The text states that the hosted comparisons test direction only; smaller effects on the subsample are therefore not read as evidence of no effect.
 
 **R2.12 Explain why the pairwise scorer underperforms the untrained reranker; consider scenario-conditioned and multi-chunk scoring.**
 
-Section 4.7 now tests the explanations directly, by scoring the same {{svN}} questions' candidates with the untrained reranker under different inputs:
+Section 4.7 now tests the explanations directly, by scoring the candidates of the {{svN}} conditional evaluation questions that have a condition chunk among them with the untrained reranker under different inputs:
 
 1. Positives are rare among the candidates ({{qPosPairs}} against {{qNegPairs}}), which may make qualification hard to learn; this role is not isolated.
 2. Condition chunks share page, topic and vocabulary with the anchor: adding the anchor to the question and scenario lowers the AUC from {{svScenarioAuc}} to {{svAnchorAuc}}, because the comparison then rewards similarity to the answer rather than qualification of it.
 3. Multi-chunk input helps: reading each candidate with its neighbouring chunks ranks best within a question, placing {{svNeighboursTop}}% of condition chunks among the {{svK}} highest-scored candidates, against {{svTrainedTop}}% for the trained scorer.
 
-Listwise selection, in which the reader judges all candidates together, is the only completion policy that gains for both generators. The section points to scenario-conditioned, multi-chunk scoring as the more promising design.
+Of the exploratory policies, only listwise selection, in which the reader judges all candidates together, gains for both generators, distinguishably from zero only for Llama-3.1-8B. The section points to scenario-conditioned, multi-chunk scoring as the more promising design.
 
 ---
 
 ## Minor comments
 
-1. **Title of 8–10 words.** The title is now *Conditional-Answer Fidelity in Retrieval-Augmented Generation: A Stage-Wise Study* (nine words).
+1. **Title of 8–10 words.** The title is now *Conditional-Answer Fidelity in Retrieval-Augmented Generation: A Stage-Wise Study* (eight words, hyphenated compounds counted as one).
 2. **Replace outdated references.** The three pre-2020 references were replaced: BM25 is now cited to Lin, Nogueira and Yates (2022), which gives the Okapi BM25 formula the implementation uses; reciprocal rank fusion is defined by its formula in Section 3.2; and Holm's step-down procedure is cited to Menyhart, Weltz and Győrffy (2021, PLOS ONE). Every reference is dated 2020 or later and was checked against its publisher or arXiv record. Citations are numbered in order of first appearance, as in the journal's template, and each entry follows the Chicago format the template asks for, with full given names.
 3. **Conclusion as a single paragraph.** Done. The limitations, formerly part of the conclusion, are now Section 4.12.
 4. **Concise figure captions.** The figure captions are now single short phrases (Figure 1: *Stage-wise condition loss and measurement denominators*; Figure 2: *Retrieval recall (a), context coverage (b) and generation precision–recall (c)*; Figure 3: *Evidence reduction on ConditionalQA (left) and RAMDocs (right)*), and the table captions were shortened to one or two sentences; sample sizes, legends and definitions moved into the text.

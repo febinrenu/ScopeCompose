@@ -152,7 +152,6 @@ def fig_pipeline(r: dict) -> None:
     ret = r["retrieval"]["hybrid_fixed150"]["8"]
     ops = r["operator_survival"]["cqa"]
     e2e = r["end_to_end"]["eval"]
-    n_cond = r["dataset"]["eval_conditional"]
     pc = lambda x: f"{100 * x:.1f}%"  # noqa: E731
     # One population per box: the generation box gives the two primary generators on the evaluation set,
     # the same questions as the other three boxes (larger generators: Table 9, other prompts: Table 4).
@@ -161,7 +160,7 @@ def fig_pipeline(r: dict) -> None:
     stages = [
         ("1  Chunking", "150-word chunks",
          [("split over chunks", pc(sep["separated"])), ("cond.-only chunk", pc(sep["condition_only"]))],
-         f"of {n_cond} conditional questions", "annotation only"),
+         f"of {sep['n']} labelled conditional questions", "annotation only"),
         ("2  Retrieval", "hybrid retrieval, top 8",
          [("condition chunks", pc(ret["condition_recall"])), ("answer chunks", pc(ret["answer_recall"])),
           ("cond.-only chunks", pc(ret["condition_only_recall"]))],
