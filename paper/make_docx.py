@@ -89,7 +89,7 @@ def figure(block: str, tmp: Path) -> str:
     page = pymupdf.open(PAPER / "figures" / name)[0]
     page.get_pixmap(dpi=300).save(png)
     caption = block[block.index("\\textbf{Figure"):block.rindex("\\end{figure}")].strip()
-    return (f"\n\n\\begin{{center}}\\includegraphics[width={width * 17:.1f}cm]{{{png.as_posix()}}}\\end{{center}}"
+    return (f"\n\n\\begin{{center}}\\includegraphics[width={width * 15.92:.1f}cm]{{{png.as_posix()}}}\\end{{center}}"
             f"\n\n{caption}\n\n")
 
 
@@ -113,6 +113,9 @@ def build_tex(tmp: Path) -> str:
     while (i := tex.find("\\hl{")) >= 0:
         body, j = braced(tex, i + 3)
         tex = tex[:i] + HL_ON + body + HL_OFF + tex[j:]
+
+    # symbols pandoc does not know (\checkmark would otherwise vanish from Table 1)
+    tex = re.sub(r"\\checkmark(\{\})?", "\u2713", tex)
 
     # generated numbers
     macros = number_macros()
@@ -219,8 +222,10 @@ def style(doc: Document) -> None:
             s = doc.styles[name]
             s.font.size = Pt(12)
             pf = s.paragraph_format
-            # LaTeX's onehalfspace at 12 pt is an 18 pt baseline; Word's "1.5 lines" would be about 21 pt
-            pf.line_spacing = 1.3
+            # LaTeX's onehalfspace at 12 pt is an 18 pt baseline; fixed, so that every renderer (Word,
+            # LibreOffice, Google Docs) paginates alike rather than scaling its own font height
+            pf.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+            pf.line_spacing = Pt(18)
             pf.space_before, pf.space_after = Pt(0), Pt(10)
             pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     for name in ("Heading 1", "Heading 2", "Heading 3"):
@@ -338,13 +343,14 @@ def postprocess(path: Path) -> None:
         for row in tbl.rows:
             for cell in row.cells:
                 for p in cell.paragraphs:
-                    p.paragraph_format.space_after = Pt(0 if not bio else 4)
-                    p.paragraph_format.line_spacing = 1.0 if not bio else 1.15
+                    p.paragraph_format.space_after = Pt(0 if not bio else 2)
+                    p.paragraph_format.line_spacing = 1.0  # biographies: 11 on 13 pt, as in the PDF
                     if not bio:
-                        num = p.text[:1].isdigit() or p.text[:1] in "+−-" or p.text in ("--",)
+                        # numbers, signs, ticks and math-only cells (pandoc turns $\circ$ into an equation)
+                        num = p.text[:1].isdigit() or p.text[:1] in "+−-–✓" or p.text in ("--", "")
                         p.alignment = WD_ALIGN_PARAGRAPH.CENTER if num else WD_ALIGN_PARAGRAPH.LEFT
                     for r in p.runs:
-                        r.font.size = Pt(9 if not bio else 12)
+                        r.font.size = Pt(9 if not bio else 11)
         if bio:  # no borders on the biography layout table
             tblPr = tbl._tbl.tblPr
             for b in tblPr.findall(qn("w:tblBorders")):
@@ -357,12 +363,15 @@ def postprocess(path: Path) -> None:
         # a table never breaks across pages, and has booktabs-style rules
         rows = tbl.rows
         header = sum(1 for r in rows[:3] if not any(c.text[:1].isdigit() for c in r.cells[1:]))
+        short = len(rows) <= 8
         for ri, row in enumerate(rows):
             trPr = row._tr.get_or_add_trPr()
             trPr.append(trPr.makeelement(qn("w:cantSplit"), {}))
+            if ri < max(header, 1):
+                trPr.append(trPr.makeelement(qn("w:tblHeader"), {}))
             for cell in row.cells:
                 for p in cell.paragraphs:
-                    p.paragraph_format.keep_with_next = ri < len(rows) - 1
+                    p.paragraph_format.keep_with_next = ri < len(rows) - 1 if short else ri < max(header, 1) + 1
                 edges = {}
                 if ri == 0:
                     edges["top"] = 8
@@ -387,6 +396,7 @@ def postprocess(path: Path) -> None:
     for p in doc.paragraphs:  # figures centred
         if p._p.findall(".//" + qn("w:drawing")):
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
             p.paragraph_format.keep_with_next = True
     doc.save(path)
 
