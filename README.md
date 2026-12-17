@@ -482,4 +482,4 @@ The paper is not yet published. Until it is, please cite it as:
 - RAMDocs is distributed under the MIT licence.
 - The models are used under their providers' terms.
 
-**Contact:** Johann Shoni George (corresponding author), johannshoni@karunya.edu.in.
+**Contact:** G. Naveen Sundar (corresponding author), naveensundar@karunya.edu.
