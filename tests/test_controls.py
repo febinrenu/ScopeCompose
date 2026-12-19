@@ -39,3 +39,16 @@ def test_a_failing_model_does_not_stop_the_others(monkeypatch):
     monkeypatch.setattr(controls.time, "sleep", lambda s: None)
     assert controls.hosted2(1, ("gemma31b", "oss20b")) == 1
     assert ran.count("oss20b") == 12
+
+
+def test_added_demonstration_sets_share_no_example_and_stay_on_tuning_pages():
+    from study import cqa, reader
+
+    tuning = {q.id for q in cqa.tuning_questions()}
+    picks = {s: [q.id for q, _ in controls.demo_picks(s)] for s in controls.DEMO_SEEDS}
+    for s in controls.NEW_DEMO_SEEDS:
+        assert len(set(picks[s])) == len(controls.SLOTS)
+        others = {i for t in controls.DEMO_SEEDS if t < s for i in picks[t]}
+        assert not set(picks[s]) & others
+    for ids in picks.values():
+        assert set(ids) <= tuning and not set(ids) & reader.DEMO_QUESTION_IDS

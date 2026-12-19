@@ -26,12 +26,18 @@ The quantisation and size controls need no code here: they are ``study.run`` wit
     python -m study.controls hosted --model nemotron     # B1 + rerun for Nemotron-3-Ultra
     python -m study.controls local2                      # second set, local generators
     python -m study.controls hosted2                     # second set, hosted generators
+    python -m study.controls demos5-local                # sets 4 and 5 (seeds 3, 4), frozen + extract, local
+    python -m study.controls demos5-hosted               # sets 4 and 5, frozen, Nemotron-3-Ultra
+
+Second journal revision: two more demonstration sets (``NEW_DEMO_SEEDS``), drawn excluding every example
+of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets.
 """
 
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import hashlib
 import json
 import random
@@ -43,7 +49,9 @@ from study import cqa, reader, systems
 from study.prompts import LOCAL, run_messages
 from study.run import RUNS, question_set, read_cell
 
-DEMO_SEEDS = (1, 2)
+DEMO_SEEDS = (1, 2, 3, 4)
+#: the two sets added for the second journal revision
+NEW_DEMO_SEEDS = (3, 4)
 RERUN_N = 100
 RERUN_SEED = 7
 
@@ -89,8 +97,14 @@ def _slot_of(q: cqa.Question) -> int | None:
     return None
 
 
-def demo_set(seed: int, *, max_lines: int = 10) -> tuple[tuple[str, str], ...]:
-    """Four worked examples in the frozen examples' roles, drawn from the tuning pages."""
+#: Seeds 1 and 2 were drawn independently of each other and share two of their four examples. The sets
+#: added for the second journal revision (seeds 3 and 4) are drawn excluding every example of the sets
+#: before them, so each adds four examples no other set has.
+DISJOINT_FROM = 3
+
+
+@functools.lru_cache(maxsize=None)
+def _demo_pool(max_lines: int) -> dict[int, tuple]:
     env = systems.Env()
     pool: dict[int, list] = {k: [] for k in range(len(SLOTS))}
     for q in sorted(cqa.tuning_questions(), key=lambda q: q.id):
@@ -100,15 +114,31 @@ def demo_set(seed: int, *, max_lines: int = 10) -> tuple[tuple[str, str], ...]:
         ev = _trimmed_evidence(q, env) if k is not None else None
         if ev is not None and 2 <= ev.n_lines <= max_lines:
             pool[k].append((q, ev))
+    return {k: tuple(v) for k, v in pool.items()}
+
+
+@functools.lru_cache(maxsize=None)
+def demo_picks(seed: int, max_lines: int = 10) -> tuple:
+    """The (question, trimmed evidence) of each slot of demonstration set ``seed``."""
+    pool = _demo_pool(max_lines)
+    avoid: set[str] = set()
+    if seed >= DISJOINT_FROM:
+        for s in range(1, seed):
+            avoid |= {q.id for q, _ in demo_picks(s, max_lines)}
     rng = random.Random(seed)
     used_docs = {q.doc for q in cqa.tuning_questions() if q.id in reader.DEMO_QUESTION_IDS}
     out = []
     for k in range(len(SLOTS)):
-        cands = [(q, ev) for q, ev in pool[k] if q.doc not in used_docs]
+        cands = [(q, ev) for q, ev in pool[k] if q.doc not in used_docs and q.id not in avoid]
         q, ev = rng.choice(cands)
         used_docs.add(q.doc)
-        out.append((reader.user_prompt(q, ev), _reply(q, ev)))
+        out.append((q, ev))
     return tuple(out)
+
+
+def demo_set(seed: int, *, max_lines: int = 10) -> tuple[tuple[str, str], ...]:
+    """Four worked examples in the frozen examples' roles, drawn from the tuning pages."""
+    return tuple((reader.user_prompt(q, ev), _reply(q, ev)) for q, ev in demo_picks(seed, max_lines))
 
 
 def demo_sha(demos) -> str:
@@ -484,9 +514,40 @@ def groq_pool(workers: int) -> int:
     return 1
 
 
+def demos5_local() -> int:
+    """The two demonstration sets added in the second journal revision (``NEW_DEMO_SEEDS``), for the frozen
+    and the extraction prompt, with the local generators; cells resume where they stopped."""
+    for m in LOCAL:
+        for other in ("scopecompose-qwen7b", "scopecompose-reader"):
+            subprocess.run(["ollama", "stop", other], capture_output=True)
+        for seed in NEW_DEMO_SEEDS:
+            print(json.dumps(run_demos(m, seed)), flush=True)
+            print(json.dumps(run_demos(m, seed, variant="extract")), flush=True)
+    return 0
+
+
+def demos5_hosted(workers: int) -> int:
+    """The same two sets for Nemotron-3-Ultra (frozen prompt), in passes until complete, as ``hosted``."""
+    for _ in range(12):
+        failed = 0
+        for seed in NEW_DEMO_SEEDS:
+            try:
+                r = run_demos("nemotron", seed, workers=workers)
+                failed += r.get("failed", 0)
+                print(json.dumps(r), flush=True)
+            except Exception as exc:  # noqa: BLE001
+                print(f"demos{seed} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
+                failed += 1
+        if not failed:
+            return 0
+        time.sleep(120)
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "groq-pool", "show-demos"))
+    ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "groq-pool", "show-demos",
+                                      "demos5-local", "demos5-hosted"))
     ap.add_argument("--model", default="nemotron")
     ap.add_argument("--models", nargs="+", choices=HOSTED_COMPLETION, default=list(HOSTED_COMPLETION),
                     help="hosted2 only: the generators to finish")
@@ -497,6 +558,10 @@ def main(argv: list[str] | None = None) -> int:
             for u, a in demo_set(seed):
                 print(f"--- seed {seed}\n{u}\n=> {a}\n")
         return 0
+    if args.which == "demos5-local":
+        return demos5_local()
+    if args.which == "demos5-hosted":
+        return demos5_hosted(args.workers)
     if args.which == "local2":
         return local2()
     if args.which == "hosted2":

@@ -536,6 +536,10 @@ def load() -> Collection:
                   "labels": dict(Counter(labels)), "coverage": round(cov, 3),
                   "n_criteria": len(crit_elems), "n_annotated": len(items),
                   "unmatched_nei": unmatched_nei,
+                  # elements of criteria that are neither answer nor condition, by the physicians' label
+                  # (read by ``study.domains.agreement``; not used by any measurement)
+                  "neither": {lab: sorted({e for r, es in items if r["expert_eligibility"] == lab for e in es})
+                              for lab in (NOT_EXCLUDED, NOT_APPLICABLE)},
                   "duplicate_occurrences": tuple(duplicates.get((p, nct), ())),
                   "judged_docs": tuple(sorted(doc_of[c] for c in qrels.get(p, {}) if c in doc_of))},
         ))
