@@ -517,3 +517,48 @@ def test_a_rate_limit_hint_is_waited_out_not_replaced_by_a_one_second_backoff(mo
     n = len(slept)
     quiet._sleep(0, RateLimitError("Please try again in 6s."))
     assert slept[n:] == [0.0], "base_backoff=0 disables waiting for tests"
+
+
+# --------------------------------------------------------------------------- #
+# Provider-specific request bodies (no network: the SDK call is replaced)
+# --------------------------------------------------------------------------- #
+
+
+def _sent(base_url: str, extra_body=None, **call) -> dict:
+    from types import SimpleNamespace
+
+    from api_budget.backends import OpenAICompatibleBackend
+
+    b = OpenAICompatibleBackend("p", base_url, "k", extra_body=extra_body)
+    got = {}
+
+    def create(**kw):
+        got.update(kw)
+        msg = SimpleNamespace(content="{}", reasoning=None)
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg, finish_reason="stop")], model=kw["model"],
+                               usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1))
+
+    b._client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    b.complete(model="m", messages=[{"role": "user", "content": "x"}], temperature=0.0, max_tokens=8, **call)
+    return got
+
+
+def test_thinking_off_is_sent_in_each_hosts_own_form():
+    assert _sent("https://integrate.api.nvidia.com/v1", reasoning_effort="off")["extra_body"] == \
+        {"chat_template_kwargs": {"enable_thinking": False}}
+    pin = {"provider": {"order": ["coreweave"], "allow_fallbacks": False}}
+    body = _sent("https://openrouter.ai/api/v1", extra_body=pin, reasoning_effort="off")["extra_body"]
+    assert body == {**pin, "reasoning": {"enabled": False}}
+    assert "extra_body" not in _sent("https://api.groq.com/openai/v1")
+
+
+def test_openrouter_is_pinned_to_one_full_precision_host():
+    spec = settings.models().provider("openrouter")
+    assert spec.base_url == "https://openrouter.ai/api/v1"
+    assert spec.extra_body["provider"] == {"order": ["coreweave"], "allow_fallbacks": False,
+                                           "quantizations": ["bf16"], "require_parameters": True}
+    tier = settings.models().tier("STUDY_NEMOTRON_OR")
+    nvidia = settings.models().tier("STUDY_NEMOTRON")
+    assert (tier.provider, tier.model, tier.reasoning_effort, tier.allow_fallback) == \
+        ("openrouter", nvidia.model, "off", False)
+    assert (tier.temperature, tier.max_tokens) == (nvidia.temperature, nvidia.max_tokens)

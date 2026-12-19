@@ -27,12 +27,11 @@ The quantisation and size controls need no code here: they are ``study.run`` wit
     python -m study.controls local2                      # second set, local generators
     python -m study.controls hosted2                     # second set, hosted generators
     python -m study.controls demos5-local                # sets 4 and 5 (seeds 3, 4), frozen + extract, local
-    python -m study.controls demos5-hosted               # all five sets, frozen, Gemma-4-31B on the Gemini API
+    python -m study.controls demos5-hosted               # all five sets, frozen, Gemma-4-31B and Nemotron-3-Ultra
 
 Second journal revision: two more demonstration sets (``NEW_DEMO_SEEDS``), drawn excluding every example
 of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets. NVIDIA withdrew
-Nemotron-3-Ultra before its sets 4 and 5 ran, so the hosted five-set comparison is Gemma-4-31B's
-(``DEMO_HOSTED``); Nemotron keeps its three sets.
+both hosted generators, so their five sets are asked on one other provider each (``DEMO_ROUTE``).
 """
 
 from __future__ import annotations
@@ -47,6 +46,7 @@ import subprocess
 import sys
 import time
 
+from api_budget.client import Tier
 from study import cqa, reader, systems
 from study.prompts import LOCAL, run_messages
 from study.run import RUNS, question_set, read_cell
@@ -153,8 +153,12 @@ def _as_extract(reply: str) -> str:
     return json.dumps({"requirements": sorted({n for a in r["answers"] for n in a["conditions"]}), **r})
 
 
-def run_demos(model_key: str, seed: int, *, workers: int = 1, variant: str | None = None) -> dict:
+def run_demos(model_key: str, seed: int, *, workers: int = 1, variant: str | None = None,
+              moved: bool = False) -> dict:
+    """One demonstration set. ``moved``: through the model's ``DEMO_ROUTE`` instead of its usual routes,
+    in cell ``provider_check/gold_demo<k>_<provider>__<model>``."""
     from study import prompts
+    from study.run import applicable
 
     demos = demo_set(seed)
     if variant == "extract":
@@ -171,6 +175,12 @@ def run_demos(model_key: str, seed: int, *, workers: int = 1, variant: str | Non
         return msgs + [{"role": "user", "content": reader.user_prompt(q, ev)}]
 
     sha = hashlib.sha256(json.dumps({"system": system_prompt, "demos": demos}, sort_keys=True).encode()).hexdigest()
+    if moved:
+        provider, tier = DEMO_ROUTE[model_key]
+        return run_messages(system="gold", cell=f"gold_{tag}_{provider}__{model_key}", label=f"gold_{tag}",
+                            sha=sha, model_key=model_key, qset="provider_check", build=build,
+                            system_prompt=system_prompt, max_tokens=768, step=f"study_{tag}", workers=workers,
+                            questions=applicable("gold", question_set("hosted")), routes=(tier,))
     return run_messages(system="gold", cell=f"gold_{tag}__{model_key}", label=f"gold_{tag}",
                         sha=sha, model_key=model_key, qset="hosted", build=build, system_prompt=system_prompt,
                         max_tokens=768, step=f"study_{tag}", workers=workers)
@@ -381,15 +391,16 @@ def set_aside_other_providers(model_key: str) -> int:
 
 
 def run_gold_rerun(model_key: str, *, workers: int = 1) -> dict:
-    """The model's frozen gold-context cell asked again through its current route (``LATE_PROVIDER``), so
-    that demonstration sets asked there compare with a frozen set from the same provider."""
+    """The model's frozen gold-context cell asked again through its ``DEMO_ROUTE``, so that demonstration
+    sets asked there compare with a frozen set from the same provider (cell ``gold_<provider>__<model>``)."""
     from study.run import applicable
 
-    return run_messages(system="gold", cell=f"gold_{LATE_PROVIDER[model_key]}__{model_key}", label="gold",
+    provider, tier = DEMO_ROUTE[model_key]
+    return run_messages(system="gold", cell=f"gold_{provider}__{model_key}", label="gold",
                         sha=reader.prompts_sha(), model_key=model_key, qset="provider_check",
                         build=lambda q, ev: reader.messages_for(q, ev), system_prompt=reader.SYSTEM,
                         max_tokens=None, step="study_provider_check", workers=workers, use_cache=False,
-                        questions=applicable("gold", question_set("hosted")))
+                        questions=applicable("gold", question_set("hosted")), routes=(tier,))
 
 
 def run_top8_rerun(model_key: str, *, workers: int = 1) -> dict:
@@ -540,8 +551,10 @@ def demos5_local() -> int:
     return 0
 
 
-def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900.0, client=None) -> bool:
-    """One short, uncached request per provider route until one answers; ``False`` after ``hours``.
+def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900.0, client=None,
+                      routes=None) -> bool:
+    """One short, uncached request per provider route (``routes``, else the model's ``ROUTES``) until one
+    answers; ``False`` after ``hours``.
 
     On 2026-12-19 NVIDIA marked Nemotron-3-Ultra's function DEGRADED on both keys (HTTP 400, "cannot
     be invoked"): every request fails in seconds, so a pass would send 250 questions x 4 attempts x 2
@@ -554,7 +567,7 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
     give_up = time.time() + hours * 3600
     while True:
         last = ""
-        for tier in ROUTES.get(model_key, (MODELS[model_key],)):
+        for tier in routes or ROUTES.get(model_key, (MODELS[model_key],)):
             try:
                 client.complete(messages=[{"role": "user", "content": "Reply with the word OK."}], tier=tier,
                                 step="study_probe", max_tokens=16, use_cache=False)
@@ -570,27 +583,31 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
         time.sleep(every)
 
 
-#: The hosted generator of the five-set comparison. NVIDIA withdrew Nemotron-3-Ultra and Mistral-Large-4
-#: on 2026-12-19, after Nemotron's sets 1-3 had run, so all five sets are asked of Gemma-4-31B on the Gemini
-#: API, its frozen set included (``run_gold_rerun``), so that the five come from one provider.
-DEMO_HOSTED = "gemma31b"
+#: The hosted generators of the five-set comparison and the provider each is asked there. NVIDIA withdrew
+#: both (Gemma-4-31B on 2026-11-24; Nemotron-3-Ultra on 2026-12-19, after its sets 1-3 had run), so every
+#: set, the frozen one included (``run_gold_rerun``), is asked again on one other provider: Gemma on the
+#: Gemini API, Nemotron through OpenRouter pinned to CoreWeave's bf16 endpoint (``STUDY_NEMOTRON_OR``).
+#: The cells sit in ``provider_check``; the published NVIDIA cells stay as they are.
+DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG), "nemotron": ("openrouter", Tier.STUDY_NEMOTRON_OR)}
 
 
 def demos5_jobs(model_key: str, workers: int) -> list[tuple[str, object]]:
-    """The cells a hosted generator needs for five sets: every set for a generator that moved provider
-    (frozen one asked again there), otherwise only the added sets."""
-    if model_key in LATE_PROVIDER:
+    """The cells a hosted generator needs for five sets: every set through its ``DEMO_ROUTE``, frozen one
+    included, or for a generator without one only the added sets on its usual routes."""
+    if model_key in DEMO_ROUTE:
         return ([("gold rerun", lambda: run_gold_rerun(model_key, workers=workers))]
-                + [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers)) for s in DEMO_SEEDS])
+                + [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers, moved=True))
+                   for s in DEMO_SEEDS])
     return [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers)) for s in NEW_DEMO_SEEDS]
 
 
-def demos5_hosted(workers: int, model_key: str = DEMO_HOSTED) -> int:
-    """The hosted generator's demonstration sets (frozen prompt), in passes until complete, as ``hosted``.
+def demos5_one(model_key: str, workers: int) -> int:
+    """One hosted generator's demonstration sets (frozen prompt), in passes until complete, as ``hosted``.
     Each pass waits until the model is served at all (``wait_until_served``)."""
     jobs = demos5_jobs(model_key, workers)
+    routes = (DEMO_ROUTE[model_key][1],) if model_key in DEMO_ROUTE else None
     for _ in range(12):
-        if not wait_until_served(model_key):
+        if not wait_until_served(model_key, routes=routes):
             print(f"{model_key} was not served for 48 hours; stopped (rerun to keep waiting)",
                   file=sys.stderr, flush=True)
             return 1
@@ -601,7 +618,7 @@ def demos5_hosted(workers: int, model_key: str = DEMO_HOSTED) -> int:
                 failed += r.get("failed", 0)
                 print(json.dumps(r), flush=True)
             except Exception as exc:  # noqa: BLE001
-                print(f"{name} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
+                print(f"{model_key} {name} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
                 failed += 1
         if not failed:
             return 0
@@ -609,11 +626,20 @@ def demos5_hosted(workers: int, model_key: str = DEMO_HOSTED) -> int:
     return 1
 
 
+def demos5_hosted(workers: int, models: tuple[str, ...] = tuple(DEMO_ROUTE)) -> int:
+    """``demos5_one`` for each hosted generator at once (they are on different providers)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=len(models)) as pool:
+        codes = list(pool.map(lambda m: demos5_one(m, workers), models))
+    return max(codes, default=0)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "groq-pool", "show-demos",
                                       "demos5-local", "demos5-hosted"))
-    ap.add_argument("--model", default=None, help="hosted: default nemotron; demos5-hosted: default gemma31b")
+    ap.add_argument("--model", default=None, help="hosted: default nemotron; demos5-hosted: default both")
     ap.add_argument("--models", nargs="+", choices=HOSTED_COMPLETION, default=list(HOSTED_COMPLETION),
                     help="hosted2 only: the generators to finish")
     ap.add_argument("--workers", type=int, default=2)
@@ -626,7 +652,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.which == "demos5-local":
         return demos5_local()
     if args.which == "demos5-hosted":
-        return demos5_hosted(args.workers, args.model or DEMO_HOSTED)
+        return demos5_hosted(args.workers, (args.model,) if args.model else tuple(DEMO_ROUTE))
     if args.which == "local2":
         return local2()
     if args.which == "hosted2":

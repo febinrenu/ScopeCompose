@@ -99,10 +99,12 @@ class Backend(Protocol):
 class OpenAICompatibleBackend:
     """Groq, Ollama, or anything else speaking the OpenAI chat-completions API."""
 
-    def __init__(self, name: str, base_url: str, api_key: str, *, timeout: float = 120.0):
+    def __init__(self, name: str, base_url: str, api_key: str, *, timeout: float = 120.0,
+                 extra_body: dict[str, Any] | None = None):
         self.name = name
         self.base_url = base_url
         self._timeout = timeout
+        self._extra_body = dict(extra_body or {})
         try:
             from openai import OpenAI
         except ImportError as exc:  # pragma: no cover - depends on install
@@ -139,15 +141,22 @@ class OpenAICompatibleBackend:
         }
         if response_format:
             kwargs["response_format"] = response_format
+        extra = dict(self._extra_body)
         if reasoning_effort == "off":
             # Hybrid reasoning models (Nemotron 3 on NVIDIA's API) switch thinking off in their chat
             # template; left on, the reasoning alone can exhaust the token limit with no answer.
-            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
+            # OpenRouter takes its own switch and passes it to whichever host serves the model.
+            if "openrouter.ai" in (self.base_url or ""):
+                extra["reasoning"] = {"enabled": False}
+            else:
+                extra["chat_template_kwargs"] = {"enable_thinking": False}
         elif reasoning_effort and supports_reasoning_effort(model):
             # Supported by gpt-oss and qwen on Groq; allam-2-7b rejects it with
             # a 400. The guard matters on the overflow path, where a request
             # built for one model gets re-sent to another.
             kwargs["reasoning_effort"] = reasoning_effort
+        if extra:
+            kwargs["extra_body"] = extra
 
         try:
             resp = self._client.chat.completions.create(**kwargs)

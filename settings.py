@@ -164,6 +164,8 @@ class ProviderSpec:
     base_url: str | None
     api_key: str | None
     timeout_s: float = 120.0          # per request; NVIDIA's free endpoint queues for minutes
+    #: Sent with every request to this provider (OpenRouter: which host serves the model, at what precision).
+    extra_body: dict | None = None
 
     @property
     def configured(self) -> bool:
@@ -252,7 +254,8 @@ def models() -> ModelsConfig:
         else:
             api_key = p.get("api_key_literal")
         providers[name] = ProviderSpec(name=name, base_url=base_url, api_key=api_key,
-                                       timeout_s=float(p.get("timeout_s", 120.0)))
+                                       timeout_s=float(p.get("timeout_s", 120.0)),
+                                       extra_body=p.get("extra_body"))
 
     tiers: dict[str, TierSpec] = {}
     for name, t in (raw.get("tiers") or {}).items():

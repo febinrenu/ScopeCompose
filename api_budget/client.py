@@ -121,6 +121,8 @@ class Tier(str, Enum):
     STUDY_NEMOTRON = "STUDY_NEMOTRON"
     STUDY_NEMOTRON_NV2 = "STUDY_NEMOTRON_NV2"
     """Hosted Nemotron-3-Ultra (550B MoE, 55B active), thinking off, on either NVIDIA key."""
+    STUDY_NEMOTRON_OR = "STUDY_NEMOTRON_OR"
+    """The same weights through OpenRouter, pinned to one bf16 host, after NVIDIA withdrew the model."""
 
     STUDY_OSS20B_NV2 = "STUDY_OSS20B_NV2"
     STUDY_GEMMA31B_NV2 = "STUDY_GEMMA31B_NV2"
@@ -227,7 +229,8 @@ class LLMClient:
                 f"{spec.base_url!r}, api_key={'set' if spec.api_key else 'MISSING'}. "
                 f"Copy .env.example to .env and fill it in."
             )
-        backend = OpenAICompatibleBackend(provider_name, spec.base_url, spec.api_key, timeout=spec.timeout_s)
+        backend = OpenAICompatibleBackend(provider_name, spec.base_url, spec.api_key, timeout=spec.timeout_s,
+                                          extra_body=spec.extra_body)
         self._backends[provider_name] = backend
         return backend
 

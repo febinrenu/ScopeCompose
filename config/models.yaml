@@ -48,6 +48,17 @@ providers:
     api_key_env: GEMINI_API_KEY
     timeout_s: 600
 
+  openrouter:                   # paid; pinned to one host at full precision, never rerouted to another
+    base_url_literal: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    timeout_s: 600
+    extra_body:
+      provider:
+        order: [coreweave]
+        allow_fallbacks: false
+        quantizations: [bf16]
+        require_parameters: true
+
   frontier:
     base_url_env: FRONTIER_BASE_URL
     api_key_env: FRONTIER_API_KEY
@@ -294,6 +305,17 @@ tiers:
 
   STUDY_NEMOTRON_NV2:
     provider: nvidia2
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    temperature: 0.0
+    max_tokens: 1024
+    reasoning_effort: "off"
+    fallback: false
+
+  # NVIDIA withdrew nemotron-3-ultra on 2026-12-19 (HTTP 400, "DEGRADED function cannot be invoked" on
+  # both keys), after its demonstration sets 1-3 had run. The same weights through OpenRouter, pinned to
+  # CoreWeave's bf16 endpoint, answer its five demonstration sets (the frozen one asked again there).
+  STUDY_NEMOTRON_OR:
+    provider: openrouter
     model: nvidia/nemotron-3-ultra-550b-a55b
     temperature: 0.0
     max_tokens: 1024

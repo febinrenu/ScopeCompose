@@ -183,13 +183,14 @@ def run_variant(system: str, variant: str, model_key: str, *, qset: str = "hoste
 def run_messages(*, system: str, cell: str, label: str, sha: str, model_key: str, qset: str,
                  build, system_prompt: str, max_tokens: int, step: str, workers: int = 1,
                  limit: int | None = None, use_cache: bool = True, parse=None, questions=None,
-                 extra=None) -> dict:
+                 extra=None, routes=None) -> dict:
     """Answer ``system``'s context for every question with the messages ``build(q, ev)`` returns.
 
     The generic runner behind the prompt variants and the journal-revision controls: one resumable
     cell file, a configuration check against the cell's earlier records, the model's provider routes
     in turn, and the frozen parser unless ``parse(text, ev, q)`` is given. ``build`` may return
-    ``None`` to record ``extra(q, ev)`` (an answer that needs no call) instead of calling the model."""
+    ``None`` to record ``extra(q, ev)`` (an answer that needs no call) instead of calling the model.
+    ``routes`` replaces the model's provider routes (``ROUTES``) for this cell only."""
     env = systems.Env()
     path = RUNS / qset / f"{cell}.jsonl"
     if path.exists():
@@ -208,7 +209,7 @@ def run_messages(*, system: str, cell: str, label: str, sha: str, model_key: str
         qs = [q for q in qs if q.kind == "conditional" and env.gold(q).condition_only_chunks]
     todo = [q for q in qs if q.id not in done]
     client = get_client()
-    routes = ROUTES.get(model_key, (MODELS[model_key],))
+    routes = tuple(routes) if routes else ROUTES.get(model_key, (MODELS[model_key],))
     lock = threading.Lock()
     summary = {"cell": path.stem, "ran": 0, "failed": 0, "undefined": 0}
     started = time.time()

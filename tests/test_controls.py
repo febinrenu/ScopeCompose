@@ -83,7 +83,22 @@ def test_gives_up_when_the_model_never_comes_back(monkeypatch):
 
 
 def test_a_generator_that_moved_provider_asks_all_five_sets_there():
-    assert controls.DEMO_HOSTED in controls.LATE_PROVIDER
-    assert [n for n, _ in controls.demos5_jobs(controls.DEMO_HOSTED, 2)] == \
-        ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
-    assert [n for n, _ in controls.demos5_jobs("nemotron", 2)] == [f"demos{s}" for s in controls.NEW_DEMO_SEEDS]
+    assert set(controls.DEMO_ROUTE) == {"gemma31b", "nemotron"}
+    for m in controls.DEMO_ROUTE:
+        assert [n for n, _ in controls.demos5_jobs(m, 2)] == ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
+    assert [n for n, _ in controls.demos5_jobs("qwen7b", 2)] == [f"demos{s}" for s in controls.NEW_DEMO_SEEDS]
+    assert "nemotron" not in controls.LATE_PROVIDER      # round 7's provider comparison is Gemma's and gpt-oss's
+
+
+def test_moved_cells_go_to_the_provider_check_through_the_new_route(monkeypatch):
+    seen = []
+    monkeypatch.setattr(controls, "run_messages", lambda **kw: seen.append(kw) or {"failed": 0})
+    controls.run_demos("nemotron", 3, moved=True)
+    controls.run_gold_rerun("nemotron")
+    controls.run_demos("qwen7b", 3)
+    moved, gold, local = seen
+    assert (moved["cell"], moved["qset"]) == ("gold_demo3_openrouter__nemotron", "provider_check")
+    assert moved["routes"] == (controls.Tier.STUDY_NEMOTRON_OR,) and len(moved["questions"]) == 250
+    assert (gold["cell"], gold["label"], gold["routes"]) == ("gold_openrouter__nemotron", "gold",
+                                                           (controls.Tier.STUDY_NEMOTRON_OR,))
+    assert (local["cell"], local["qset"], local.get("routes")) == ("gold_demo3__qwen7b", "hosted", None)
