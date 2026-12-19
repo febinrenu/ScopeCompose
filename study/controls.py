@@ -27,10 +27,12 @@ The quantisation and size controls need no code here: they are ``study.run`` wit
     python -m study.controls local2                      # second set, local generators
     python -m study.controls hosted2                     # second set, hosted generators
     python -m study.controls demos5-local                # sets 4 and 5 (seeds 3, 4), frozen + extract, local
-    python -m study.controls demos5-hosted               # sets 4 and 5, frozen, Nemotron-3-Ultra
+    python -m study.controls demos5-hosted               # all five sets, frozen, Gemma-4-31B on the Gemini API
 
 Second journal revision: two more demonstration sets (``NEW_DEMO_SEEDS``), drawn excluding every example
-of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets.
+of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets. NVIDIA withdrew
+Nemotron-3-Ultra before its sets 4 and 5 ran, so the hosted five-set comparison is Gemma-4-31B's
+(``DEMO_HOSTED``); Nemotron keeps its three sets.
 """
 
 from __future__ import annotations
@@ -378,6 +380,18 @@ def set_aside_other_providers(model_key: str) -> int:
     return len(old)
 
 
+def run_gold_rerun(model_key: str, *, workers: int = 1) -> dict:
+    """The model's frozen gold-context cell asked again through its current route (``LATE_PROVIDER``), so
+    that demonstration sets asked there compare with a frozen set from the same provider."""
+    from study.run import applicable
+
+    return run_messages(system="gold", cell=f"gold_{LATE_PROVIDER[model_key]}__{model_key}", label="gold",
+                        sha=reader.prompts_sha(), model_key=model_key, qset="provider_check",
+                        build=lambda q, ev: reader.messages_for(q, ev), system_prompt=reader.SYSTEM,
+                        max_tokens=None, step="study_provider_check", workers=workers, use_cache=False,
+                        questions=applicable("gold", question_set("hosted")))
+
+
 def run_top8_rerun(model_key: str, *, workers: int = 1) -> dict:
     """The model's top-8 cell asked again through its current route (``LATE_PROVIDER``)."""
     from study.run import applicable
@@ -556,22 +570,38 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
         time.sleep(every)
 
 
-def demos5_hosted(workers: int) -> int:
-    """The same two sets for Nemotron-3-Ultra (frozen prompt), in passes until complete, as ``hosted``.
+#: The hosted generator of the five-set comparison. NVIDIA withdrew Nemotron-3-Ultra and Mistral-Large-4
+#: on 2026-12-19, after Nemotron's sets 1-3 had run, so all five sets are asked of Gemma-4-31B on the Gemini
+#: API, its frozen set included (``run_gold_rerun``), so that the five come from one provider.
+DEMO_HOSTED = "gemma31b"
+
+
+def demos5_jobs(model_key: str, workers: int) -> list[tuple[str, object]]:
+    """The cells a hosted generator needs for five sets: every set for a generator that moved provider
+    (frozen one asked again there), otherwise only the added sets."""
+    if model_key in LATE_PROVIDER:
+        return ([("gold rerun", lambda: run_gold_rerun(model_key, workers=workers))]
+                + [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers)) for s in DEMO_SEEDS])
+    return [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers)) for s in NEW_DEMO_SEEDS]
+
+
+def demos5_hosted(workers: int, model_key: str = DEMO_HOSTED) -> int:
+    """The hosted generator's demonstration sets (frozen prompt), in passes until complete, as ``hosted``.
     Each pass waits until the model is served at all (``wait_until_served``)."""
+    jobs = demos5_jobs(model_key, workers)
     for _ in range(12):
-        if not wait_until_served("nemotron"):
-            print("Nemotron-3-Ultra was not served for 48 hours; stopped (rerun to keep waiting)",
+        if not wait_until_served(model_key):
+            print(f"{model_key} was not served for 48 hours; stopped (rerun to keep waiting)",
                   file=sys.stderr, flush=True)
             return 1
         failed = 0
-        for seed in NEW_DEMO_SEEDS:
+        for name, job in jobs:
             try:
-                r = run_demos("nemotron", seed, workers=workers)
+                r = job()
                 failed += r.get("failed", 0)
                 print(json.dumps(r), flush=True)
             except Exception as exc:  # noqa: BLE001
-                print(f"demos{seed} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
+                print(f"{name} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
                 failed += 1
         if not failed:
             return 0
@@ -583,7 +613,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("which", choices=("local", "hosted", "local2", "hosted2", "groq-pool", "show-demos",
                                       "demos5-local", "demos5-hosted"))
-    ap.add_argument("--model", default="nemotron")
+    ap.add_argument("--model", default=None, help="hosted: default nemotron; demos5-hosted: default gemma31b")
     ap.add_argument("--models", nargs="+", choices=HOSTED_COMPLETION, default=list(HOSTED_COMPLETION),
                     help="hosted2 only: the generators to finish")
     ap.add_argument("--workers", type=int, default=2)
@@ -596,14 +626,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.which == "demos5-local":
         return demos5_local()
     if args.which == "demos5-hosted":
-        return demos5_hosted(args.workers)
+        return demos5_hosted(args.workers, args.model or DEMO_HOSTED)
     if args.which == "local2":
         return local2()
     if args.which == "hosted2":
         return hosted2(args.workers, tuple(args.models))
     if args.which == "groq-pool":
         return groq_pool(args.workers)
-    return local() if args.which == "local" else hosted(args.model, args.workers)
+    return local() if args.which == "local" else hosted(args.model or "nemotron", args.workers)
 
 
 if __name__ == "__main__":

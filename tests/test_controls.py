@@ -80,3 +80,10 @@ def test_gives_up_when_the_model_never_comes_back(monkeypatch):
     probe = _Probe(down=10**6)
     assert not controls.wait_until_served("nemotron", hours=0.0, every=60, client=probe)
     assert len(probe.calls) == 2                 # one request on each route, then no wait past the limit
+
+
+def test_a_generator_that_moved_provider_asks_all_five_sets_there():
+    assert controls.DEMO_HOSTED in controls.LATE_PROVIDER
+    assert [n for n, _ in controls.demos5_jobs(controls.DEMO_HOSTED, 2)] == \
+        ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
+    assert [n for n, _ in controls.demos5_jobs("nemotron", 2)] == [f"demos{s}" for s in controls.NEW_DEMO_SEEDS]
