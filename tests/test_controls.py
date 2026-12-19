@@ -83,22 +83,51 @@ def test_gives_up_when_the_model_never_comes_back(monkeypatch):
 
 
 def test_a_generator_that_moved_provider_asks_all_five_sets_there():
-    assert set(controls.DEMO_ROUTE) == {"gemma31b", "nemotron"}
-    for m in controls.DEMO_ROUTE:
-        assert [n for n, _ in controls.demos5_jobs(m, 2)] == ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
-    assert [n for n, _ in controls.demos5_jobs("qwen7b", 2)] == [f"demos{s}" for s in controls.NEW_DEMO_SEEDS]
+    assert set(controls.DEMO_ROUTE) == {"gemma31b"} and controls.DEMOS5_HOSTED == ("gemma31b", "nemotron")
+    assert [n for n, _ in controls.demos5_jobs("gemma31b", 2)] == \
+        ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
+    # Nemotron stays with its published NVIDIA sets 1-3: only sets 4 and 5 are asked
+    assert [n for n, _ in controls.demos5_jobs("nemotron", 2)] == [f"demos{s}" for s in controls.NEW_DEMO_SEEDS]
     assert "nemotron" not in controls.LATE_PROVIDER      # round 7's provider comparison is Gemma's and gpt-oss's
 
 
 def test_moved_cells_go_to_the_provider_check_through_the_new_route(monkeypatch):
     seen = []
     monkeypatch.setattr(controls, "run_messages", lambda **kw: seen.append(kw) or {"failed": 0})
-    controls.run_demos("nemotron", 3, moved=True)
-    controls.run_gold_rerun("nemotron")
-    controls.run_demos("qwen7b", 3)
-    moved, gold, local = seen
-    assert (moved["cell"], moved["qset"]) == ("gold_demo3_openrouter__nemotron", "provider_check")
-    assert moved["routes"] == (controls.Tier.STUDY_NEMOTRON_OR,) and len(moved["questions"]) == 250
-    assert (gold["cell"], gold["label"], gold["routes"]) == ("gold_openrouter__nemotron", "gold",
-                                                           (controls.Tier.STUDY_NEMOTRON_OR,))
-    assert (local["cell"], local["qset"], local.get("routes")) == ("gold_demo3__qwen7b", "hosted", None)
+    controls.run_demos("gemma31b", 3, moved=True, stop_after=6)
+    controls.run_gold_rerun("gemma31b")
+    controls.run_demos("nemotron", 3, stop_after=6)
+    moved, gold, nemo = seen
+    assert (moved["cell"], moved["qset"], moved["stop_after"]) == ("gold_demo3_google__gemma31b", "provider_check", 6)
+    assert moved["routes"] == (controls.Tier.STUDY_GEMMA31B_GG,) and len(moved["questions"]) == 250
+    assert (gold["cell"], gold["label"], gold["routes"]) == ("gold_google__gemma31b", "gold",
+                                                           (controls.Tier.STUDY_GEMMA31B_GG,))
+    assert (nemo["cell"], nemo["qset"], nemo.get("routes"), nemo["stop_after"]) == \
+        ("gold_demo3__nemotron", "hosted", None, 6)
+
+
+def test_a_pass_stops_asking_once_the_provider_is_down(tmp_path, monkeypatch):
+    """Questions in a row failing on every route end the pass early; they count as failed, so the next
+    pass asks them, and a success in between resets the count."""
+    from api_budget import BackendError
+    from study import cqa, prompts
+
+    monkeypatch.setattr(prompts, "RUNS", tmp_path)
+    qs = [q for q in cqa.hosted_questions() if q.kind == "conditional"][:10]
+    calls = []
+
+    class Down:
+        def complete(self, **kw):
+            calls.append(kw["tier"])
+            if len(calls) == 3:                      # one answer between failures resets the streak
+                return type("R", (), {"text": "{}", "prompt_tokens": 1, "completion_tokens": 1, "latency_s": 0.1})()
+            raise BackendError("nvidia returned 400: DEGRADED function cannot be invoked")
+
+    monkeypatch.setattr(prompts, "get_client", lambda: Down())
+    build = lambda q, ev: [{"role": "user", "content": "x"}]
+    s = prompts.run_messages(system="gold", cell="c", label="gold_demo3", sha="x", model_key="nemotron",
+                             qset="hosted", build=build, system_prompt="s", max_tokens=8, step="t",
+                             questions=qs, stop_after=2)
+    # q1 fails on both routes (2 calls), q2 answered on its first route (call 3), q3 and q4 fail (4 calls),
+    # then the remaining six are not asked
+    assert len(calls) == 7 and s["ran"] == 1 and s["failed"] == 9 and s["not_asked"] == 6

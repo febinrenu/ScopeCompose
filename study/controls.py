@@ -30,8 +30,9 @@ The quantisation and size controls need no code here: they are ``study.run`` wit
     python -m study.controls demos5-hosted               # all five sets, frozen, Gemma-4-31B and Nemotron-3-Ultra
 
 Second journal revision: two more demonstration sets (``NEW_DEMO_SEEDS``), drawn excluding every example
-of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets. NVIDIA withdrew
-both hosted generators, so their five sets are asked on one other provider each (``DEMO_ROUTE``).
+of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets. Gemma-4-31B's
+five sets are asked on the Gemini API (``DEMO_ROUTE``); Nemotron-3-Ultra's sets 4 and 5 on NVIDIA whenever
+its intermittent endpoint answers (``demos5_one``).
 """
 
 from __future__ import annotations
@@ -154,9 +155,9 @@ def _as_extract(reply: str) -> str:
 
 
 def run_demos(model_key: str, seed: int, *, workers: int = 1, variant: str | None = None,
-              moved: bool = False) -> dict:
+              moved: bool = False, stop_after: int | None = None) -> dict:
     """One demonstration set. ``moved``: through the model's ``DEMO_ROUTE`` instead of its usual routes,
-    in cell ``provider_check/gold_demo<k>_<provider>__<model>``."""
+    in cell ``provider_check/gold_demo<k>_<provider>__<model>``. ``stop_after``: as ``run_messages``."""
     from study import prompts
     from study.run import applicable
 
@@ -180,10 +181,11 @@ def run_demos(model_key: str, seed: int, *, workers: int = 1, variant: str | Non
         return run_messages(system="gold", cell=f"gold_{tag}_{provider}__{model_key}", label=f"gold_{tag}",
                             sha=sha, model_key=model_key, qset="provider_check", build=build,
                             system_prompt=system_prompt, max_tokens=768, step=f"study_{tag}", workers=workers,
-                            questions=applicable("gold", question_set("hosted")), routes=(tier,))
+                            questions=applicable("gold", question_set("hosted")), routes=(tier,),
+                            stop_after=stop_after)
     return run_messages(system="gold", cell=f"gold_{tag}__{model_key}", label=f"gold_{tag}",
                         sha=sha, model_key=model_key, qset="hosted", build=build, system_prompt=system_prompt,
-                        max_tokens=768, step=f"study_{tag}", workers=workers)
+                        max_tokens=768, step=f"study_{tag}", workers=workers, stop_after=stop_after)
 
 
 # --------------------------------------------------------------------------- #
@@ -390,7 +392,7 @@ def set_aside_other_providers(model_key: str) -> int:
     return len(old)
 
 
-def run_gold_rerun(model_key: str, *, workers: int = 1) -> dict:
+def run_gold_rerun(model_key: str, *, workers: int = 1, stop_after: int | None = None) -> dict:
     """The model's frozen gold-context cell asked again through its ``DEMO_ROUTE``, so that demonstration
     sets asked there compare with a frozen set from the same provider (cell ``gold_<provider>__<model>``)."""
     from study.run import applicable
@@ -400,7 +402,8 @@ def run_gold_rerun(model_key: str, *, workers: int = 1) -> dict:
                         sha=reader.prompts_sha(), model_key=model_key, qset="provider_check",
                         build=lambda q, ev: reader.messages_for(q, ev), system_prompt=reader.SYSTEM,
                         max_tokens=None, step="study_provider_check", workers=workers, use_cache=False,
-                        questions=applicable("gold", question_set("hosted")), routes=(tier,))
+                        questions=applicable("gold", question_set("hosted")), routes=(tier,),
+                        stop_after=stop_after)
 
 
 def run_top8_rerun(model_key: str, *, workers: int = 1) -> dict:
@@ -565,6 +568,7 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
 
     client = client or get_client()
     give_up = time.time() + hours * 3600
+    tries = 0
     while True:
         last = ""
         for tier in routes or ROUTES.get(model_key, (MODELS[model_key],)):
@@ -578,39 +582,48 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
                 last = str(exc)[:200]
         if time.time() + every > give_up:
             return False
-        print(f"{time.strftime('%d %b %H:%M')} {model_key} not served ({last}); next check in {every / 60:.0f} min",
-              file=sys.stderr, flush=True)
+        if tries % max(1, round(1800 / every)) == 0:          # first failure, then every half hour
+            print(f"{time.strftime('%d %b %H:%M')} {model_key} not served ({last}); checking every "
+                  f"{every / 60:.0f} min", file=sys.stderr, flush=True)
+        tries += 1
         time.sleep(every)
 
 
-#: The hosted generators of the five-set comparison and the provider each is asked there. NVIDIA withdrew
-#: both (Gemma-4-31B on 2026-11-24; Nemotron-3-Ultra on 2026-12-19, after its sets 1-3 had run), so every
-#: set, the frozen one included (``run_gold_rerun``), is asked again on one other provider: Gemma on the
-#: Gemini API, Nemotron through OpenRouter pinned to CoreWeave's bf16 endpoint (``STUDY_NEMOTRON_OR``).
-#: The cells sit in ``provider_check``; the published NVIDIA cells stay as they are.
-DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG), "nemotron": ("openrouter", Tier.STUDY_NEMOTRON_OR)}
+#: Hosted generators whose five sets are all asked on another provider than their published cells', the
+#: frozen one included (``run_gold_rerun``): NVIDIA withdrew Gemma-4-31B on 2026-11-24, so Gemma's sets come
+#: from the Gemini API (cells in ``provider_check``). Nemotron-3-Ultra stays on NVIDIA, where its sets 1-3
+#: ran: the endpoint has been intermittent since 2026-12-19 (HTTP 400 "DEGRADED function" for hours at a
+#: time), so its sets 4 and 5 are asked whenever it answers (``demos5_one``). The OpenRouter tier
+#: (``STUDY_NEMOTRON_OR``) is configured but not used for the reported cells.
+DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG)}
+DEMOS5_HOSTED = ("gemma31b", "nemotron")
 
 
-def demos5_jobs(model_key: str, workers: int) -> list[tuple[str, object]]:
+def demos5_jobs(model_key: str, workers: int, stop_after: int | None = None) -> list[tuple[str, object]]:
     """The cells a hosted generator needs for five sets: every set through its ``DEMO_ROUTE``, frozen one
     included, or for a generator without one only the added sets on its usual routes."""
     if model_key in DEMO_ROUTE:
-        return ([("gold rerun", lambda: run_gold_rerun(model_key, workers=workers))]
-                + [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers, moved=True))
+        return ([("gold rerun", lambda: run_gold_rerun(model_key, workers=workers, stop_after=stop_after))]
+                + [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers, moved=True,
+                                                         stop_after=stop_after))
                    for s in DEMO_SEEDS])
-    return [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers)) for s in NEW_DEMO_SEEDS]
+    return [(f"demos{s}", lambda s=s: run_demos(model_key, s, workers=workers, stop_after=stop_after))
+            for s in NEW_DEMO_SEEDS]
 
 
-def demos5_one(model_key: str, workers: int) -> int:
-    """One hosted generator's demonstration sets (frozen prompt), in passes until complete, as ``hosted``.
-    Each pass waits until the model is served at all (``wait_until_served``)."""
-    jobs = demos5_jobs(model_key, workers)
+def demos5_one(model_key: str, workers: int, *, hours: float = 72.0, every: float = 120.0,
+               stop_after: int = 6, max_passes: int = 500) -> int:
+    """One hosted generator's demonstration sets (frozen prompt), in passes until complete, for up to
+    ``hours``. Before each pass a probe every ``every`` seconds waits until the model answers at all; a pass
+    stops asking once ``stop_after`` questions in a row have failed (the provider went down again), so an
+    intermittent endpoint is used whenever it is up and costs one probe per ``every`` while it is down."""
+    jobs = demos5_jobs(model_key, workers, stop_after)
     routes = (DEMO_ROUTE[model_key][1],) if model_key in DEMO_ROUTE else None
-    for _ in range(12):
-        if not wait_until_served(model_key, routes=routes):
-            print(f"{model_key} was not served for 48 hours; stopped (rerun to keep waiting)",
-                  file=sys.stderr, flush=True)
-            return 1
+    give_up = time.time() + hours * 3600
+    for _ in range(max_passes):
+        left = (give_up - time.time()) / 3600
+        if left <= 0 or not wait_until_served(model_key, routes=routes, every=every, hours=left):
+            break
         failed = 0
         for name, job in jobs:
             try:
@@ -621,12 +634,14 @@ def demos5_one(model_key: str, workers: int) -> int:
                 print(f"{model_key} {name} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
                 failed += 1
         if not failed:
+            print(f"{model_key}: all demonstration sets complete", file=sys.stderr, flush=True)
             return 0
-        time.sleep(120)
+        time.sleep(every)
+    print(f"{model_key}: not complete after {hours:.0f} hours; rerun to resume", file=sys.stderr, flush=True)
     return 1
 
 
-def demos5_hosted(workers: int, models: tuple[str, ...] = tuple(DEMO_ROUTE)) -> int:
+def demos5_hosted(workers: int, models: tuple[str, ...] = DEMOS5_HOSTED) -> int:
     """``demos5_one`` for each hosted generator at once (they are on different providers)."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -652,7 +667,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.which == "demos5-local":
         return demos5_local()
     if args.which == "demos5-hosted":
-        return demos5_hosted(args.workers, (args.model,) if args.model else tuple(DEMO_ROUTE))
+        return demos5_hosted(args.workers, (args.model,) if args.model else DEMOS5_HOSTED)
     if args.which == "local2":
         return local2()
     if args.which == "hosted2":
