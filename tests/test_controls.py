@@ -52,3 +52,31 @@ def test_added_demonstration_sets_share_no_example_and_stay_on_tuning_pages():
         assert not set(picks[s]) & others
     for ids in picks.values():
         assert set(ids) <= tuning and not set(ids) & reader.DEMO_QUESTION_IDS
+
+
+class _Probe:
+    """A client whose first ``down`` calls fail as NVIDIA's degraded function does."""
+
+    def __init__(self, down: int):
+        self.down, self.calls = down, []
+
+    def complete(self, **kw):
+        self.calls.append(kw["tier"])
+        if len(self.calls) <= self.down:
+            raise RuntimeError("nvidia returned 400: DEGRADED function cannot be invoked")
+        return object()
+
+
+def test_waits_through_a_provider_outage_with_one_request_per_route(monkeypatch):
+    slept = []
+    monkeypatch.setattr(controls.time, "sleep", slept.append)
+    probe = _Probe(down=3)                       # both routes fail, then the first route fails again
+    assert controls.wait_until_served("nemotron", every=60, client=probe)
+    assert len(probe.calls) == 4 and slept == [60]
+
+
+def test_gives_up_when_the_model_never_comes_back(monkeypatch):
+    monkeypatch.setattr(controls.time, "sleep", lambda s: None)
+    probe = _Probe(down=10**6)
+    assert not controls.wait_until_served("nemotron", hours=0.0, every=60, client=probe)
+    assert len(probe.calls) == 2                 # one request on each route, then no wait past the limit

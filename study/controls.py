@@ -526,9 +526,44 @@ def demos5_local() -> int:
     return 0
 
 
+def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900.0, client=None) -> bool:
+    """One short, uncached request per provider route until one answers; ``False`` after ``hours``.
+
+    On 2026-12-19 NVIDIA marked Nemotron-3-Ultra's function DEGRADED on both keys (HTTP 400, "cannot
+    be invoked"): every request fails in seconds, so a pass would send 250 questions x 4 attempts x 2
+    routes for nothing. This costs one request per route every ``every`` seconds instead."""
+    from api_budget import TruncatedResponseError
+    from api_budget.client import get_client
+    from study.run import MODELS, ROUTES
+
+    client = client or get_client()
+    give_up = time.time() + hours * 3600
+    while True:
+        last = ""
+        for tier in ROUTES.get(model_key, (MODELS[model_key],)):
+            try:
+                client.complete(messages=[{"role": "user", "content": "Reply with the word OK."}], tier=tier,
+                                step="study_probe", max_tokens=16, use_cache=False)
+                return True
+            except TruncatedResponseError:       # it answered, only at more length than 16 tokens
+                return True
+            except Exception as exc:  # noqa: BLE001
+                last = str(exc)[:200]
+        if time.time() + every > give_up:
+            return False
+        print(f"{time.strftime('%d %b %H:%M')} {model_key} not served ({last}); next check in {every / 60:.0f} min",
+              file=sys.stderr, flush=True)
+        time.sleep(every)
+
+
 def demos5_hosted(workers: int) -> int:
-    """The same two sets for Nemotron-3-Ultra (frozen prompt), in passes until complete, as ``hosted``."""
+    """The same two sets for Nemotron-3-Ultra (frozen prompt), in passes until complete, as ``hosted``.
+    Each pass waits until the model is served at all (``wait_until_served``)."""
     for _ in range(12):
+        if not wait_until_served("nemotron"):
+            print("Nemotron-3-Ultra was not served for 48 hours; stopped (rerun to keep waiting)",
+                  file=sys.stderr, flush=True)
+            return 1
         failed = 0
         for seed in NEW_DEMO_SEEDS:
             try:
