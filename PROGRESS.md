@@ -27,8 +27,8 @@ chunking (2), a consolidated comparison of demonstration-set variability (3). De
   dependency chunks run end to end with both local generators.
 - Comment 3: demonstration seeds 3 and 4, disjoint from every earlier set; `round8.demo_variability` and
   Table 5 (SD 0.9 to 2.3 points of F1 with conditions across sets, close to the SD across prompting
-  strategies; 16 to 45% of conditional questions get identical conditions from every set). Gemma-4-31B's
-  five sets on the Gemini API; Nemotron-3-Ultra's sets 4 and 5 wait on NVIDIA, which has reported the model
+  strategies; 16 to 53% of conditional questions get identical conditions from every set). Gemma-4-31B's
+  five sets on the Gemini API, complete 20 December; Nemotron-3-Ultra's sets 4 and 5 wait on NVIDIA, which has reported the model
   degraded since 19 December.
 - Page budget: passages shortened and redundant sentences removed to keep both PDFs and both Word files at
   25 pages; `paper/word_floats.ps1` lets Word tables float as LaTeX sets them. Highlighting compares against
