@@ -264,3 +264,30 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    kept apart in `study/runs/provider_check/`. Both models' top-8 cells, mostly served by NVIDIA, are asked again on the
    new provider (`controls.run_top8_rerun`), so that the completion effect compares answers from one provider
    and the two providers' top-8 answers measure the change itself.
+
+9. **Second journal round, TCSST-26-797 (2026-12-19 to 2026-12-20, after every earlier result was computed).**
+   All exploratory, unadjusted:
+   (i) *Adaptive chunking* (`study/round8.py`, `cqa.chunk_doc`): `dependency` chunks end at the first weak
+   link between an element and the three before it (certain where `rulex` glues them or the filter's NLI
+   model gives entailment or contradiction of at least 0.5, neither element a heading; otherwise Contriever
+   similarity), with the cut-off chosen on the tuning pages only so that segments average the fixed chunks'
+   size there (0.735 on a 0.005 grid), segments over 300 words cut at their weakest link and those under 20
+   merged; `llmseg` chunks start where local Qwen2.5-14B (Q4_K_M, temperature 0) places a passage start on
+   each page shown as numbered elements (pages over 2,000 words in parts ending at a heading; an unusable
+   answer packs that part as `fixed`); `oracle` chunks, as many per page as `fixed`, place cuts with the
+   annotation to split the fewest gold spans. Measured as the earlier chunkers (separation, condition-only
+   chunks, coverage within the top 8's word budget with paired page-bootstrap intervals, top-k curves);
+   `dependency` also end to end with the local generators, `top8` and `gold`, evaluation set. NVIDIA's
+   Nemotron-3-Ultra, planned as the LLM segmenter, was not being served when segmentation ran.
+   (ii) *Five demonstration sets*: seeds 3 and 4 added, drawn excluding every example of the earlier sets
+   (`controls.DISJOINT_FROM`); frozen and extraction prompts for the local generators, frozen for
+   Gemma-4-31B and Nemotron-3-Ultra; summarised per generator and prompt (mean, SD, range, identical stated
+   conditions, every pairwise F1c difference with its interval) against the SD across the six prompting
+   strategies (`round8.demo_variability`, Table 5). Gemma-4-31B's five sets, its published set included,
+   were asked on the Gemini API (`controls.DEMO_ROUTE`), since NVIDIA no longer serves it (deviation 8);
+   Nemotron-3-Ultra's sets 4 and 5 were asked on NVIDIA, where its other sets ran, whenever the endpoint
+   answered (it was reported degraded from 2026-12-19).
+   (iii) *Agreement on every collection* (`study/domains/agreement.py`): the three non-author annotators
+   label a blind sample of 30 lines from each of ConditionalQA, HousingQA, TrialGPT and doc2dial, and 20
+   pairs from each of the four scorer-transfer collections, under one guide; Fleiss' kappa with a bootstrap
+   interval over items, and the majority against each collection's own label.

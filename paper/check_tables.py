@@ -1,5 +1,6 @@
-"""Rescore every cell in Tables 4 and 7 with the official ConditionalQA evaluate.py, from the raw cell files and
-the raw benchmark files, without the study's scoring code, and compare with the generated LaTeX tables.
+"""Rescore every F1-with-conditions cell of Tables 6 and 10, and Table 5's means and SDs over demonstration sets,
+with the official ConditionalQA evaluate.py, from the raw cell files and the raw benchmark files, without the
+study's scoring code, and compare with the generated LaTeX tables.
 
     python paper/check_tables.py
 """
@@ -73,6 +74,67 @@ def check(table, qset, models, width):
     return bad
 
 
+def read_preds(path):
+    out = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            out[r["qid"]] = [[a, list(c)] for a, c in r["answers"]]
+    return out
+
+
+#: Table 5's rows: (prompt group, generator label) -> the cell file of each demonstration set, set 1 first
+DEMO_FILES = {}
+for _m, _label in (("qwen7b", "Qwen2.5-7B"), ("llama8b", "Llama-3.1-8B")):
+    DEMO_FILES[("Frozen prompt", _label)] = [f"eval/gold__{_m}"] + [f"hosted/gold_demo{s}__{_m}" for s in (1, 2, 3, 4)]
+    DEMO_FILES[("Direct condition extraction", _label)] = ([f"hosted/gold_pextract__{_m}"]
+                                                           + [f"hosted/gold_pextract_demo{s}__{_m}" for s in (1, 2, 3, 4)])
+DEMO_FILES[("Frozen prompt", r"Gemma-4-31B$^{\ast}$")] = (["provider_check/gold_google__gemma31b"]
+                                                          + [f"provider_check/gold_demo{s}_google__gemma31b" for s in (1, 2, 3, 4)])
+DEMO_FILES[("Frozen prompt", "Nemotron-3-Ultra")] = ["hosted/gold__nemotron"] + [f"hosted/gold_demo{s}__nemotron"
+                                                                                for s in (1, 2, 3, 4)]
+
+
+def check_demos(table):
+    """Table 5: the mean and SD over demonstration sets of F1 with conditions on conditional and unconditional
+    questions, rescored per set with the official scorer on the hosted subsample's answerable questions."""
+    import statistics
+
+    pop = set(read_preds(ROOT / "study" / "runs" / "hosted" / "gold_demo1__qwen7b.jsonl"))
+    cond = sorted(q for q in pop if any(a[1] for a in refs[q]))
+    unc = sorted(q for q in pop if refs[q] and not any(a[1] for a in refs[q]))
+    group, bad, n = None, 0, 0
+    for line in Path(table).read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"\\multicolumn\{\d+\}\{l\}\{\\textit\{(.+?)\}\}", line):
+            group = m.group(1)
+            continue
+        m = re.match(r"\\quad (.+?) & (.*)\\\\", line)
+        if not m or (group, m.group(1)) not in DEMO_FILES:
+            continue
+        got = [c.strip() for c in m.group(2).split("&")]
+        if got[0] == "--":
+            continue
+        sets = []
+        for f in DEMO_FILES[(group, m.group(1))]:
+            p = ROOT / "study" / "runs" / f"{f}.jsonl"
+            if p.exists() and pop <= set(preds := read_preds(p)):
+                sets.append(preds)
+        if str(len(sets)) != got[0]:
+            bad += 1
+            print(f"MISMATCH {group} / {m.group(1)}: table has {got[0]} sets, {len(sets)} complete cell files")
+            continue
+        for name, ids, cell in (("F1c C", cond, got[3]), ("F1c U", unc, got[4])):
+            vals = [official(s, ids) for s in sets]
+            v = f"{statistics.fmean(vals):.1f}\\,$\\pm$\\,{statistics.stdev(vals):.1f}"
+            n += 1
+            if v != cell:
+                bad += 1
+                print(f"MISMATCH {group} / {m.group(1)} {name}: table {cell}, official {v}")
+    print(f"{Path(table).name}: {n} values rescored, {bad} mismatches")
+    return bad
+
+
 bad = check(ROOT / "paper/tables/endtoend.tex", "eval", ("qwen7b", "llama8b"), 3)
 bad += check(ROOT / "paper/tables/hosted.tex", "hosted", ("oss20b", "gemma31b", "nemotron"), 3)
+bad += check_demos(ROOT / "paper/tables/demos.tex")
 sys.exit(1 if bad else 0)

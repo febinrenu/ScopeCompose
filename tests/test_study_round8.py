@@ -146,3 +146,43 @@ def test_oracle_without_gold_evens_out_the_sizes(monkeypatch):
 @pytest.mark.parametrize("strategy", ["dependency", "llmseg", "oracle"])
 def test_the_new_strategies_are_registered(strategy):
     assert strategy in cqa.STRATEGIES
+
+
+# --------------------------------------------------------------------------- #
+# five demonstration sets
+# --------------------------------------------------------------------------- #
+
+
+def test_stated_conditions_ignore_answer_order_and_spacing():
+    a = {"answers": [["yes", ["if you live in England ", "if you are 18"]], ["no", []]]}
+    b = {"answers": [["no", []], ["yes", ["if you are 18", "if you live in England"]]]}
+    assert round8._stated(a) == round8._stated(b)
+    assert round8._stated({"answers": [["yes", []]]}) == frozenset()
+    assert round8._stated(None) != round8._stated({"answers": []})        # a missing answer never matches
+
+
+def test_spread_is_mean_sd_and_range():
+    s = round8._spread([0.1, 0.2, 0.3])
+    assert s["mean"] == pytest.approx(0.2) and s["sd"] == pytest.approx(0.1)
+    assert (s["min"], s["max"]) == (0.1, 0.3)
+
+
+def test_every_generator_has_five_set_files_with_the_published_set_first():
+    from study.controls import DEMO_ROUTE
+
+    for m, prompt in round8.DEMO_ROWS:
+        files = round8.demo_cells(m, prompt)
+        assert list(files) == ["set1", "set2", "set3", "set4", "set5"]
+        names = [p.name for p in files.values()]
+        assert len(set(names)) == 5
+        if m in DEMO_ROUTE and prompt == "frozen":           # all five from the one provider
+            assert all(p.parent.name == "provider_check" and f"_{DEMO_ROUTE[m][0]}__" in p.name
+                       for p in files.values())
+
+
+def test_the_demo_table_marks_a_generator_without_complete_sets():
+    from study import report
+
+    rows = report.demo_rows({"demo_variability": {}})
+    assert rows.count(r"\multicolumn{9}") == 2
+    assert all(line.count("&") == 8 for line in rows.splitlines() if line.startswith(r"\quad"))

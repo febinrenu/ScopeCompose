@@ -397,6 +397,9 @@ def adaptive_chunking() -> dict:
         out[strategy]["max_gain_at_words"] = max(gaps) if gaps else float("nan")
         out[strategy]["min_gain_at_words"] = min(gaps) if gaps else float("nan")
     out["curves"]["fixed"] = fixed_curve
+    gains = [out[s][k] for s in ("dependency", "llmseg") if s in out for k in ("max_gain_at_words", "min_gain_at_words")]
+    if gains:                                   # the two adaptive chunkers (the oracle is reported apart)
+        out["adaptive_max_gain"], out["adaptive_min_gain"] = max(gains), min(gains)
     if "dependency" in out:
         out["dependency"]["links"] = _link_summary()
     if "llmseg" in out:
@@ -441,7 +444,110 @@ def adaptive_end_to_end(strategy: str | None = None) -> dict:
     return out
 
 
-SECTIONS = {"adaptive_chunking": adaptive_chunking, "adaptive_end_to_end": adaptive_end_to_end}
+# --------------------------------------------------------------------------- #
+# Comment 3: variability across five demonstration sets
+# --------------------------------------------------------------------------- #
+
+#: (generator, prompt) rows of the five-set comparison, in table order
+DEMO_ROWS = (("qwen7b", "frozen"), ("llama8b", "frozen"), ("gemma31b", "frozen"), ("nemotron", "frozen"),
+             ("qwen7b", "extract"), ("llama8b", "extract"))
+
+
+def demo_cells(m: str, prompt: str) -> dict[str, object]:
+    """``set1`` (the published demonstrations) to ``set5``: the cell files of one generator and prompt.
+    A generator whose sets were asked on another provider (``controls.DEMO_ROUTE``) has its frozen set
+    asked there again, so that all five come from one provider."""
+    from study.controls import DEMO_ROUTE, DEMO_SEEDS
+    from study.run import RUNS, cell_path
+
+    hosted, check = RUNS / "hosted", RUNS / "provider_check"
+    if prompt == "extract":
+        return {"set1": hosted / f"gold_pextract__{m}.jsonl",
+                **{f"set{s + 1}": hosted / f"gold_pextract_demo{s}__{m}.jsonl" for s in DEMO_SEEDS}}
+    if m in DEMO_ROUTE:
+        p = DEMO_ROUTE[m][0]
+        return {"set1": check / f"gold_{p}__{m}.jsonl",
+                **{f"set{s + 1}": check / f"gold_demo{s}_{p}__{m}.jsonl" for s in DEMO_SEEDS}}
+    first = cell_path("gold", m, "eval" if m in ("qwen7b", "llama8b") else "hosted", systems.Env())
+    return {"set1": first, **{f"set{s + 1}": hosted / f"gold_demo{s}__{m}.jsonl" for s in DEMO_SEEDS}}
+
+
+def _stated(rec: dict | None) -> frozenset[str]:
+    """The conditions an answer states, over all its answers (None when the question is missing)."""
+    if rec is None:
+        return frozenset({"<missing>"})
+    return frozenset(c.strip() for a in rec.get("answers") or [] for c in (a[1] if len(a) > 1 else []))
+
+
+def _spread(vals: list[float]) -> dict:
+    return {"mean": st.fmean(vals), "sd": st.stdev(vals) if len(vals) > 1 else 0.0, "min": min(vals), "max": max(vals)}
+
+
+def demo_variability() -> dict:
+    """Per generator and prompt, over the demonstration sets whose cells are complete on the hosted
+    subsample: mean, SD and range of each measure, the share of conditional questions whose stated
+    conditions are identical in every set, every pairwise F1c difference with its paired page-bootstrap
+    interval, and the SD across sets beside the SD across the six prompting strategies (frozen prompt)."""
+    from itertools import combinations
+
+    from study import confirm
+    from study.analysis import score_cell
+    from study.round6 import PROMPTS, _compare, _stats, prompt_robustness
+    from study.run import read_cell
+
+    pops = {k: confirm.population("hosted", k) for k in ("conditional", "unconditional")}
+    answerable = pops["conditional"] | pops["unconditional"]
+    try:
+        pr = prompt_robustness()
+    except FileNotFoundError:
+        pr = {}
+    out: dict = {}
+    for m, prompt in DEMO_ROWS:
+        paths = {k: p for k, p in demo_cells(m, prompt).items() if p.exists()}
+        cells = {k: score_cell(p) for k, p in paths.items()}
+        cells = {k: c for k, c in cells.items() if answerable <= set(c)}
+        if "set1" not in cells or len(cells) < 3:
+            continue
+        raw = {k: read_cell(paths[k]) for k in cells}
+        per = {k: {pop: _stats(c, pops[pop]) for pop in pops} for k, c in cells.items()}
+        row: dict = {"sets": sorted(cells), "n_sets": len(cells), "per_set": per}
+        for pop, keys in (("conditional", ("cond_precision", "cond_recall", "f1_cond")),
+                          ("unconditional", ("f1_cond", "any_condition"))):
+            for k in keys:
+                row[f"{pop}_{k}"] = _spread([per[n][pop][k] for n in cells])
+        row["same_conditions"] = st.fmean(len({_stated(raw[n].get(q)) for n in cells}) == 1
+                                          for q in sorted(pops["conditional"]))
+        pairs = {f"{a}-{b}": _compare(cells[a], cells[b], pops["conditional"]) for a, b in combinations(sorted(cells), 2)}
+        row["pairs"] = pairs
+        worst = max(pairs, key=lambda k: abs(pairs[k]["diff"]))
+        row["largest_pair"], row["largest"] = worst, pairs[worst]
+        row["pairs_excluding_zero"] = sum(p["low"] > 0 or p["high"] < 0 for p in pairs.values())
+        if prompt == "frozen" and m in pr:
+            strat = [pr[m][p]["conditional"]["f1_cond"] for p in PROMPTS if p in pr[m]]
+            row["strategies"] = {"n": len(strat), **_spread(strat)}
+        out[f"{m}_{prompt}"] = row
+    if not out:
+        raise FileNotFoundError("no five-set demonstration cells yet")
+    rows = [r for r in out.values() if isinstance(r, dict) and "n_sets" in r]
+    out["max_sd_f1c"] = max(r["conditional_f1_cond"]["sd"] for r in rows)
+    out["min_sd_f1c"] = min(r["conditional_f1_cond"]["sd"] for r in rows)
+    out["max_range_f1c"] = max(r["conditional_f1_cond"]["max"] - r["conditional_f1_cond"]["min"] for r in rows)
+    out["max_largest_pair"] = max(abs(r["largest"]["diff"]) for r in rows)
+    out["min_same_conditions"] = min(r["same_conditions"] for r in rows)
+    out["max_same_conditions"] = max(r["same_conditions"] for r in rows)
+    out["pairs_excluding_zero"] = sum(r["pairs_excluding_zero"] for r in rows)
+    out["pairs"] = sum(len(r["pairs"]) for r in rows)
+    out["max_recall"] = max(r["conditional_cond_recall"]["max"] for r in rows)
+    out["max_any_uncond_range"] = max(r["unconditional_any_condition"]["max"] - r["unconditional_any_condition"]["min"]
+                                      for r in rows)
+    strat = [r["strategies"]["sd"] for r in rows if "strategies" in r]
+    if strat:
+        out["min_sd_strategies"], out["max_sd_strategies"] = min(strat), max(strat)
+    return out
+
+
+SECTIONS = {"adaptive_chunking": adaptive_chunking, "adaptive_end_to_end": adaptive_end_to_end,
+            "demo_variability": demo_variability}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -65,14 +65,56 @@ BOOT = 2000
 SOURCE = {"conditionalqa": "UK government guidance", "housingqa": "US state housing law",
           "trials": "Clinical trial eligibility", "doc2dial": "US government services"}
 
-#: Agreement each collection's own paper reports for the labels used here (``None``: none published).
-#: Stage collections; the transfer collections' are ``transfer.AGREEMENT_STAT``.
+#: Agreement each collection's own sources report for the labels used here (``None``: none published),
+#: read from the papers on 2026-12-20. None reports a chance-corrected statistic. Stage collections; the
+#: transfer collections' are ``transfer.AGREEMENT_STAT``.
 PUBLISHED: dict[str, dict] = {
-    "conditionalqa": {"labelled_by": "crowd workers, checked", "statistic": None, "value": None},
-    "housingqa": {"labelled_by": "legal researchers", "statistic": None, "value": None},
-    "trials": {"labelled_by": "physicians", "statistic": None, "value": None},
-    "doc2dial": {"labelled_by": "automatic tool, crowd feasibility check", "statistic": None, "value": None},
+    "conditionalqa": {
+        "labelled_by": "trained crowd workers; a further group merged answers and removed unrelated evidence",
+        "statistic": None, "value": None,
+        "other": "people answering 80 sampled questions: 56.6 F1 with conditions on conditional questions",
+        "source": "Sun et al. 2022, Sections 4.3 and 5.1, Table 2"},
+    "housingqa": {
+        "labelled_by": "legally trained researchers of the LSC Eviction Laws Database, each jurisdiction coded twice",
+        "statistic": "coder divergence, not chance-corrected", "value": "9.3 to 17.7% per batch; 2.9% on blind recoding",
+        "source": "Zheng et al. 2025, Section 3.2; LSC State/Territory Eviction Laws research protocol (2021), Section V"},
+    "trials": {
+        "labelled_by": "three physicians per criterion, majority consensus",
+        "statistic": None, "value": None,
+        "other": "each physician's eligibility accuracy against the consensus: 0.887 to 0.900",
+        "source": "Jin et al. 2024, Results and Methods (criterion-level expert evaluation)"},
+    "doc2dial": {
+        "labelled_by": "automatic tool from document structure; crowd workers reviewed dialogue flows",
+        "statistic": None, "value": None,
+        "other": "about 4% of sampled dialogue-flow turns rejected by crowd workers",
+        "source": "Feng et al. 2020, Sections 2.1.1 and 2.3, Table 3"},
 }
+
+#: Table 12's short cells, (labelled by, published agreement), from PUBLISHED and transfer.AGREEMENT_STAT.
+TABLE_SOURCE: dict[str, tuple[str, str]] = {
+    "conditionalqa": ("trained crowd, merged", "none (human F1c 56.6)"),
+    "housingqa": ("legal researchers, two each", "raw divergence 2.9--17.7\\%"),
+    "trials": ("three physicians, majority", "none (accuracy 0.887--0.900)"),
+    "doc2dial": ("automatic, crowd-checked", "none (4\\% of turns rejected)"),
+    "dnli": ("crowd, three validators", ""),
+    "sharc": ("crowd, three per rule", ""),
+    "microtext": ("experts", ", sample"),
+    "conflicts": ("experts, reconciled", "none"),
+}
+STAT_TEX = {"Krippendorff's alpha": "Krippendorff's $\\alpha$", "Fleiss' kappa": "Fleiss' $\\kappa$"}
+
+
+def table_source(name: str) -> tuple[str, str]:
+    """(labelled by, published agreement) as Table 12 prints them."""
+    by, pub = TABLE_SOURCE[name]
+    if name in TRANSFER:
+        from study.domains.transfer import AGREEMENT_STAT
+
+        st = AGREEMENT_STAT[name]
+        if st["statistic"]:
+            val = f"{st['low']:.2f}" if st["low"] == st["high"] else f"{st['low']:.2f}--{st['high']:.2f}"
+            pub = f"{STAT_TEX[st['statistic']]} {val}{pub}"
+    return by, pub
 
 
 def _words(s: str) -> int:

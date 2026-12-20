@@ -211,6 +211,12 @@ def fig_budget_pr(r: dict) -> None:
                                                ("rulex", "rule-exception chunks", ORANGE, "v"),
                                                ("semantic", "semantic chunks", AQUA, "P"))
                if k in b.get("chunkers", {})]
+    ada = r.get("adaptive_chunking", {}).get("curves", {})
+    curves += [(ada[k], name, colour, marker, ls)
+               for k, name, colour, marker, ls in (("dependency", "dependency chunks", BLUE, "X", (0, (1, 1))),
+                                                   ("llmseg", "LLM-segmented chunks", ORANGE, "*", (0, (1, 1))),
+                                                   ("oracle", "oracle cuts", INK2, "d", (0, (4, 1, 1, 1))))
+               if k in ada]
     for data, name, colour, marker, ls in curves:
         pts = sorted((v["words"], 100 * v["coverage"]) for v in data.values())
         ax1.plot([x for x, _ in pts], [y for _, y in pts], color=colour, lw=1.2, ls=ls, marker=marker, ms=3.6,
@@ -232,10 +238,12 @@ def fig_budget_pr(r: dict) -> None:
             points.append((row["conditional"], v == "v4"))
         if m not in pr and "gold" in host.get(m, {}):
             points.append((host[m]["gold"]["conditional"], True))
-        for group, key in (("ejv", "ejv"), ("demos", "set2"), ("demos", "set3")):
-            row = ctl.get(group, {}).get(m, {}).get(key)
-            if row:
-                points.append((row["conditional"], False))
+        row = ctl.get("ejv", {}).get(m, {}).get("ejv")
+        if row:
+            points.append((row["conditional"], False))
+        # demonstration sets 2-5 with the frozen prompt (Table 5)
+        per_set = r.get("demo_variability", {}).get(f"{m}_frozen", {}).get("per_set", {})
+        points += [(row["conditional"], False) for k, row in sorted(per_set.items()) if k != "set1"]
         for c, frozen in points:
             ax2.scatter(100 * c["cond_recall"], 100 * c["cond_precision"], s=34 if frozen else 20, marker=marker,
                         facecolor=colour if frozen else "white", edgecolor=colour, linewidth=1.0, zorder=3,

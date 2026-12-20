@@ -1,12 +1,14 @@
 """Build the highlighted copy the journal asks for: every sentence revised since the submitted version
-(git tag ``submitted-v1``) is set on a yellow background.
+(git tag ``submitted-v2``, the first resubmission) is set on a yellow background.
 
     python paper/make_highlight.py          # writes paper/highlighted/ and compiles main_highlighted.pdf
 
 The comparison is by sentence: a sentence of the revised text that does not occur, after whitespace is
 normalised, in the submitted text is highlighted whole. Captions of figures and tables are compared the same
 way. Headings, equations and table bodies are not highlighted; a new or rebuilt table is marked by its
-highlighted caption. The clean sources stay canonical, so the highlighting cannot drift from the text.
+highlighted caption. Table numbers are ignored in the comparison, so a sentence or caption whose only change
+is a renumbered table is not marked. The clean sources stay canonical, so the highlighting cannot drift
+from the text.
 """
 from __future__ import annotations
 
@@ -18,9 +20,9 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parent
 REPO = PAPER.parent
 OUT = PAPER / "highlighted"
-BASE_TAG = "submitted-v1"
+BASE_TAG = "submitted-v2"
 SECTIONS = ["abstract", "introduction", "related", "method", "results", "conclusion", "statements"]
-TABLES = ["systems", "prompts", "endtoend", "confirm", "decomposition", "hosted", "ramdocs"]
+TABLES = ["systems", "prompts", "demos", "endtoend", "confirm", "decomposition", "hosted", "ramdocs", "agreement"]
 
 #: environments whose body is never highlighted (only a caption line inside them is)
 BLOCKS = ("table", "figure", "equation", "tabular", "thebibliography")
@@ -33,7 +35,8 @@ def base_text(rel: str) -> str:
 
 
 def norm(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip()
+    """Whitespace normalised, and table numbers blanked (renumbering alone is not a revision)."""
+    return re.sub(r"(Tables?[~ ])\d+", r"\1#", re.sub(r"\s+", " ", s)).strip()
 
 
 _SPLIT = re.compile(r"(?<=[.?!:;])(?<!al\.)(?<!e\.g\.)(?<!i\.e\.)(?<!\\ )\s+(?=[A-Z(\\])")

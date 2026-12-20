@@ -199,6 +199,19 @@ The local generators ran on a laptop with an 8 GB RTX 4060 and 16 GB of RAM. Eve
 provider that served it. A provider-agreement check (gpt-oss-20b answered again on NVIDIA) is in
 `study/runs/provider_check/`.
 
+Ollama model digests (`ollama list`), as used for every local answer:
+
+| Model | Quantisation | Digest |
+|---|---|---|
+| `qwen2.5:7b-instruct` | Q4_K_M | `845dbda0ea48` |
+| `llama3.1:8b-instruct` | Q4_K_M | `46e0c10c039e` |
+| `qwen2.5:7b-instruct` (8-bit control) | Q8_0 | `2d9500c94841` |
+| `llama3.1:8b-instruct` (8-bit control) | Q8_0 | `b158ded76fa0` |
+| `qwen2.5:3b-instruct` | Q4_K_M | `357c53fb659c` |
+| `qwen2.5:14b-instruct` (ladder; LLM segmenter) | Q4_K_M | `7cdf5a0187d5` |
+| `qwen2.5:3b-instruct` | Q8_0 | `cd6aa8b25d7a` |
+| `qwen2.5:3b-instruct` | FP16 | `de47f806df14` |
+
 ## 6. Pre-registration and deviations
 
 [`study/ANALYSIS_PLAN.md`](study/ANALYSIS_PLAN.md) fixes the question sets, pipeline settings, metrics,

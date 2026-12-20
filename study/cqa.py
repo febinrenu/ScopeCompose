@@ -169,6 +169,8 @@ def chunk_doc(doc: Doc, *, words: int = DEFAULT_CHUNK_WORDS, strategy: str = "fi
         is split as little as possible. No system could build it.
 
     An element is never split. One longer than the budget is a chunk by itself.
+    ``dependency``, ``llmseg`` and ``oracle`` read artifacts keyed by ConditionalQA's page index, so they
+    apply to ConditionalQA's pages only.
     """
     if strategy not in STRATEGIES:
         raise ValueError(f"unknown strategy {strategy!r}; one of {STRATEGIES}")

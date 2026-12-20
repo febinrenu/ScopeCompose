@@ -6,6 +6,7 @@ missing or still unfilled (``??``) unless ``--allow-pending`` is given, which ma
 
     python paper/make_response.py                 # paper/response_TCSST-26-797.md and the .docx
     python paper/make_response.py --allow-pending
+    python paper/make_response.py --round 2       # the second round's letter (response_template_r2.md)
 """
 
 from __future__ import annotations
@@ -19,6 +20,10 @@ HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "response_template.md"
 OUT_MD = HERE / "response_TCSST-26-797.md"
 OUT_DOCX = HERE / "submission" / "Response_to_Reviewers_TCSST-26-797.docx"
+#: round -> (template, rendered Markdown, Word letter)
+ROUNDS = {1: (TEMPLATE, OUT_MD, OUT_DOCX),
+          2: (HERE / "response_template_r2.md", HERE / "response_TCSST-26-797_R2.md",
+              HERE / "submission" / "Response_to_Reviewers_TCSST-26-797_R2.docx")}
 
 
 def _balanced(s: str, i: int) -> tuple[str, int]:
@@ -60,9 +65,9 @@ def plain(tex: str) -> str:
     return s
 
 
-def render(allow_pending: bool) -> tuple[str, list[str]]:
+def render(allow_pending: bool, template: Path = TEMPLATE) -> tuple[str, list[str]]:
     vals, missing = macros(), []
-    unknown = sorted(set(re.findall(r"\{\{([A-Za-z]+)\}\}", TEMPLATE.read_text(encoding="utf-8"))) - set(vals))
+    unknown = sorted(set(re.findall(r"\{\{([A-Za-z]+)\}\}", template.read_text(encoding="utf-8"))) - set(vals))
     if unknown:                                   # a misspelt name, never a value still to come
         raise SystemExit(f"not macros of numbers.tex: {', '.join(unknown)}")
 
@@ -74,7 +79,7 @@ def render(allow_pending: bool) -> tuple[str, list[str]]:
             return "[pending]"
         return plain(raw)
 
-    text = re.sub(r"\{\{([A-Za-z]+)\}\}", sub, TEMPLATE.read_text(encoding="utf-8"))
+    text = re.sub(r"\{\{([A-Za-z]+)\}\}", sub, template.read_text(encoding="utf-8"))
     if missing and not allow_pending:
         raise SystemExit(f"unfilled values: {', '.join(sorted(set(missing)))}")
     return text, missing
@@ -156,11 +161,13 @@ def to_docx(md: str, path: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--allow-pending", action="store_true")
+    ap.add_argument("--round", type=int, default=1, choices=sorted(ROUNDS))
     args = ap.parse_args(argv)
-    text, missing = render(args.allow_pending)
-    OUT_MD.write_text(text, encoding="utf-8", newline="\n")
-    to_docx(text, OUT_DOCX)
-    print(f"wrote {OUT_MD.name} and {OUT_DOCX.name}" + (f"; pending: {', '.join(sorted(set(missing)))}" if missing else ""))
+    template, out_md, out_docx = ROUNDS[args.round]
+    text, missing = render(args.allow_pending, template)
+    out_md.write_text(text, encoding="utf-8", newline="\n")
+    to_docx(text, out_docx)
+    print(f"wrote {out_md.name} and {out_docx.name}" + (f"; pending: {', '.join(sorted(set(missing)))}" if missing else ""))
     return 0
 
 

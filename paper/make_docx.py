@@ -5,6 +5,8 @@
 The sources are flattened, the generated number macros expanded, citations, section and equation numbers
 resolved as LaTeX numbers them, figures rasterised, and the result converted by pandoc (pypandoc_binary).
 The page, fonts and spacing follow the journal template: A4, Times New Roman 12 pt, 1.5 line spacing.
+Where Word is installed, paper/word_floats.ps1 then lets tables and figures float as LaTeX sets them: text
+that follows a float fills the page the float left empty (``--no-word`` skips this).
 """
 from __future__ import annotations
 
@@ -98,8 +100,8 @@ def biographies(tex: str) -> str:
     for m in re.finditer(r"\\bio\{(author\d)\}", tex):
         text, _ = braced(tex, m.end())
         img = (PAPER / "figures" / "authors" / f"{m.group(1)}.jpg").as_posix()
-        rows.append(f"\\includegraphics[width=2.3cm]{{{img}}} & {text} \\\\")
-    return ("\\section*{Authors' biographies}\n\n\\begin{tabular}{p{2.6cm}p{13.4cm}}\n"
+        rows.append(f"\\includegraphics[width=1.8cm]{{{img}}} & {text} \\\\")
+    return ("\\section*{Authors' biographies}\n\n\\begin{tabular}{p{2.1cm}p{13.9cm}}\n"
             + "\n".join(rows) + "\n\\end{tabular}\n")
 
 
@@ -315,7 +317,7 @@ def postprocess(path: Path) -> None:
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         if re.match(r"\[\d+\] ", t):
             p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Cm(0.9), Cm(-0.9)
-            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.space_after = Pt(1)  # as the PDF's 1 pt between entries
             p.paragraph_format.line_spacing = 1.0  # LaTeX sets the list at 11 pt on a 13 pt baseline
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             for r in p.runs:
@@ -343,7 +345,7 @@ def postprocess(path: Path) -> None:
         for row in tbl.rows:
             for cell in row.cells:
                 for p in cell.paragraphs:
-                    p.paragraph_format.space_after = Pt(0 if not bio else 2)
+                    p.paragraph_format.space_after = Pt(0)
                     p.paragraph_format.line_spacing = 1.0  # biographies: 11 on 13 pt, as in the PDF
                     if not bio:
                         # numbers, signs, ticks and math-only cells (pandoc turns $\circ$ into an equation)
@@ -412,6 +414,12 @@ def main() -> None:
                               extra_args=[f"--resource-path={tmp}", "--wrap=none"])
     postprocess(OUT)
     print(OUT)
+    if sys.platform == "win32" and "--no-word" not in sys.argv:
+        import subprocess
+
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                            str(PAPER / "word_floats.ps1"), "-Path", str(OUT)], capture_output=True, text=True)
+        print(r.stdout.strip() or r.stderr.strip()[-2000:])
 
 
 if __name__ == "__main__":
