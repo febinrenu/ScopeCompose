@@ -638,6 +638,9 @@ SECTIONS.update(_round6.SECTIONS)
 from study import round7 as _round7  # noqa: E402  (journal revision, TCSST-26-797)
 
 SECTIONS.update(_round7.SECTIONS)
+from study import round8 as _round8  # noqa: E402  (second round of TCSST-26-797: adaptive chunking)
+
+SECTIONS.update(_round8.SECTIONS)
 
 
 def build(sections: dict[str, Callable[[], dict]] | None = None) -> dict:
@@ -1432,6 +1435,36 @@ for _s, _sn in (("grade", "Grade"), ("select", "Select")):
     for _m, _mn in (("qwen7b", "Qwen"), ("llama8b", "Llama")):
         for _t, _tn in (("correct", "Correct"), ("misinfo", "Misinfo"), ("noise", "Noise")):
             MACROS[f"ov{_sn}{_tn}{_mn}"] = (f"operator_validation.{_s}.{_m}.{_t}", pct)
+
+# Adaptive, dependency-aware chunking (second round, comment 2): study/round8.py
+for _s, _n in (("dependency", "Dep"), ("llmseg", "Llm"), ("oracle", "Ora")):
+    _b = f"adaptive_chunking.{_s}"
+    MACROS.update({f"ch{_n}Sep": (f"{_b}.separated", pct), f"ch{_n}Only": (f"{_b}.condition_only", pct),
+                   f"ch{_n}Chunks": (f"{_b}.n_chunks", integer), f"ch{_n}Words": (f"{_b}.mean_words", _W0),
+                   f"ch{_n}Cov": (f"{_b}.coverage_budget", pct), f"ch{_n}Complete": (f"{_b}.complete_budget", pct),
+                   f"ch{_n}CovTop": (f"{_b}.coverage_top8", pct),
+                   f"ch{_n}Pass": (f"{_b}.pass_seconds", lambda x: f"{x:.2f}"),
+                   f"ch{_n}MaxGain": (f"{_b}.max_gain_at_words", _pts),
+                   f"ch{_n}MinGain": (f"{_b}.min_gain_at_words", _pts)})
+    for _k, _kn in (("separated", "Sep"), ("condition_only", "Only"), ("coverage", "Cov"), ("complete", "Complete")):
+        MACROS[f"ch{_n}{_kn}Diff"] = (f"{_b}.vs_fixed.{_k}", effect)
+        MACROS[f"ch{_n}{_kn}DiffPt"] = (f"{_b}.vs_fixed.{_k}", short_effect)
+_l = "adaptive_chunking.dependency.links"
+MACROS.update({"chDepTau": (f"{_l}.tau", lambda x: f"{x:.3f}"), "chDepTuneWords": (f"{_l}.target_words", _W0),
+               "chDepGlued": (f"{_l}.glued", pct), "chDepNli": (f"{_l}.nli", pct), "chDepCos": (f"{_l}.cosine", pct),
+               "chDepNliContra": (f"{_l}.nli_contradiction", pct)})
+_l = "adaptive_chunking.llmseg.segmenter"
+MACROS.update({"chLlmParts": (f"{_l}.windows", integer), "chLlmUnusable": (f"{_l}.unusable", integer),
+               "chLlmUnusableShare": (f"{_l}.unusable_share", pct), "chLlmCut": (f"{_l}.passages_cut", integer),
+               "chOraSpans": ("adaptive_chunking.oracle.gold_spans", integer)})
+for _m in ("qwen7b", "llama8b"):
+    for _s, _sn in (("top8", "Top"), ("gold", "Gold")):
+        _b, _mn = f"adaptive_end_to_end.{_m}.{_s}", _GEN[_m]
+        MACROS[f"adE{_sn}C{_mn}"] = (f"{_b}.conditional", short_effect)
+        MACROS[f"adE{_sn}U{_mn}"] = (f"{_b}.unconditional", short_effect)
+        MACROS[f"adE{_sn}CFull{_mn}"] = (f"{_b}.conditional", effect)
+        MACROS[f"adE{_sn}Ctx{_mn}"] = (f"{_b}.adaptive.conditional.cond_in_context", pct)
+        MACROS[f"adE{_sn}CtxBase{_mn}"] = (f"{_b}.fixed.conditional.cond_in_context", pct)
 
 
 # A short form of every confirmatory effect, for prose beside Table 5 (which gives intervals and p-values).

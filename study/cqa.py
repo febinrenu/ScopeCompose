@@ -27,11 +27,20 @@ from typing import Iterable, Sequence
 from study.fetch_data import path_of
 
 DEFAULT_CHUNK_WORDS = 150
-STRATEGIES = ("fixed", "section", "rulex", "semantic")
+STRATEGIES = ("fixed", "section", "rulex", "semantic", "dependency", "llmseg", "oracle")
 #: Words at the start of an element that make it qualify the element before it (rule-exception
 #: association chunking keeps the two together).
 CONDITION_CUES = ("if ", "unless ", "only ", "except", "provided ", "but ", "however")
-SEMANTIC_BREAKS = Path(__file__).resolve().parent / "artifacts" / "chunking" / "semantic_breaks.json"
+_CHUNKING = Path(__file__).resolve().parent / "artifacts" / "chunking"
+SEMANTIC_BREAKS = _CHUNKING / "semantic_breaks.json"
+#: Per-element links to the text before it, and the break threshold (``python -m study.round8 links``).
+DEPENDENCY_LINKS = _CHUNKING / "dependency_links.json"
+#: Where an LLM starts each passage of a page (``python -m study.round8 llmseg``).
+LLMSEG_STARTS = _CHUNKING / "llmseg_starts.json"
+#: An NLI relation (entailment or contradiction) at least this likely links two elements outright.
+NLI_LINK = 0.5
+#: Adaptive segments shorter than this are merged into a neighbour.
+MIN_SEGMENT_WORDS = 20
 
 _TAG_RE = re.compile(r"^<(\w+)>(.*)</\1>$", re.DOTALL)
 _HEADINGS = ("h1", "h2", "h3", "h4")
@@ -134,6 +143,30 @@ def chunk_doc(doc: Doc, *, words: int = DEFAULT_CHUNK_WORDS, strategy: str = "fi
         Greedy packing up to the budget that also breaks wherever the embedding
         similarity of two neighbouring elements falls below a corpus-wide
         threshold (breakpoints precomputed by ``study.round7``).
+    ``dependency``
+        Adaptive, with no budget to fill: each element is linked to the text
+        before it, and a segment ends at the first link weaker than a threshold.
+        A link is certain when ``rulex`` would glue the two elements or when the
+        NLI model finds entailment or contradiction (at least ``NLI_LINK``)
+        between the element and the most similar of the three before it
+        (neither a heading), so an exception that contradicts its rule stays
+        with it; otherwise it is that embedding similarity. The threshold is set on the tuning pages so that
+        segments average the fixed chunks' size there. A segment over twice the
+        budget is cut at its weakest link; one under ``MIN_SEGMENT_WORDS`` joins
+        the neighbour it is more strongly linked to (links precomputed by
+        ``study.round8``).
+    ``llmseg``
+        Adaptive: an LLM read the page as numbered elements and chose where each
+        passage starts, keeping a rule with its conditions and exceptions, a
+        list with its lead-in and a heading with what follows (precomputed by
+        ``study.round8``). A part of a page whose answer could not be used is
+        packed as ``fixed``; a passage over twice the budget is cut as
+        ``fixed``; one under ``MIN_SEGMENT_WORDS`` joins the passage after it.
+    ``oracle``
+        An upper bound that reads the annotation: as many chunks per page as
+        ``fixed`` makes (so the same mean size), of at most twice the budget,
+        with cuts placed so that the gold of the labelled questions on the page
+        is split as little as possible. No system could build it.
 
     An element is never split. One longer than the budget is a chunk by itself.
     """
@@ -145,6 +178,12 @@ def chunk_doc(doc: Doc, *, words: int = DEFAULT_CHUNK_WORDS, strategy: str = "fi
         return _spans_to_chunks(doc, _rulex_spans(doc, words))
     if strategy == "semantic":
         return _spans_to_chunks(doc, _semantic_spans(doc, words))
+    if strategy == "dependency":
+        return _spans_to_chunks(doc, dependency_spans(doc, words))
+    if strategy == "llmseg":
+        return _spans_to_chunks(doc, _llmseg_spans(doc, words))
+    if strategy == "oracle":
+        return _spans_to_chunks(doc, oracle_spans(doc, words))
     spans: list[tuple[int, int]] = []
     start, cur = 0, 0
     for i, el in enumerate(doc.elements):
@@ -235,6 +274,212 @@ def _semantic_spans(doc: Doc, words: int) -> list[tuple[int, int]]:
     if start < len(doc.elements):
         spans.append((start, len(doc.elements)))
     return spans
+
+
+def element_words(doc: Doc) -> list[int]:
+    return [n_words(split_element(e)[1]) for e in doc.elements]
+
+
+def _greedy(sizes: Sequence[int], s: int, e: int, words: int) -> list[tuple[int, int]]:
+    """Elements ``[s, e)`` packed as ``fixed`` does."""
+    out: list[tuple[int, int]] = []
+    cs, cur = s, 0
+    for i in range(s, e):
+        if i > cs and cur + sizes[i] > words:
+            out.append((cs, i))
+            cs, cur = i, 0
+        cur += sizes[i]
+    if cs < e:
+        out.append((cs, e))
+    return out
+
+
+# --- dependency: adaptive segmentation on element links ---------------------- #
+
+
+@lru_cache(maxsize=None)
+def _dependency_links() -> dict:
+    if not DEPENDENCY_LINKS.exists():
+        raise FileNotFoundError(f"{DEPENDENCY_LINKS} is missing; run `python -m study.round8 links`")
+    return json.loads(DEPENDENCY_LINKS.read_text(encoding="utf-8"))
+
+
+def link_strengths(doc: Doc, cos: Sequence, ent: Sequence, con: Sequence) -> list[float]:
+    """``s[i]``: how strongly element ``i`` is tied to the text before it (``s[0]`` is 0).
+
+    1 when ``rulex`` glues the two or the NLI relation is at least ``NLI_LINK``; otherwise the
+    embedding similarity to the most similar of the elements before it."""
+    out = [0.0]
+    for i in range(1, len(doc.elements)):
+        nli = max(ent[i] or 0.0, con[i] or 0.0)
+        out.append(1.0 if _glued(doc, i) or nli >= NLI_LINK else float(cos[i]))
+    return out
+
+
+def dependency_spans(doc: Doc, words: int = DEFAULT_CHUNK_WORDS, *, tau: float | None = None,
+                     strength: Sequence[float] | None = None) -> list[tuple[int, int]]:
+    if not doc.elements:
+        return []
+    if strength is None or tau is None:
+        links = _dependency_links()
+        if strength is None:
+            rec = links["pages"][str(doc.index)]
+            strength = link_strengths(doc, rec["cos"], rec["ent"], rec["con"])
+        if tau is None:
+            tau = links["tau"]
+    return segment(strength, element_words(doc), tau, cap=2 * words)
+
+
+def segment(strength: Sequence[float], sizes: Sequence[int], tau: float, *, cap: int) -> list[tuple[int, int]]:
+    """Break before every link weaker than ``tau``; cut a segment over ``cap`` words at its weakest
+    link (the more even cut on ties) until it fits; merge a segment under ``MIN_SEGMENT_WORDS`` into
+    the neighbour it is more strongly linked to (the one before on ties)."""
+    n = len(sizes)
+    starts = [0] + [i for i in range(1, n) if strength[i] < tau]
+    spans: list[tuple[int, int]] = []
+    for s, e in zip(starts, starts[1:] + [n]):
+        todo = [(s, e)]
+        while todo:
+            a, b = todo.pop()
+            total = sum(sizes[a:b])
+            if b - a <= 1 or total <= cap:
+                spans.append((a, b))
+                continue
+            before, best, cut = 0, None, a + 1
+            for k in range(a + 1, b):
+                before += sizes[k - 1]
+                key = (strength[k], abs(2 * before - total))
+                if best is None or key < best:
+                    best, cut = key, k
+            todo += [(cut, b), (a, cut)]
+    spans.sort()
+    while len(spans) > 1:
+        short = next((k for k, (a, b) in enumerate(spans) if sum(sizes[a:b]) < MIN_SEGMENT_WORDS), None)
+        if short is None:
+            break
+        a, b = spans[short]
+        back = strength[a] if short > 0 else -1.0
+        fwd = strength[b] if short + 1 < len(spans) else -1.0
+        if back >= fwd:
+            spans[short - 1:short + 1] = [(spans[short - 1][0], b)]
+        else:
+            spans[short:short + 2] = [(a, spans[short + 1][1])]
+    return spans
+
+
+# --- llmseg: where an LLM starts each passage --------------------------------- #
+
+
+@lru_cache(maxsize=None)
+def _llmseg_starts() -> dict:
+    if not LLMSEG_STARTS.exists():
+        raise FileNotFoundError(f"{LLMSEG_STARTS} is missing; run `python -m study.round8 llmseg`")
+    return json.loads(LLMSEG_STARTS.read_text(encoding="utf-8"))
+
+
+def _llmseg_spans(doc: Doc, words: int) -> list[tuple[int, int]]:
+    rec = _llmseg_starts()["pages"].get(str(doc.index))
+    if rec is None:
+        raise FileNotFoundError(f"page {doc.index} is not segmented yet; run `python -m study.round8 llmseg`")
+    return llmseg_spans(doc, rec["windows"], words)
+
+
+def llmseg_spans(doc: Doc, windows: Sequence, words: int = DEFAULT_CHUNK_WORDS) -> list[tuple[int, int]]:
+    """``windows``: ``[start, end, starts]`` per part of the page the LLM read; ``starts`` is None
+    where its answer could not be used, and that part is packed as ``fixed``."""
+    sizes = element_words(doc)
+    out: list[tuple[int, int]] = []
+    for s, e, starts in windows:
+        if starts is None:
+            out += _greedy(sizes, s, e, words)
+            continue
+        cuts = sorted({s, *(k for k in starts if s < k < e)})
+        for a, b in zip(cuts, cuts[1:] + [e]):
+            out += _greedy(sizes, a, b, words) if sum(sizes[a:b]) > 2 * words else [(a, b)]
+    merged: list[tuple[int, int]] = []
+    carry = None
+    for a, b in out:                           # a short passage (a lone heading, say) joins the next
+        a = carry if carry is not None else a
+        carry = a if sum(sizes[a:b]) < MIN_SEGMENT_WORDS else None
+        if carry is None:
+            merged.append((a, b))
+    if carry is not None:                      # a short last passage joins the one before
+        merged[-1:] = [(merged[-1][0], len(sizes))] if merged else [(carry, len(sizes))]
+    return merged
+
+
+# --- oracle: cuts placed with the annotation ---------------------------------- #
+
+
+@lru_cache(maxsize=None)
+def gold_spans() -> dict[int, tuple[tuple[int, int], ...]]:
+    """``doc -> ((first, last), ...)``: the elements from the first to the last gold element of each
+    labelled question on the page that has gold in more than one element. A gold string that occurs
+    more than once on the page is taken at the occurrence nearest the question's other gold."""
+    import statistics
+
+    docs = documents()
+    out: dict[int, list[tuple[int, int]]] = {}
+    for q in questions():
+        if q.kind == "unanswerable":
+            continue
+        gold = set(q.evidences) | q.conditions
+        pos: dict[str, list[int]] = {}
+        for i, e in enumerate(docs[q.doc].elements):
+            if e in gold:
+                pos.setdefault(e, []).append(i)
+        if not pos:
+            continue
+        anchor = [v[0] for v in pos.values() if len(v) == 1] or [i for v in pos.values() for i in v]
+        mid = statistics.median(anchor)
+        idx = [min(v, key=lambda i: (abs(i - mid), i)) for v in pos.values()]
+        if max(idx) > min(idx):
+            out.setdefault(q.doc, []).append((min(idx), max(idx)))
+    return {k: tuple(v) for k, v in out.items()}
+
+
+def oracle_spans(doc: Doc, words: int = DEFAULT_CHUNK_WORDS, n_chunks: int | None = None) -> list[tuple[int, int]]:
+    """``n_chunks`` chunks (by default as many as ``fixed`` makes of the page, so the mean size is the
+    same) of at most ``2 * words`` words each (a longer element alone), with cuts placed to split
+    the fewest gold spans, then to even out the sizes; dynamic programming over the cut points."""
+    n = len(doc.elements)
+    if not n:
+        return []
+    sizes = element_words(doc)
+    k = n_chunks or len(_greedy(sizes, 0, n, words))
+    cross = [0] * (n + 1)                  # cross[p]: gold spans cut by a boundary before element p
+    for a, b in gold_spans().get(doc.index, ()):
+        cross[a + 1] += 1
+        cross[b + 1] -= 1
+    for p in range(1, n + 1):
+        cross[p] += cross[p - 1]
+    cap, inf = 2 * words, (float("inf"), 0)
+    prev = [(0, 0)] + [inf] * n            # prev[j]: best (crossings, sum of squared sizes) for [0, j)
+    backs: list[list[int]] = []
+    for c in range(1, k + 1):
+        cur, back = [inf] * (n + 1), [0] * (n + 1)
+        for j in range(c, n + 1):
+            used = 0
+            for i in range(j - 1, c - 2, -1):
+                used += sizes[i]
+                if i < j - 1 and used > cap:
+                    break
+                p = prev[i]
+                if p is inf:
+                    continue
+                v = (p[0] + (cross[i] if i else 0), p[1] + used * used)
+                if v < cur[j]:
+                    cur[j], back[j] = v, i
+        backs.append(back)
+        prev = cur
+    if prev[n] is inf:                      # cannot happen when k is the fixed count; kept safe
+        return _greedy(sizes, 0, n, words)
+    spans, j = [], n
+    for c in range(k, 0, -1):
+        i = backs[c - 1][j]
+        spans.append((i, j))
+        j = i
+    return spans[::-1]
 
 
 def _spans_to_chunks(doc: Doc, spans: list[tuple[int, int]]) -> list[Chunk]:

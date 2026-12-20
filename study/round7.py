@@ -64,13 +64,13 @@ def semantic_breaks(percentile: float = SEMANTIC_PERCENTILE) -> dict:
     return {"threshold": cut, "breaks": sum(len(v) for v in out.values()), "pairs": len(sims)}
 
 
-def build_rankings() -> dict:
+def build_rankings(designs=DESIGNS) -> dict:
     """Hybrid rankings for the new chunkings, with the time to index each (BM25 + Contriever)."""
     from study import retrieve
 
     cost = json.loads(INDEX_COST.read_text(encoding="utf-8")) if INDEX_COST.exists() else {}
     qs = cqa.eval_questions() + cqa.tuning_questions()
-    for strategy, words in DESIGNS:
+    for strategy, words in designs:
         tag = retrieve.tag(words, strategy)
         if retrieve.rankings_path("hybrid", words, strategy).exists() and tag in cost:
             continue
@@ -105,12 +105,12 @@ def _budget_context(q: cqa.Question, env: systems.Env, budget: int) -> set[str]:
     return shown
 
 
-def time_chunkers(repeats: int = 5) -> dict:
+def time_chunkers(repeats: int = 5, designs=DESIGNS) -> dict:
     """Wall-clock seconds of one chunking pass over the whole corpus, per strategy (median of ``repeats``;
     semantic breakpoints read from their cached element embeddings), stored with the index costs."""
     docs = cqa.documents()
     cost = json.loads(INDEX_COST.read_text(encoding="utf-8")) if INDEX_COST.exists() else {}
-    for strategy, words in DESIGNS:
+    for strategy, words in designs:
         times = []
         for _ in range(repeats):
             t0 = time.perf_counter()
@@ -122,13 +122,13 @@ def time_chunkers(repeats: int = 5) -> dict:
     return cost
 
 
-def chunking() -> dict:
+def chunking(designs=DESIGNS) -> dict:
     base = systems.Env()
     qs = cqa.eval_questions(["conditional"])
     budgets = {q.id: sum(c.n_words for c in base.ranked(q)[:systems.DEFAULT_K]) for q in qs}
     cost = json.loads(INDEX_COST.read_text(encoding="utf-8")) if INDEX_COST.exists() else {}
     out: dict = {}
-    for strategy, words in DESIGNS:
+    for strategy, words in designs:
         chunks = cqa.chunks(words, strategy)
         env = systems.Env(words, strategy, "hybrid")
         from study.report import separation
