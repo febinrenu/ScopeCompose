@@ -1987,7 +1987,7 @@ AGREEMENT_TABLE = "\n".join([
     r"(95\% interval over items), and Cohen's $\kappa$ of their majority with the collection's label.\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",
-    r"\begin{tabular}{L{2.35cm}L{4.0cm}L{4.4cm}P{2.6cm}P{1.75cm}}",
+    r"\begin{tabular}{L{2.35cm}L{4.0cm}L{4.3cm}P{2.6cm}P{1.75cm}}",
     r"\toprule",
     r"\textbf{Collection} & \textbf{Labelled by} & \textbf{Published agreement} & \textbf{This study} & "
     r"\textbf{Majority} \\",

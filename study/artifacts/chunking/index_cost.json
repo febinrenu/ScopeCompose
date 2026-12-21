@@ -2,7 +2,7 @@
  "dependency150": {
   "embeddings_cached_before": true,
   "index_seconds": 25.0,
-  "pass_seconds": 0.201,
+  "pass_seconds": 0.605,
   "rank_seconds": 114.3
  },
  "fixed150": {
@@ -11,10 +11,16 @@
   "pass_seconds": 0.153,
   "rank_seconds": 0.0
  },
+ "llmseg150": {
+  "embeddings_cached_before": true,
+  "index_seconds": 91.9,
+  "pass_seconds": 0.315,
+  "rank_seconds": 396.7
+ },
  "oracle150": {
   "embeddings_cached_before": true,
   "index_seconds": 15.4,
-  "pass_seconds": 2.432,
+  "pass_seconds": 7.878,
   "rank_seconds": 121.6
  },
  "rulex150": {
