@@ -1,0 +1,32 @@
+Labelling guide: lines from four collections (second round)
+
+The workbook has one sheet to label, "lines" (486 rows). Expect about 8 to 10 hours in all; you can split the
+work over several sittings, saving as you go. Please return the file, under the same name, by 29 December.
+Work alone, and do not discuss items with the other annotators until all sheets are finished. The rows come
+from public datasets; no row is about a real, identifiable person.
+
+Each row gives a situation, a question, the answer and one line from the document the answer comes from. The
+line before it is shown for context only (for a list item, the sentence that opens the list). Judge the line
+in the column LINE TO JUDGE, as it bears on this answer to this question:
+
+  answer     the line states the answer, or is the evidence the answer rests on;
+  condition  the line states something that must also be true for the answer to hold, and the situation does not
+             say whether it is true (a requirement, an exception, a time limit, an eligibility rule);
+  neither    anything else: background, a different case, something the situation already settles, or
+             something the answer does not depend on.
+
+Four kinds of document:
+  - UK government guidance and US government services: the person's situation and question, and a page of
+    official guidance. For US government services the situation is a conversation; the answer is the agent's reply.
+  - US state housing law: a yes/no question about one state's law, answered from its statutes.
+  - Clinical trial eligibility: a patient's note, the question "Is this patient eligible for the trial?", and one
+    eligibility criterion of the trial. Label "answer" if the note shows the criterion is satisfied (an inclusion
+    criterion met), "condition" if the note does not say whether it is satisfied (so eligibility also depends on
+    it), "neither" if it does not apply to this patient or is a description of the trial. No medical judgement
+    beyond reading the note is needed: judge only whether the note settles the criterion.
+
+Rules
+  - Judge each row on its own. The same line can appear in several rows, with different questions.
+  - Use only what is written in the row; do not look anything up.
+  - If unsure between two labels, choose the one that fits better and add a short note.
+  - Leave no label blank.

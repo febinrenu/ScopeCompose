@@ -296,3 +296,37 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    complete on 2026-12-22 and were analysed as stated, with all three annotators. Added after seeing them,
    as description only: the kappa of the closest pair of annotators per collection (one annotator labels
    far fewer lines "neither" than the other two).
+10. **Conditions confirmed by four annotators (fixed 2026-12-23, before any sheet was sent).** Round 1
+   (deviation 9 (iii)) found that independent annotators confirm only part of the collections' condition
+   labels. This round re-tests the headline stage measures on the conditions they confirm. Module
+   `study/domains/confirmed.py`; exploratory, unadjusted; reported beside, never instead of, the results on
+   the collections' labels.
+   *Annotators.* A, B and C of round 1 and a fourth, D: a non-author from the field, not otherwise involved
+   in the study. Each labels the same items alone, in a seeded order of their own, under round 1's guide for
+   lines (labels `answer`, `condition`, `neither`), without seeing any collection label.
+   *Items* (seed 20261223). (a) ConditionalQA: 80 of the 150 conditional questions of the hosted subsample,
+   drawn at random; every condition line of each, as one item per question and line, and as many other lines
+   of the same questions' gold chunks, half answer lines and half lines that are neither. Condition lines
+   that cannot be shown (headings, lines with fewer than three letters) keep the collection's label.
+   (b) TrialGPT, HousingQA and doc2dial: 20 condition lines and 20 other lines (10 answer, 10 neither, as
+   round 1's pools allow) from each generation sample, spread over questions, none drawn in round 1.
+   (c) 20 of these items shown a second time in each sheet, at least 100 rows from their first showing.
+   *Confirmation.* A labelled condition line is confirmed when at least three of the four annotators label it
+   `condition`. An unconfirmed one becomes answer evidence, or leaves the gold if at least three label it
+   `neither`. Sensitivity: confirmed when at least two of the four label it `condition`.
+   *Measures*, on the 80 questions, each computed with the collection's labels and with the confirmed ones,
+   with their paired difference and a page-cluster bootstrap interval: (1) separation, fixed 150-word chunks:
+   gold over more than one chunk, and a condition-only chunk; (2) retrieval, hybrid ranker, top 8: recall of
+   condition chunks against answer chunks; (3) generation with the gold chunks and the frozen prompt, all five
+   generators: condition recall, and F1 with conditions by the official metric against the adjusted
+   reference; (4) the cost of losing condition-only chunks (C2), on the questions whose removed chunks hold a
+   confirmed condition, both cells scored against the adjusted reference. A question left without a confirmed
+   condition counts as unconditional and leaves the conditional population; how many do is reported.
+   *Agreement.* Fleiss' kappa over the four with an item-bootstrap interval and pairwise Cohen's kappa, per
+   collection; the share of condition lines confirmed, with a Wilson interval, per collection; each
+   annotator's agreement with themselves on the repeated items.
+   *Use.* Every headline claim is restated with its value on confirmed conditions beside its value on the
+   collection's labels. A claim stands as worded only where its direction holds on confirmed conditions and,
+   where it rested on an interval excluding zero, that interval still excludes zero; otherwise it is revised.
+   The recurrence on the other collections is claimed only for a collection whose labels the four confirm
+   in the majority.
