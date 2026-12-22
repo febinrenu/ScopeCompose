@@ -210,6 +210,28 @@ def test_providers_on_one_key_share_one_guard_at_the_lower_cap(monkeypatch):
 # --------------------------------------------------------------------------- #
 
 
+@pytest.fixture
+def paid(monkeypatch):
+    """The standby: Nemotron's five sets on the paid KT route."""
+    monkeypatch.setitem(controls.DEMO_ROUTE, "nemotron", controls.PAID_ROUTE["nemotron"])
+
+
+def test_nemotron_stays_on_nvidia_and_spends_nothing(monkeypatch):
+    seen = []
+    monkeypatch.setattr(controls, "run_messages", lambda **kw: seen.append(kw) or {"failed": 0})
+    for _, job in controls.demos5_jobs("nemotron", 2, 6):
+        job()
+    assert [kw["cell"] for kw in seen] == ["gold_demo3__nemotron", "gold_demo4__nemotron"]
+    assert all(kw.get("routes") is None and kw["qset"] == "hosted" for kw in seen)     # its NVIDIA routes
+    from study.run import ROUTES
+    assert all(_spend_free(t) for t in ROUTES["nemotron"])
+
+
+def _spend_free(tier) -> bool:
+    spec = settings.models().tier(tier.value)
+    return settings.models().provider(spec.provider).spend_cap_usd is None and spec.provider.startswith("nvidia")
+
+
 def test_nemotron_on_kt_is_pinned_capped_and_asked_as_on_nvidia():
     kt = settings.models().provider("openrouter_kt")
     assert kt.base_url == "https://openrouter.ai/api/v1"
@@ -230,7 +252,7 @@ def test_every_paid_provider_has_a_cap():
         assert spec.spend_cap_usd and spec.price_in_per_1m > 0 and spec.price_out_per_1m > 0
 
 
-def test_nemotrons_five_sets_go_to_new_cells_apart_from_the_coreweave_ones(monkeypatch):
+def test_nemotrons_five_sets_go_to_new_cells_apart_from_the_coreweave_ones(monkeypatch, paid):
     seen = []
     monkeypatch.setattr(controls, "run_messages", lambda **kw: seen.append(kw) or {"failed": 0})
     for _, job in controls.demos5_jobs("nemotron", 2, 6):
@@ -242,7 +264,7 @@ def test_nemotrons_five_sets_go_to_new_cells_apart_from_the_coreweave_ones(monke
                                                  "gold_demo1_openrouter__nemotron.jsonl"}
 
 
-def test_the_cap_ends_the_whole_run_at_once(monkeypatch):
+def test_the_cap_ends_the_whole_run_at_once(monkeypatch, paid):
     jobs = []
 
     def job():
@@ -339,7 +361,7 @@ def test_a_run_starts_only_with_the_keys_own_limit_at_or_under_the_cap_and_credi
     assert "balance" in preflight(0.75, _acct(credits=0.5, account_usage=0.0))[0]
 
 
-def test_nothing_is_sent_when_the_account_is_not_ready(monkeypatch):
+def test_nothing_is_sent_when_the_account_is_not_ready(monkeypatch, paid):
     import api_budget.spend as spend
 
     monkeypatch.setattr(spend, "openrouter_account", lambda base, key: _acct(limit=5.0))
@@ -350,7 +372,7 @@ def test_nothing_is_sent_when_the_account_is_not_ready(monkeypatch):
     assert controls.paid_route_ready(Tier.STUDY_GEMMA31B_GG)          # a free route needs no check
 
 
-def test_a_paid_run_gives_up_within_the_refund_window(monkeypatch):
+def test_a_paid_run_gives_up_within_the_refund_window(monkeypatch, paid):
     seen = []
     monkeypatch.setattr(controls, "paid_route_ready", lambda tier: True)
     monkeypatch.setattr(controls, "demos5_jobs", lambda m, w, s: [])

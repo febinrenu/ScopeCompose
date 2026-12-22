@@ -31,11 +31,10 @@ The quantisation and size controls need no code here: they are ``study.run`` wit
 
 Second journal revision: two more demonstration sets (``NEW_DEMO_SEEDS``), drawn excluding every example
 of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets. Gemma-4-31B's
-five sets are asked on the Gemini API (``DEMO_ROUTE``). NVIDIA withdrew Nemotron-3-Ultra on 2026-12-21
-after its sets 1-3, so its five sets, the frozen one included, are asked through OpenRouter on KT's NVFP4
-endpoint, under the key's spending cap (``api_budget.spend``):
-
-    python -m study.controls demos5-hosted --model nemotron
+five sets are asked on the Gemini API (``DEMO_ROUTE``). Nemotron-3-Ultra's sets 4 and 5 are asked on NVIDIA,
+where its sets 1-3 ran, whenever its intermittent endpoint answers (``demos5_one``); it answered again on
+2026-12-22 after a day of HTTP 404. ``PAID_ROUTE`` is the standby if it goes for good: all five sets through
+OpenRouter on KT's NVFP4 endpoint, under the key's spending cap (``api_budget.spend``).
 """
 
 from __future__ import annotations
@@ -597,12 +596,13 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
 
 #: Hosted generators whose five sets are all asked on another provider than their published cells', the
 #: frozen one included (``run_gold_rerun``), in cells ``provider_check/gold[_demo<k>]_<label>__<model>``.
-#: NVIDIA withdrew Gemma-4-31B on 2026-11-24, so Gemma's sets come from the Gemini API. NVIDIA withdrew
-#: Nemotron-3-Ultra on 2026-12-21 (HTTP 404) after its sets 1-3, and CoreWeave, the bf16 host behind
-#: ``STUDY_NEMOTRON_OR``, had stopped serving it on OpenRouter, so its five sets come from KT's NVFP4
-#: endpoint. The label ``kt`` keeps them apart from the partial CoreWeave cells (``gold_openrouter__*``).
-DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG),
-              "nemotron": ("kt", Tier.STUDY_NEMOTRON_KT)}
+#: NVIDIA withdrew Gemma-4-31B on 2026-11-24, so Gemma's sets come from the Gemini API. Nemotron-3-Ultra stays
+#: on NVIDIA, where its sets 1-3 ran: only its sets 4 and 5 are asked, whenever the endpoint answers.
+DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG)}
+#: Not used unless added to ``DEMO_ROUTE``: Nemotron's five sets through OpenRouter on KT's NVFP4 endpoint
+#: (CoreWeave, the bf16 host behind ``STUDY_NEMOTRON_OR``, stopped serving it), paid and capped. The label
+#: ``kt`` keeps those cells apart from the partial CoreWeave ones (``gold_openrouter__*``).
+PAID_ROUTE = {"nemotron": ("kt", Tier.STUDY_NEMOTRON_KT)}
 DEMOS5_HOSTED = ("gemma31b", "nemotron")
 
 

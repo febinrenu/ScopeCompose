@@ -186,8 +186,10 @@ def test_every_generator_has_five_set_files_with_the_published_set_first():
 
 def test_a_moved_generator_keeps_its_usual_cells_until_all_five_new_ones_are_complete(tmp_path, monkeypatch):
     import study.run
+    from study import controls
     from study.run import applicable, question_set
 
+    monkeypatch.setitem(controls.DEMO_ROUTE, "nemotron", controls.PAID_ROUTE["nemotron"])    # the standby
     check = tmp_path / "provider_check"
     check.mkdir()
     monkeypatch.setattr(study.run, "RUNS", tmp_path)
