@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from study import cqa, round8
@@ -176,8 +178,27 @@ def test_every_generator_has_five_set_files_with_the_published_set_first():
         names = [p.name for p in files.values()]
         assert len(set(names)) == 5
         if m in DEMO_ROUTE and prompt == "frozen":           # all five from the one provider
-            assert all(p.parent.name == "provider_check" and f"_{DEMO_ROUTE[m][0]}__" in p.name
-                       for p in files.values())
+            moved = [p.parent.name == "provider_check" and f"_{DEMO_ROUTE[m][0]}__" in p.name for p in files.values()]
+            assert all(moved) or not any(moved)
+            # the new provider's five are reported only once all are complete
+            assert all(moved) == all(round8._complete(p) for p in files.values()) or not all(moved)
+
+
+def test_a_moved_generator_keeps_its_usual_cells_until_all_five_new_ones_are_complete(tmp_path, monkeypatch):
+    import study.run
+    from study.run import applicable, question_set
+
+    check = tmp_path / "provider_check"
+    check.mkdir()
+    monkeypatch.setattr(study.run, "RUNS", tmp_path)
+    ids = [q.id for q in applicable("gold", question_set("hosted"))]
+    names = ["gold_kt__nemotron"] + [f"gold_demo{s}_kt__nemotron" for s in (1, 2, 3, 4)]
+    for n in names:
+        (check / f"{n}.jsonl").write_text("".join(json.dumps({"qid": i}) + "\n" for i in ids), encoding="utf-8")
+    (check / f"{names[-1]}.jsonl").write_text(json.dumps({"qid": ids[0]}) + "\n", encoding="utf-8")
+    assert round8.demo_cells("nemotron", "frozen")["set1"].parent.name == "hosted"        # one set incomplete
+    (check / f"{names[-1]}.jsonl").write_text("".join(json.dumps({"qid": i}) + "\n" for i in ids), encoding="utf-8")
+    assert [p.stem for p in round8.demo_cells("nemotron", "frozen").values()] == names
 
 
 def test_the_demo_table_marks_a_generator_without_complete_sets():

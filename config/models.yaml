@@ -52,11 +52,29 @@ providers:
     base_url_literal: https://openrouter.ai/api/v1
     api_key_env: OPENROUTER_API_KEY
     timeout_s: 600
+    spend_cap_usd: 0.75           # the key's total spending, shared with openrouter_kt (api_budget.spend)
+    price_per_1m: {input: 0.50, output: 2.20}
     extra_body:
       provider:
         order: [coreweave]
         allow_fallbacks: false
         quantizations: [bf16]
+        require_parameters: true
+
+  # By 2026-12-22 CoreWeave no longer served Nemotron-3-Ultra on OpenRouter and no bf16 host did; KT's
+  # NVFP4 endpoint was the cheapest that answered. Pinned to it with no fallback, so every answer comes
+  # from that one host. A new provider name, so no answer cached from CoreWeave is reused.
+  openrouter_kt:
+    base_url_literal: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    timeout_s: 600
+    spend_cap_usd: 0.75           # USD the key may spend in all; the key's own limit on OpenRouter matches it
+    price_per_1m: {input: 0.25, output: 2.00}     # KT's listed prices, 2026-12-22
+    extra_body:
+      provider:
+        order: [kt]
+        allow_fallbacks: false
+        quantizations: [nvfp4]
         require_parameters: true
 
   frontier:
@@ -316,6 +334,16 @@ tiers:
   # CoreWeave's bf16 endpoint, answer its five demonstration sets (the frozen one asked again there).
   STUDY_NEMOTRON_OR:
     provider: openrouter
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    temperature: 0.0
+    max_tokens: 1024
+    reasoning_effort: "off"
+    fallback: false
+
+  # The same weights on KT's NVFP4 endpoint (provider openrouter_kt): Nemotron's five demonstration sets,
+  # the frozen one asked again there.
+  STUDY_NEMOTRON_KT:
+    provider: openrouter_kt
     model: nvidia/nemotron-3-ultra-550b-a55b
     temperature: 0.0
     max_tokens: 1024

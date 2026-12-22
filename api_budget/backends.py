@@ -62,6 +62,8 @@ class BackendResponse:
     """Tokens spent on reasoning rather than the answer. Tracked separately
     because on a capped free tier they are a real and otherwise invisible
     drain on the daily budget."""
+    cost_usd: float | None = None
+    """What the provider billed for this request, when it says (OpenRouter does)."""
 
 
 #: Model families that accept a ``reasoning_effort`` parameter. Sending it to
@@ -155,6 +157,8 @@ class OpenAICompatibleBackend:
             # a 400. The guard matters on the overflow path, where a request
             # built for one model gets re-sent to another.
             kwargs["reasoning_effort"] = reasoning_effort
+        if "openrouter.ai" in (self.base_url or ""):
+            extra["usage"] = {"include": True}     # the billed cost of each request, for the spending cap
         if extra:
             kwargs["extra_body"] = extra
 
@@ -200,7 +204,19 @@ class OpenAICompatibleBackend:
             completion_tokens=getattr(usage, "completion_tokens", 0) or 0,
             finish_reason=finish,
             reasoning_tokens=reasoning_tokens,
+            cost_usd=_billed(usage),
         )
+
+
+def _billed(usage: Any) -> float | None:
+    """The cost a provider reports in its usage block (OpenRouter's ``usage.cost``), or ``None``."""
+    cost = getattr(usage, "cost", None)
+    if cost is None and isinstance(getattr(usage, "model_extra", None), dict):
+        cost = usage.model_extra.get("cost")
+    try:
+        return None if cost is None else float(cost)
+    except (TypeError, ValueError):
+        return None
 
 
 # --------------------------------------------------------------------------- #

@@ -83,11 +83,11 @@ def test_gives_up_when_the_model_never_comes_back(monkeypatch):
 
 
 def test_a_generator_that_moved_provider_asks_all_five_sets_there():
-    assert set(controls.DEMO_ROUTE) == {"gemma31b"} and controls.DEMOS5_HOSTED == ("gemma31b", "nemotron")
-    assert [n for n, _ in controls.demos5_jobs("gemma31b", 2)] == \
-        ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
-    # Nemotron stays with its published NVIDIA sets 1-3: only sets 4 and 5 are asked
-    assert [n for n, _ in controls.demos5_jobs("nemotron", 2)] == [f"demos{s}" for s in controls.NEW_DEMO_SEEDS]
+    assert set(controls.DEMO_ROUTE) == {"gemma31b", "nemotron"} and controls.DEMOS5_HOSTED == ("gemma31b", "nemotron")
+    # both hosted generators: the frozen set asked again on the new provider, then the four others
+    for m in ("gemma31b", "nemotron"):
+        assert [n for n, _ in controls.demos5_jobs(m, 2)] == ["gold rerun"] + [f"demos{s}" for s in controls.DEMO_SEEDS]
+    assert controls.DEMO_ROUTE["nemotron"] == ("kt", controls.Tier.STUDY_NEMOTRON_KT)
     assert "nemotron" not in controls.LATE_PROVIDER      # round 7's provider comparison is Gemma's and gpt-oss's
 
 

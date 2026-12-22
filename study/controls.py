@@ -31,8 +31,11 @@ The quantisation and size controls need no code here: they are ``study.run`` wit
 
 Second journal revision: two more demonstration sets (``NEW_DEMO_SEEDS``), drawn excluding every example
 of the earlier sets (``DISJOINT_FROM``), so that variability is summarised over five sets. Gemma-4-31B's
-five sets are asked on the Gemini API (``DEMO_ROUTE``); Nemotron-3-Ultra's sets 4 and 5 on NVIDIA whenever
-its intermittent endpoint answers (``demos5_one``).
+five sets are asked on the Gemini API (``DEMO_ROUTE``). NVIDIA withdrew Nemotron-3-Ultra on 2026-12-21
+after its sets 1-3, so its five sets, the frozen one included, are asked through OpenRouter on KT's NVFP4
+endpoint, under the key's spending cap (``api_budget.spend``):
+
+    python -m study.controls demos5-hosted --model nemotron
 """
 
 from __future__ import annotations
@@ -564,6 +567,7 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
     routes for nothing. This costs one request per route every ``every`` seconds instead."""
     from api_budget import TruncatedResponseError
     from api_budget.client import get_client
+    from api_budget.spend import BudgetExhausted
     from study.run import MODELS, ROUTES
 
     client = client or get_client()
@@ -578,6 +582,8 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
                 return True
             except TruncatedResponseError:       # it answered, only at more length than 16 tokens
                 return True
+            except BudgetExhausted:              # the spending cap: waiting cannot help
+                raise
             except Exception as exc:  # noqa: BLE001
                 last = str(exc)[:200]
         if time.time() + every > give_up:
@@ -590,12 +596,13 @@ def wait_until_served(model_key: str, *, hours: float = 48.0, every: float = 900
 
 
 #: Hosted generators whose five sets are all asked on another provider than their published cells', the
-#: frozen one included (``run_gold_rerun``): NVIDIA withdrew Gemma-4-31B on 2026-11-24, so Gemma's sets come
-#: from the Gemini API (cells in ``provider_check``). Nemotron-3-Ultra stays on NVIDIA, where its sets 1-3
-#: ran: the endpoint has been intermittent since 2026-12-19 (HTTP 400 "DEGRADED function" for hours at a
-#: time), so its sets 4 and 5 are asked whenever it answers (``demos5_one``). The OpenRouter tier
-#: (``STUDY_NEMOTRON_OR``) is configured but not used for the reported cells.
-DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG)}
+#: frozen one included (``run_gold_rerun``), in cells ``provider_check/gold[_demo<k>]_<label>__<model>``.
+#: NVIDIA withdrew Gemma-4-31B on 2026-11-24, so Gemma's sets come from the Gemini API. NVIDIA withdrew
+#: Nemotron-3-Ultra on 2026-12-21 (HTTP 404) after its sets 1-3, and CoreWeave, the bf16 host behind
+#: ``STUDY_NEMOTRON_OR``, had stopped serving it on OpenRouter, so its five sets come from KT's NVFP4
+#: endpoint. The label ``kt`` keeps them apart from the partial CoreWeave cells (``gold_openrouter__*``).
+DEMO_ROUTE = {"gemma31b": ("google", Tier.STUDY_GEMMA31B_GG),
+              "nemotron": ("kt", Tier.STUDY_NEMOTRON_KT)}
 DEMOS5_HOSTED = ("gemma31b", "nemotron")
 
 
@@ -617,9 +624,61 @@ def demos5_one(model_key: str, workers: int, *, hours: float = 72.0, every: floa
     ``hours``. Before each pass a probe every ``every`` seconds waits until the model answers at all; a pass
     stops asking once ``stop_after`` questions in a row have failed (the provider went down again), so an
     intermittent endpoint is used whenever it is up and costs one probe per ``every`` while it is down."""
+    from api_budget.spend import BudgetExhausted
+
     jobs = demos5_jobs(model_key, workers, stop_after)
     routes = (DEMO_ROUTE[model_key][1],) if model_key in DEMO_ROUTE else None
+    if routes and not paid_route_ready(routes[0]):
+        return 4
+    if routes and _spend_cap(routes[0]) is not None:
+        hours = min(hours, PAID_HOURS)
     give_up = time.time() + hours * 3600
+    try:
+        return _demos5_passes(model_key, jobs, routes, give_up, hours, every, max_passes)
+    except BudgetExhausted as exc:
+        print(f"{model_key}: STOPPED, nothing more will be sent: {exc}. Answers written so far are kept.",
+              file=sys.stderr, flush=True)
+        return 3
+
+
+#: The longest a run on a paid route keeps trying: OpenRouter refunds unused credit only within 24 hours of
+#: the purchase, so a run that cannot finish must end well inside that.
+PAID_HOURS = 12.0
+
+
+def _spend_cap(tier) -> float | None:
+    import settings
+
+    return settings.models().provider(settings.models().tier(tier.value).provider).spend_cap_usd
+
+
+def paid_route_ready(tier) -> bool:
+    """For a route with a spending cap: print what the OpenRouter account holds, and ``False`` (nothing is
+    sent) unless the key's own limit is set at or under the cap and its account has the credit."""
+    import settings
+    from api_budget.spend import openrouter_account, preflight
+
+    spec = settings.models().provider(settings.models().tier(tier.value).provider)
+    if spec.spend_cap_usd is None:
+        return True
+    try:
+        acct = openrouter_account(spec.base_url, spec.api_key)
+    except Exception as exc:  # noqa: BLE001
+        print(f"not started: {exc}", file=sys.stderr, flush=True)
+        return False
+    limit = "none" if acct["limit"] is None else f"${acct['limit']:.2f}"
+    print(f"OpenRouter: ${acct['credits']:.2f} credit bought, ${acct['credits'] - acct['account_usage']:.2f} left; "
+          f"this key's limit {limit}, spent ${acct['usage']:.4f}; the run stops before ${spec.spend_cap_usd:.2f}",
+          file=sys.stderr, flush=True)
+    problems = preflight(spec.spend_cap_usd, acct)
+    for p in problems:
+        print(f"not started: {p}", file=sys.stderr, flush=True)
+    return not problems
+
+
+def _demos5_passes(model_key, jobs, routes, give_up, hours, every, max_passes) -> int:
+    from api_budget.spend import BudgetExhausted
+
     for _ in range(max_passes):
         left = (give_up - time.time()) / 3600
         if left <= 0 or not wait_until_served(model_key, routes=routes, every=every, hours=left):
@@ -630,6 +689,8 @@ def demos5_one(model_key: str, workers: int, *, hours: float = 72.0, every: floa
                 r = job()
                 failed += r.get("failed", 0)
                 print(json.dumps(r), flush=True)
+            except BudgetExhausted:
+                raise
             except Exception as exc:  # noqa: BLE001
                 print(f"{model_key} {name} paused ({str(exc)[:300]})", file=sys.stderr, flush=True)
                 failed += 1

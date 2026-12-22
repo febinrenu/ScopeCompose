@@ -456,7 +456,8 @@ DEMO_ROWS = (("qwen7b", "frozen"), ("llama8b", "frozen"), ("gemma31b", "frozen")
 def demo_cells(m: str, prompt: str) -> dict[str, object]:
     """``set1`` (the published demonstrations) to ``set5``: the cell files of one generator and prompt.
     A generator whose sets were asked on another provider (``controls.DEMO_ROUTE``) has its frozen set
-    asked there again, so that all five come from one provider."""
+    asked there again, so that all five come from one provider. Those five are reported once every one
+    is complete; until then the generator's usual cells are, so a run in progress changes no table."""
     from study.controls import DEMO_ROUTE, DEMO_SEEDS
     from study.run import RUNS, cell_path
 
@@ -466,10 +467,21 @@ def demo_cells(m: str, prompt: str) -> dict[str, object]:
                 **{f"set{s + 1}": hosted / f"gold_pextract_demo{s}__{m}.jsonl" for s in DEMO_SEEDS}}
     if m in DEMO_ROUTE:
         p = DEMO_ROUTE[m][0]
-        return {"set1": check / f"gold_{p}__{m}.jsonl",
-                **{f"set{s + 1}": check / f"gold_demo{s}_{p}__{m}.jsonl" for s in DEMO_SEEDS}}
+        moved = {"set1": check / f"gold_{p}__{m}.jsonl",
+                 **{f"set{s + 1}": check / f"gold_demo{s}_{p}__{m}.jsonl" for s in DEMO_SEEDS}}
+        if all(_complete(f) for f in moved.values()):
+            return moved
     first = cell_path("gold", m, "eval" if m in ("qwen7b", "llama8b") else "hosted", systems.Env())
     return {"set1": first, **{f"set{s + 1}": hosted / f"gold_demo{s}__{m}.jsonl" for s in DEMO_SEEDS}}
+
+
+def _complete(path) -> bool:
+    """Every question of the hosted subsample that the gold context can answer has a record in ``path``."""
+    from study.run import applicable, question_set, read_cell
+
+    if not path.exists():
+        return False
+    return {q.id for q in applicable("gold", question_set("hosted"))} <= set(read_cell(path))
 
 
 def _stated(rec: dict | None) -> frozenset[str]:

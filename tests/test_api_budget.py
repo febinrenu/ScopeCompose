@@ -548,7 +548,7 @@ def test_thinking_off_is_sent_in_each_hosts_own_form():
         {"chat_template_kwargs": {"enable_thinking": False}}
     pin = {"provider": {"order": ["coreweave"], "allow_fallbacks": False}}
     body = _sent("https://openrouter.ai/api/v1", extra_body=pin, reasoning_effort="off")["extra_body"]
-    assert body == {**pin, "reasoning": {"enabled": False}}
+    assert body == {**pin, "reasoning": {"enabled": False}, "usage": {"include": True}}
     assert "extra_body" not in _sent("https://api.groq.com/openai/v1")
 
 

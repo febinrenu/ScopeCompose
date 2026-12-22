@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import threading
 import time
 from dataclasses import dataclass
 from enum import Enum
@@ -42,6 +43,7 @@ from api_budget.backends import (
 )
 from api_budget.cache import RequestCache, request_key
 from api_budget.costlog import CostLog
+from api_budget.spend import BudgetExhausted, SpendGuard, openrouter_usage  # noqa: F401  (re-exported)
 
 
 class Tier(str, Enum):
@@ -123,6 +125,9 @@ class Tier(str, Enum):
     """Hosted Nemotron-3-Ultra (550B MoE, 55B active), thinking off, on either NVIDIA key."""
     STUDY_NEMOTRON_OR = "STUDY_NEMOTRON_OR"
     """The same weights through OpenRouter, pinned to one bf16 host, after NVIDIA withdrew the model."""
+    STUDY_NEMOTRON_KT = "STUDY_NEMOTRON_KT"
+    """The same weights through OpenRouter on KT's NVFP4 endpoint only, once the bf16 host had stopped
+    serving it; under the key's spending cap."""
 
     STUDY_OSS20B_NV2 = "STUDY_OSS20B_NV2"
     STUDY_GEMMA31B_NV2 = "STUDY_GEMMA31B_NV2"
@@ -205,6 +210,7 @@ class LLMClient:
         max_retries: int = 4,
         base_backoff: float = 1.0,
         seed: int = 0,
+        spend_guards: dict[str, tuple[SpendGuard, float, float]] | None = None,
     ):
         self.cache = cache if cache is not None else RequestCache()
         self.cost_log = cost_log if cost_log is not None else CostLog()
@@ -213,6 +219,11 @@ class LLMClient:
         self.base_backoff = base_backoff
         self._rng = random.Random(seed)
         self._backends: dict[str, Backend] = {}
+        #: by provider name: the guard and the host's (input, output) USD per million tokens. Providers
+        #: sharing one key share one guard (``_spend_guard``). Tests may pass their own.
+        self._guards: dict[str, tuple[SpendGuard, float, float]] = dict(spend_guards or {})
+        self._guards_by_key: dict[tuple[str, str], SpendGuard] = {}
+        self._guard_lock = threading.Lock()   # parallel workers must never build two guards for one key
 
     # -- backend resolution -------------------------------------------------- #
 
@@ -233,6 +244,56 @@ class LLMClient:
                                           extra_body=spec.extra_body)
         self._backends[provider_name] = backend
         return backend
+
+    def _spend_guard(self, provider_name: str) -> tuple[SpendGuard, float, float] | None:
+        """The guard for a provider with a spending cap, else ``None``. Every provider on the same key
+        shares one guard, held to the lowest of their caps, since the provider counts spending per key."""
+        with self._guard_lock:
+            return self._spend_guard_locked(provider_name)
+
+    def _spend_guard_locked(self, provider_name: str) -> tuple[SpendGuard, float, float] | None:
+        if provider_name in self._guards:
+            return self._guards[provider_name]
+        if self.backend_override is not None:
+            return None                      # tests: a mock backend spends nothing unless given a guard
+        try:
+            spec = settings.models().provider(provider_name)
+        except KeyError:
+            return None
+        if spec.spend_cap_usd is None:
+            return None
+        if "openrouter.ai" not in (spec.base_url or ""):
+            raise BackendError(f"provider {provider_name!r} has a spending cap, but spending can only be read "
+                               f"back from OpenRouter")
+        key = (spec.base_url or "", spec.api_key or "")
+        guard = self._guards_by_key.get(key)
+        if guard is None:
+            guard = SpendGuard(spec.spend_cap_usd, lambda: openrouter_usage(key[0], key[1]))
+            self._guards_by_key[key] = guard
+        guard.cap = min(guard.cap, spec.spend_cap_usd)
+        self._guards[provider_name] = (guard, spec.price_in_per_1m, spec.price_out_per_1m)
+        return self._guards[provider_name]
+
+    def _guarded(self, provider_name: str, messages, system, max_tokens: int, call):
+        """``call()`` under the provider's spending cap: its worst-case cost is held back first (or
+        ``BudgetExhausted`` raised and nothing sent), then replaced by what it was billed."""
+        held_by = self._spend_guard(provider_name)
+        if held_by is None:
+            return call()
+        guard, p_in, p_out = held_by
+        chars = len(system or "") + sum(len(json.dumps(m.get("content", ""), ensure_ascii=False)) for m in messages)
+        held = SpendGuard.worst_case(chars, max_tokens, p_in, p_out)
+        guard.reserve(held)
+        try:
+            resp = call()
+        except BaseException:
+            guard.settle(held, None)          # it may have been billed: keep the whole reservation
+            raise
+        actual = getattr(resp, "cost_usd", None)
+        if actual is None:                    # no billed cost in the reply: price its tokens
+            actual = (resp.prompt_tokens * p_in + resp.completion_tokens * p_out) / 1e6
+        guard.settle(held, actual)
+        return resp
 
     def _resolve_tier(self, tier: Tier | str) -> tuple[str, str, float, int, str | None]:
         name = tier.value if isinstance(tier, Tier) else str(tier).upper()
@@ -312,11 +373,11 @@ class LLMClient:
         for attempt in range(self.max_retries):
             try:
                 backend = self._backend(provider)
-                resp = backend.complete(
+                resp = self._guarded(provider, messages, system, max_tokens, lambda: backend.complete(
                     model=model, messages=messages, temperature=temperature,
                     max_tokens=max_tokens, system=system, response_format=response_format,
                     **({"reasoning_effort": reasoning_effort} if reasoning_effort else {}),
-                )
+                ))
                 return self._finish(
                     key=key, step=step, tier_name=tier_name, provider=provider,
                     resp=resp, started=started, fell_back=False, use_cache=use_cache,
@@ -366,10 +427,10 @@ class LLMClient:
                 )
                 try:
                     fb_backend = self._backend(fb_provider)
-                    resp = fb_backend.complete(
+                    resp = self._guarded(fb_provider, messages, system, max_tokens, lambda: fb_backend.complete(
                         model=fb_model, messages=messages, temperature=temperature,
                         max_tokens=max_tokens, system=system, response_format=response_format,
-                    )
+                    ))
                     return self._finish(
                         key=fb_key, step=step, tier_name=tier_name, provider=fb_provider,
                         resp=resp, started=started, fell_back=True, use_cache=use_cache,
@@ -404,6 +465,8 @@ class LLMClient:
         latency = time.time() - started
         in_price, out_price = settings.models().price(resp.model)
         cost = (resp.prompt_tokens / 1e6) * in_price + (resp.completion_tokens / 1e6) * out_price
+        if getattr(resp, "cost_usd", None) is not None:
+            cost = resp.cost_usd              # what the provider billed, when it says
 
         if use_cache:
             self.cache.put(

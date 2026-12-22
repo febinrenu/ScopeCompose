@@ -166,6 +166,12 @@ class ProviderSpec:
     timeout_s: float = 120.0          # per request; NVIDIA's free endpoint queues for minutes
     #: Sent with every request to this provider (OpenRouter: which host serves the model, at what precision).
     extra_body: dict | None = None
+    #: Paid providers only: the most the key may spend in USD, counted as the provider counts it
+    #: (``api_budget.spend``), and the host's prices per million tokens, from which each request's
+    #: worst-case cost is held back before it is sent.
+    spend_cap_usd: float | None = None
+    price_in_per_1m: float = 0.0
+    price_out_per_1m: float = 0.0
 
     @property
     def configured(self) -> bool:
@@ -253,9 +259,17 @@ def models() -> ModelsConfig:
             api_key = os.environ.get(p["api_key_env"])
         else:
             api_key = p.get("api_key_literal")
+        price = p.get("price_per_1m") or {}
+        cap = p.get("spend_cap_usd")
+        if cap is not None and not (float(price.get("input", 0)) > 0 and float(price.get("output", 0)) > 0):
+            raise ValueError(f"provider {name!r} has a spending cap but no input and output prices to hold "
+                             f"back each request's worst-case cost")
         providers[name] = ProviderSpec(name=name, base_url=base_url, api_key=api_key,
                                        timeout_s=float(p.get("timeout_s", 120.0)),
-                                       extra_body=p.get("extra_body"))
+                                       extra_body=p.get("extra_body"),
+                                       spend_cap_usd=None if cap is None else float(cap),
+                                       price_in_per_1m=float(price.get("input", 0.0)),
+                                       price_out_per_1m=float(price.get("output", 0.0)))
 
     tiers: dict[str, TierSpec] = {}
     for name, t in (raw.get("tiers") or {}).items():
