@@ -69,7 +69,7 @@ For every generator and prompt, Table 5 gives:
 - the share of conditional questions whose stated conditions are identical in every set;
 - the largest difference between two sets, with its 95% interval over pages.
 
-It covers both local generators under the frozen and the direct-extraction prompts, and two hosted generators: Gemma-4-31B, whose five sets were all asked on one provider, and Nemotron-3-Ultra, with its first three sets only. NVIDIA, which served those three, reported the model degraded from 19 December and withdrew it on 21 December before sets 4 and 5 could be asked; asking them on another provider would have confounded the demonstration set with the provider, so Table 5 marks the row instead.
+It covers both local generators under the frozen and the direct-extraction prompts, and two hosted generators, Gemma-4-31B and Nemotron-3-Ultra, each with all five sets asked on one provider. NVIDIA no longer serves Gemma, so its five sets, the published one included, were asked on the Gemini API. Nemotron's five sets all come from NVIDIA, which served its published set; its endpoint was unavailable from 19 to 22 December, and sets 4 and 5 were asked once it answered again.
 
 The findings (Section 4.4) are:
 

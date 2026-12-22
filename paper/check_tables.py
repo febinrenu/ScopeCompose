@@ -91,7 +91,7 @@ for _m, _label in (("qwen7b", "Qwen2.5-7B"), ("llama8b", "Llama-3.1-8B")):
                                                            + [f"hosted/gold_pextract_demo{s}__{_m}" for s in (1, 2, 3, 4)])
 DEMO_FILES[("Frozen prompt", r"Gemma-4-31B$^{\ast}$")] = (["provider_check/gold_google__gemma31b"]
                                                           + [f"provider_check/gold_demo{s}_google__gemma31b" for s in (1, 2, 3, 4)])
-DEMO_FILES[("Frozen prompt", r"Nemotron-3-Ultra$^{\dagger}$")] = ["hosted/gold__nemotron"] + [f"hosted/gold_demo{s}__nemotron"
+DEMO_FILES[("Frozen prompt", "Nemotron-3-Ultra")] = ["hosted/gold__nemotron"] + [f"hosted/gold_demo{s}__nemotron"
                                                                                 for s in (1, 2, 3, 4)]
 
 

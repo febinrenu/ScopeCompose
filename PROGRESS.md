@@ -32,10 +32,11 @@ chunking (2), a consolidated comparison of demonstration-set variability (3). De
   dependency chunks run end to end with both local generators and leave F1 with conditions unchanged; LLM
   chunks split 69.0%, not reliably fewer than fixed chunks.
 - Comment 3: demonstration seeds 3 and 4, disjoint from every earlier set; `round8.demo_variability` and
-  Table 5 (SD 0.9 to 2.3 points of F1 with conditions across sets, close to the SD across prompting
+  Table 5 (SD 1.1 to 2.3 points of F1 with conditions across sets, close to the SD across prompting
   strategies; 16 to 53% of conditional questions get identical conditions from every set). Gemma-4-31B's
   five sets on the Gemini API, complete 20 December. NVIDIA reported Nemotron-3-Ultra degraded from 19
-  December and not found from 21 December, so it keeps sets 1-3 (marked in Table 5).
+  December and not found from 21 December; it answered again on 22 December and its sets 4 and 5 ran there
+  that night, so all five of its sets come from NVIDIA.
 - Page budget: passages shortened and redundant sentences removed to keep both PDFs and both Word files at
   25 pages; `paper/word_floats.ps1` lets Word tables float as LaTeX sets them. Highlighting compares against
   tag `submitted-v2`. Round-2 letter: `paper/response_template_r2.md` (`make_response.py --round 2`).

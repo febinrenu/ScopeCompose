@@ -1905,7 +1905,7 @@ PROMPT_TABLE = "\n".join([
 
 
 DEMO_GENERATORS = {"qwen7b": "Qwen2.5-7B", "llama8b": "Llama-3.1-8B", "gemma31b": "Gemma-4-31B$^{\\ast}$",
-                   "nemotron": "Nemotron-3-Ultra$^{\\dagger}$"}
+                   "nemotron": "Nemotron-3-Ultra"}
 DEMO_PROMPTS = {"frozen": "Frozen prompt", "extract": "Direct condition extraction"}
 
 
@@ -1941,7 +1941,7 @@ DEMO_TABLE = "\n".join([
     r"\textbf{Table 5.} Variability across demonstration sets, gold chunks (hosted subsample, \%): mean\,$\pm$\,SD of "
     r"condition precision and recall, F1c on conditional (C) and unconditional (U) questions and U answers naming a "
     r"condition; questions given identical conditions by every set (Same); the largest F1c C difference between two sets "
-    r"[95\% CI]. Set 1 is published; sets 2 and 3 share two of four examples, 4 and 5 none. $^{\ast}$Gemini API. $^{\dagger}$Sets 1--3 only; NVIDIA withdrew the model."
+    r"[95\% CI]. Set 1 is published; sets 2 and 3 share two of four examples, 4 and 5 none. $^{\ast}$Gemini API."
     r"\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",

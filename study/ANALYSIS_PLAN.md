@@ -286,9 +286,9 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    strategies (`round8.demo_variability`, Table 5). Gemma-4-31B's five sets, its published set included,
    were asked on the Gemini API (`controls.DEMO_ROUTE`), since NVIDIA no longer serves it (deviation 8);
    Nemotron-3-Ultra's sets 4 and 5 were to be asked on NVIDIA, where its other sets ran, whenever the
-   endpoint answered; it was reported degraded from 2026-12-19 and not found from 2026-12-21 23:05, without
-   answering once, so Nemotron-3-Ultra keeps sets 1-3 (marked in Table 5). Asking sets 4 and 5 on another
-   provider would confound the set with the provider.
+   endpoint answered; it was reported degraded from 2026-12-19 and not found from 2026-12-21 23:05, answered
+   again on 2026-12-22, and sets 4 and 5 were asked there that night, so all five of its sets come from NVIDIA.
+   Asking them on another provider would have confounded the set with the provider.
    (iii) *Agreement on every collection* (`study/domains/agreement.py`): the three non-author annotators
    label a blind sample of 30 lines from each of ConditionalQA, HousingQA, TrialGPT and doc2dial, and 20
    pairs from each of the four scorer-transfer collections, under one guide; Fleiss' kappa with a bootstrap
