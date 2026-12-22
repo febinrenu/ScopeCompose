@@ -67,8 +67,6 @@ study/artifacts/*
 !study/artifacts/operators/
 !study/artifacts/semantic/
 !study/artifacts/human_eval/
-# the key to the cross-collection agreement sheets stays private until the three labelled sheets are back
-study/artifacts/human_eval/domain_key.json
 !study/artifacts/chunking/
 !study/artifacts/qualifier/
 study/artifacts/qualifier/*
@@ -90,6 +88,7 @@ paper/review.pdf
 # Raw author photos and biographies (cropped copies used by the paper are in paper/figures/authors)
 paper/authors/
 paper/submission/
+paper/submission_round1/
 
 # generated highlighted copy (paper/make_highlight.py)
 paper/highlighted/

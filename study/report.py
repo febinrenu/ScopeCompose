@@ -1493,7 +1493,8 @@ for _c, _cn in (("conditionalqa", "Cqa"), ("housingqa", "Hq"), ("trials", "Tr"),
                 ("dnli", "Dnli"), ("sharc", "Sharc"), ("microtext", "Micro"), ("conflicts", "Conf")):
     _b = f"domain_agreement.collections.{_c}"
     MACROS.update({f"ag{_cn}Fleiss": (f"{_b}.fleiss", _K2), f"ag{_cn}VsBench": (f"{_b}.vs_benchmark_kappa", _K2),
-                   f"ag{_cn}AgreeAll": (f"{_b}.agree_all", pct)})
+                   f"ag{_cn}AgreeAll": (f"{_b}.agree_all", pct),
+                   f"ag{_cn}PairMax": (f"{_b}.kappa_pair_max", _K2)})   # the closest pair of annotators
     if _c in ("conditionalqa", "housingqa", "trials", "doc2dial"):
         MACROS[f"ag{_cn}Confirmed"] = (f"{_b}.benchmark_conditions_confirmed", pct)
 for _m in ("qwen7b", "llama8b"):
@@ -1904,7 +1905,7 @@ PROMPT_TABLE = "\n".join([
 
 
 DEMO_GENERATORS = {"qwen7b": "Qwen2.5-7B", "llama8b": "Llama-3.1-8B", "gemma31b": "Gemma-4-31B$^{\\ast}$",
-                   "nemotron": "Nemotron-3-Ultra"}
+                   "nemotron": "Nemotron-3-Ultra$^{\\dagger}$"}
 DEMO_PROMPTS = {"frozen": "Frozen prompt", "extract": "Direct condition extraction"}
 
 
@@ -1940,7 +1941,7 @@ DEMO_TABLE = "\n".join([
     r"\textbf{Table 5.} Variability across demonstration sets, gold chunks (hosted subsample, \%): mean\,$\pm$\,SD of "
     r"condition precision and recall, F1c on conditional (C) and unconditional (U) questions and U answers naming a "
     r"condition; questions given identical conditions by every set (Same); the largest F1c C difference between two sets "
-    r"[95\% CI]. Set 1 is published; sets 2 and 3 share two of four examples, 4 and 5 none. $^{\ast}$Gemini API."
+    r"[95\% CI]. Set 1 is published; sets 2 and 3 share two of four examples, 4 and 5 none. $^{\ast}$Gemini API. $^{\dagger}$Sets 1--3 only; NVIDIA withdrew the model."
     r"\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",
@@ -1984,7 +1985,7 @@ AGREEMENT_TABLE = "\n".join([
     r"\begin{table}[!htbp]\centering",
     r"\textbf{Table 12.} Label sources and agreement: who made each collection's labels (used unchanged) and the "
     r"agreement its sources report; Fleiss' $\kappa$ among this study's three annotators, blind to those labels "
-    r"(95\% interval over items), and Cohen's $\kappa$ of their majority with the collection's label.\\\vspace{5pt}",
+    r"(95\% interval over items) and Cohen's $\kappa$ of their majority with that label.\\\vspace{5pt}",
     r"{\fontsize{9}{11}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",
     r"\begin{tabular}{L{2.35cm}L{4.0cm}L{4.3cm}P{2.6cm}P{1.75cm}}",

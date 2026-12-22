@@ -285,9 +285,14 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    conditions, every pairwise F1c difference with its interval) against the SD across the six prompting
    strategies (`round8.demo_variability`, Table 5). Gemma-4-31B's five sets, its published set included,
    were asked on the Gemini API (`controls.DEMO_ROUTE`), since NVIDIA no longer serves it (deviation 8);
-   Nemotron-3-Ultra's sets 4 and 5 were asked on NVIDIA, where its other sets ran, whenever the endpoint
-   answered (it was reported degraded from 2026-12-19).
+   Nemotron-3-Ultra's sets 4 and 5 were to be asked on NVIDIA, where its other sets ran, whenever the
+   endpoint answered; it was reported degraded from 2026-12-19 and not found from 2026-12-21 23:05, without
+   answering once, so Nemotron-3-Ultra keeps sets 1-3 (marked in Table 5). Asking sets 4 and 5 on another
+   provider would confound the set with the provider.
    (iii) *Agreement on every collection* (`study/domains/agreement.py`): the three non-author annotators
    label a blind sample of 30 lines from each of ConditionalQA, HousingQA, TrialGPT and doc2dial, and 20
    pairs from each of the four scorer-transfer collections, under one guide; Fleiss' kappa with a bootstrap
-   interval over items, and the majority against each collection's own label.
+   interval over items, and the majority against each collection's own label. The three sheets came back
+   complete on 2026-12-22 and were analysed as stated, with all three annotators. Added after seeing them,
+   as description only: the kappa of the closest pair of annotators per collection (one annotator labels
+   far fewer lines "neither" than the other two).

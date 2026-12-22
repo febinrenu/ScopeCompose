@@ -7323,6 +7323,219 @@
    }
   }
  },
+ "domain_agreement": {
+  "collections": {
+   "all_lines": {
+    "agree_all": 0.44166666666666665,
+    "alpha": 0.41104163199315247,
+    "benchmark_conditions_confirmed": 0.375,
+    "binary_fleiss": 0.4889086069210282,
+    "binary_fleiss_hi": 0.6092984068627446,
+    "binary_fleiss_lo": 0.3487463366981435,
+    "binary_vs_benchmark_kappa": 0.17582417582417575,
+    "fleiss": 0.4094010794360307,
+    "fleiss_hi": 0.5048295707525312,
+    "fleiss_lo": 0.3066189087002899,
+    "kappa_pair_max": 0.8202350772067297,
+    "kappa_pair_min": 0.2413447064726542,
+    "majority_n": 116,
+    "n": 120,
+    "vs_benchmark_agree": 0.5431034482758621,
+    "vs_benchmark_kappa": 0.32216097023153256
+   },
+   "all_pairs": {
+    "agree_all": 0.7625,
+    "alpha": 0.651523290614688,
+    "fleiss": 0.6500652290691435,
+    "fleiss_hi": 0.7757976430008622,
+    "fleiss_lo": 0.4975888477626316,
+    "kappa_pair_max": 0.7988505747126436,
+    "kappa_pair_min": 0.5108695652173914,
+    "majority_n": 80,
+    "n": 80,
+    "vs_benchmark_agree": 0.675,
+    "vs_benchmark_kappa": 0.3500000000000001
+   },
+   "conditionalqa": {
+    "agree_all": 0.3,
+    "alpha": 0.29050797182054133,
+    "benchmark_conditions_confirmed": 0.4166666666666667,
+    "binary_fleiss": 0.23685698134539282,
+    "binary_fleiss_hi": 0.480080136893467,
+    "binary_fleiss_lo": -0.027667410714285762,
+    "binary_vs_benchmark_kappa": 0.2647058823529411,
+    "fleiss": 0.28253615127919934,
+    "fleiss_hi": 0.44423652694610755,
+    "fleiss_lo": 0.11125807524585751,
+    "kappa_pair_max": 0.7923875432525952,
+    "kappa_pair_min": 0.05405405405405403,
+    "majority_n": 29,
+    "n": 30,
+    "vs_benchmark_agree": 0.5172413793103449,
+    "vs_benchmark_kappa": 0.28646748681898065
+   },
+   "conflicts": {
+    "agree_all": 0.9,
+    "alpha": 0.6819407008086253,
+    "fleiss": 0.6765498652291101,
+    "fleiss_hi": 1.0,
+    "fleiss_lo": 0.4230769230769226,
+    "kappa_pair_max": 1.0,
+    "kappa_pair_min": 0.45945945945945976,
+    "majority_n": 20,
+    "n": 20,
+    "vs_benchmark_agree": 0.35,
+    "vs_benchmark_kappa": -0.30000000000000004
+   },
+   "dnli": {
+    "agree_all": 0.7,
+    "alpha": 0.6026936026936027,
+    "fleiss": 0.5959595959595959,
+    "fleiss_hi": 0.8628571428571429,
+    "fleiss_lo": 0.2546583850931681,
+    "kappa_pair_max": 0.7938144329896908,
+    "kappa_pair_min": 0.40594059405940586,
+    "majority_n": 20,
+    "n": 20,
+    "vs_benchmark_agree": 0.85,
+    "vs_benchmark_kappa": 0.7
+   },
+   "doc2dial": {
+    "agree_all": 0.2,
+    "alpha": 0.13369090186730226,
+    "benchmark_conditions_confirmed": 0.08333333333333333,
+    "binary_fleiss": 0.27477840451249014,
+    "binary_fleiss_hi": 0.5833333333333328,
+    "binary_fleiss_lo": -0.139240506329115,
+    "binary_vs_benchmark_kappa": -0.03174603174603168,
+    "fleiss": 0.12395709177592386,
+    "fleiss_hi": 0.29879236462797043,
+    "fleiss_lo": -0.08464368578819605,
+    "kappa_pair_max": 0.8034934497816594,
+    "kappa_pair_min": -0.06666666666666665,
+    "majority_n": 29,
+    "n": 30,
+    "vs_benchmark_agree": 0.5862068965517241,
+    "vs_benchmark_kappa": 0.3937282229965156
+   },
+   "housingqa": {
+    "agree_all": 0.5,
+    "alpha": 0.0854206807964033,
+    "benchmark_conditions_confirmed": 0.0,
+    "binary_fleiss": 0.012345679012343295,
+    "binary_fleiss_hi": 0.21511627906976766,
+    "binary_fleiss_lo": -0.13924050632911394,
+    "binary_vs_benchmark_kappa": -0.06557377049180343,
+    "fleiss": 0.07514450867051986,
+    "fleiss_hi": 0.24316748423265552,
+    "fleiss_lo": -0.0960334029227553,
+    "kappa_pair_max": 0.18410041841004177,
+    "kappa_pair_min": 0.08665105386416859,
+    "majority_n": 28,
+    "n": 30,
+    "vs_benchmark_agree": 0.35714285714285715,
+    "vs_benchmark_kappa": 0.09189189189189194
+   },
+   "microtext": {
+    "agree_all": 0.7,
+    "alpha": 0.4755555555555556,
+    "fleiss": 0.4666666666666668,
+    "fleiss_hi": 0.761904761904762,
+    "fleiss_lo": 0.10946196660482418,
+    "kappa_pair_max": 0.6666666666666666,
+    "kappa_pair_min": 0.2857142857142857,
+    "majority_n": 20,
+    "n": 20,
+    "vs_benchmark_agree": 0.75,
+    "vs_benchmark_kappa": 0.5
+   },
+   "sharc": {
+    "agree_all": 0.75,
+    "alpha": 0.666289592760181,
+    "fleiss": 0.660633484162896,
+    "fleiss_hi": 0.8675450081833013,
+    "fleiss_lo": 0.3827301587301586,
+    "kappa_pair_max": 0.8,
+    "kappa_pair_min": 0.5833333333333334,
+    "majority_n": 20,
+    "n": 20,
+    "vs_benchmark_agree": 0.75,
+    "vs_benchmark_kappa": 0.5
+   },
+   "trials": {
+    "agree_all": 0.7666666666666667,
+    "alpha": 0.6921936758893281,
+    "benchmark_conditions_confirmed": 1.0,
+    "binary_fleiss": 0.6499999999999997,
+    "binary_fleiss_hi": 0.8611111111111112,
+    "binary_fleiss_lo": 0.3649600354083673,
+    "binary_vs_benchmark_kappa": 0.4444444444444443,
+    "fleiss": 0.6887351778656124,
+    "fleiss_hi": 0.8779914000714125,
+    "fleiss_lo": 0.42188833993477853,
+    "kappa_pair_max": 1.0,
+    "kappa_pair_min": 0.5512820512820514,
+    "majority_n": 30,
+    "n": 30,
+    "vs_benchmark_agree": 0.7,
+    "vs_benchmark_kappa": 0.5238095238095237
+   }
+  },
+  "fleiss_max": 0.6887351778656124,
+  "fleiss_min": 0.07514450867051986,
+  "published": {
+   "conditionalqa": {
+    "labelled_by": "trained crowd workers; a further group merged answers and removed unrelated evidence",
+    "other": "people answering 80 sampled questions: 56.6 F1 with conditions on conditional questions",
+    "source": "Sun et al. 2022, Sections 4.3 and 5.1, Table 2",
+    "statistic": null,
+    "value": null
+   },
+   "conflicts": {
+    "high": null,
+    "low": null,
+    "statistic": null
+   },
+   "dnli": {
+    "high": 0.69,
+    "low": 0.62,
+    "statistic": "Krippendorff's alpha"
+   },
+   "doc2dial": {
+    "labelled_by": "automatic tool from document structure; crowd workers reviewed dialogue flows",
+    "other": "about 4% of sampled dialogue-flow turns rejected by crowd workers",
+    "source": "Feng et al. 2020, Sections 2.1.1 and 2.3, Table 3",
+    "statistic": null,
+    "value": null
+   },
+   "housingqa": {
+    "labelled_by": "legally trained researchers of the LSC Eviction Laws Database, each jurisdiction coded twice",
+    "source": "Zheng et al. 2025, Section 3.2; LSC State/Territory Eviction Laws research protocol (2021), Section V",
+    "statistic": "coder divergence, not chance-corrected",
+    "value": "9.3 to 17.7% per batch; 2.9% on blind recoding"
+   },
+   "microtext": {
+    "high": 0.83,
+    "low": 0.83,
+    "statistic": "Fleiss' kappa"
+   },
+   "sharc": {
+    "high": 0.71,
+    "low": 0.71,
+    "statistic": "Fleiss' kappa"
+   },
+   "trials": {
+    "labelled_by": "three physicians per criterion, majority consensus",
+    "other": "each physician's eligibility accuracy against the consensus: 0.887 to 0.900",
+    "source": "Jin et al. 2024, Results and Methods (criterion-level expert evaluation)",
+    "statistic": null,
+    "value": null
+   }
+  },
+  "raters": 3,
+  "vs_benchmark_kappa_max": 0.7,
+  "vs_benchmark_kappa_min": -0.30000000000000004
+ },
  "domain_generation": {
   "doc2dial": {
    "llama8b": {

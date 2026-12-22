@@ -91,7 +91,7 @@ for _m, _label in (("qwen7b", "Qwen2.5-7B"), ("llama8b", "Llama-3.1-8B")):
                                                            + [f"hosted/gold_pextract_demo{s}__{_m}" for s in (1, 2, 3, 4)])
 DEMO_FILES[("Frozen prompt", r"Gemma-4-31B$^{\ast}$")] = (["provider_check/gold_google__gemma31b"]
                                                           + [f"provider_check/gold_demo{s}_google__gemma31b" for s in (1, 2, 3, 4)])
-DEMO_FILES[("Frozen prompt", "Nemotron-3-Ultra")] = ["hosted/gold__nemotron"] + [f"hosted/gold_demo{s}__nemotron"
+DEMO_FILES[("Frozen prompt", r"Nemotron-3-Ultra$^{\dagger}$")] = ["hosted/gold__nemotron"] + [f"hosted/gold_demo{s}__nemotron"
                                                                                 for s in (1, 2, 3, 4)]
 
 
@@ -109,7 +109,11 @@ def check_demos(table):
             group = m.group(1)
             continue
         m = re.match(r"\\quad (.+?) & (.*)\\\\", line)
-        if not m or (group, m.group(1)) not in DEMO_FILES:
+        if not m:
+            continue
+        if (group, m.group(1)) not in DEMO_FILES:  # a row the check cannot rescore is itself a failure
+            bad += 1
+            print(f"MISMATCH {group} / {m.group(1)}: no cell files known for this row")
             continue
         got = [c.strip() for c in m.group(2).split("&")]
         if got[0] == "--":
