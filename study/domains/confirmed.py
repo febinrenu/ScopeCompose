@@ -23,6 +23,8 @@ unconfirmed one becomes answer evidence, or leaves the gold when at least ``CONF
 from __future__ import annotations
 
 import argparse
+import functools
+import hashlib
 import json
 import random
 from collections import Counter
@@ -42,6 +44,8 @@ N_OTHER = {"condition": 20, "answer": 10, "neither": 10}
 N_REPEAT = 20
 MIN_GAP = 100
 CONFIRM = 3                 # of four; the sensitivity analysis uses 2
+#: SHA-256 of the key as written when the sheets were built (commit 3aba6c8), before any was sent
+FINGERPRINT = "211ca780ae7b8cd77aa30a81ae0f3b30101be05960ce87ad53fd8ec6b337ab48"
 LINE_LABELS = ag.LINE_LABELS
 
 
@@ -109,6 +113,18 @@ def other_items(name: str, turns=None, round1: set | None = None) -> list[dict]:
 
 
 def build_items() -> dict:
+    """The key: a fresh copy of the seeded draw (the same every time)."""
+    return json.loads(_items())
+
+
+def fingerprint(key: dict) -> str:
+    """SHA-256 of the key file as ``build`` writes it (Windows line ends)."""
+    text = json.dumps(key, indent=1, ensure_ascii=False).replace("\n", "\r\n")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@functools.lru_cache(maxsize=None)
+def _items() -> str:
     r1 = json.loads(ag.KEY.read_text(encoding="utf-8"))
     round1 = {(x["qid"], x["doc"], x["element"]) for x in r1["lines"]}
     turns = ag._doc2dial_turns()
@@ -128,8 +144,8 @@ def build_items() -> dict:
             x["repeat_of"] = ids[x["repeat_of"]]
         lines.append(x)
     lines.sort(key=lambda x: x["item"])
-    return {"seed": SEED, "annotators": ANNOTATORS, "cqa_questions": cqa_questions(), "n_other": N_OTHER,
-            "n_repeat": N_REPEAT, "lines": lines}
+    return json.dumps({"seed": SEED, "annotators": ANNOTATORS, "cqa_questions": cqa_questions(), "n_other": N_OTHER,
+                       "n_repeat": N_REPEAT, "lines": lines}, ensure_ascii=False)
 
 
 def order_for(lines: list[dict], annotator: str) -> list[dict]:
@@ -219,7 +235,7 @@ def build() -> dict:
         raise FileExistsError(f"{KEY} exists; the sheets may already be out. Not overwritten.")
     key = build_items()
     KEY.parent.mkdir(parents=True, exist_ok=True)
-    KEY.write_text(json.dumps(key, indent=1, ensure_ascii=False), encoding="utf-8")
+    KEY.write_text(json.dumps(key, indent=1, ensure_ascii=False), encoding="utf-8", newline="\r\n")
     for a in ANNOTATORS:
         write_sheet(key, a, sheet_path(a))
     n = len(key["lines"])

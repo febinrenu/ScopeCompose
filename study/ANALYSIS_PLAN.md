@@ -330,3 +330,8 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    where it rested on an interval excluding zero, that interval still excludes zero; otherwise it is revised.
    The recurrence on the other collections is claimed only for a collection whose labels the four confirm
    in the majority.
+   *Added 2026-12-23, after the four sheets were sent and before any came back* (a simulated run showed that
+   the C2 questions with a confirmed condition may number under 20): C2 also pooled over the five
+   generators (each question's loss averaged over them), judged by the same rule; and every value on
+   confirmed conditions is reported beside the collection's labels on the same questions, so that a claim
+   that fails for want of questions can be told from one that fails on the labels.
