@@ -37,6 +37,7 @@ GENERATORS = (("qwen7b", "eval"), ("llama8b", "eval"), ("oss20b", "hosted"), ("g
               ("nemotron", "hosted"))
 TOP_K = 8
 THRESHOLDS = (cf.CONFIRM, 2)
+WITHOUT = "B"                # the sensitivity that counts A and B once
 
 
 # --------------------------------------------------------------------------- #
@@ -98,21 +99,22 @@ def votes(x: dict, labs: dict[str, dict[str, str]]) -> list[str]:
 # --------------------------------------------------------------------------- #
 
 
-def status(vs: list[str], k: int = cf.CONFIRM) -> str:
-    """``confirmed``, ``dropped`` (at least ``CONFIRM`` say neither) or ``answer`` (anything else)."""
+def status(vs: list[str], k: int = cf.CONFIRM, drop: int = cf.CONFIRM) -> str:
+    """``confirmed`` (at least ``k`` say condition), ``dropped`` (at least ``drop`` say neither) or ``answer``."""
     n = Counter(vs)
     if n["condition"] >= k:
         return "confirmed"
-    return "dropped" if n["neither"] >= cf.CONFIRM else "answer"
+    return "dropped" if n["neither"] >= drop else "answer"
 
 
-def condition_status(key: dict, labs: dict[str, dict[str, str]], k: int = cf.CONFIRM) -> dict[str, dict[str, str]]:
+def condition_status(key: dict, labs: dict[str, dict[str, str]], k: int = cf.CONFIRM,
+                     drop: int = cf.CONFIRM) -> dict[str, dict[str, str]]:
     """question -> {condition string: status}, for every ConditionalQA condition line the annotators saw."""
     docs = cqa.documents()
     out: dict[str, dict[str, str]] = defaultdict(dict)
     for x in first_showings(key):
         if x["collection"] == "conditionalqa" and x["benchmark"] == "condition":
-            out[x["qid"]][docs[x["doc"]].elements[x["element"]]] = status(votes(x, labs), k)
+            out[x["qid"]][docs[x["doc"]].elements[x["element"]]] = status(votes(x, labs), k, drop)
     return dict(out)
 
 
@@ -275,15 +277,15 @@ def c2(qs, adj, pop, pages) -> dict:
     return out
 
 
-def measures(key: dict, labs: dict[str, dict[str, str]], k: int = cf.CONFIRM) -> dict:
+def measures(key: dict, labs: dict[str, dict[str, str]], k: int = cf.CONFIRM, drop: int = cf.CONFIRM) -> dict:
     idx = cqa.by_id()
     qs = [idx[q] for q in key["cqa_questions"]]
     pages = {q.id: q.doc for q in qs}
-    st = condition_status(key, labs, k)
+    st = condition_status(key, labs, k, drop)
     adj = {q.id: adjust(q, st.get(q.id, {})) for q in qs}
     pop = sorted(q for q, a in adj.items() if a.kind == "conditional")
     flat = [v for s in st.values() for v in s.values()]
-    return {"threshold": k, "questions": len(qs), "conditional_confirmed": len(pop),
+    return {"threshold": k, "drop": drop, "raters": sorted(labs), "questions": len(qs), "conditional_confirmed": len(pop),
             "left_conditional": len(qs) - len(pop),
             "conditions": {"labelled": sum(len(q.conditions) for q in qs), "shown": len(flat),
                            **{s: flat.count(s) for s in ("confirmed", "answer", "dropped")}},
@@ -385,6 +387,11 @@ def analyse_labels(key: dict, labs: dict[str, dict[str, str]]) -> dict:
     for k in THRESHOLDS:
         out[f"k{k}"] = m = measures(key, labs, k)
         out[f"k{k}"]["claims"] = claims(m)
+    # added 2026-12-26, after the annotators' agreement with each other was seen and before any measure: A and B
+    # agree on far more lines than any other pair, so they are also counted once (B left out, two of three)
+    rest = {a: v for a, v in labs.items() if a != WITHOUT}
+    out[f"without_{WITHOUT}"] = m = measures(key, rest, 2, 2)
+    m["claims"] = claims(m)
     out["recurrence_claimed_for"] = sorted(c for c, s in out["agreement"].items()
                                            if c in cf.OTHER and s["majority_confirmed"])
     return out

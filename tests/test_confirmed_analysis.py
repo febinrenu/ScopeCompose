@@ -149,8 +149,7 @@ def test_if_the_four_agree_with_the_collection_every_measure_is_unchanged(key):
     for c, s in r["agreement"].items():
         assert s["fleiss"] == 1 and s[f"confirmed_{cf.CONFIRM}"]["share"] == 1 and s["majority_confirmed"]
     assert r["recurrence_claimed_for"] == sorted(cf.OTHER)
-    for k in ca.THRESHOLDS:
-        m = r[f"k{k}"]
+    for m in (*(r[f"k{k}"] for k in ca.THRESHOLDS), r["without_B"]):
         assert m["left_conditional"] == 0 and m["conditions"]["confirmed"] == m["conditions"]["shown"]
         assert m["c2"]["population_confirmed"] == m["c2"]["population_labels"]
         for d in _ivs(m):
@@ -202,6 +201,7 @@ def test_noisy_annotators_give_a_complete_result_with_sound_intervals(key):
         pooled = m["c2"]["pooled"]["labels_all"]["value"]
         assert math.isclose(pooled, sum(m["c2"][g]["labels_all"]["value"] for g in m["generation"]) / 5)
     assert r["k2"]["conditions"]["confirmed"] >= r["k3"]["conditions"]["confirmed"]
+    assert r["without_B"]["raters"] == ["A", "C", "D"] and r["without_B"]["threshold"] == 2
     assert set(r["recurrence_claimed_for"]) <= set(cf.OTHER)
 
 
@@ -216,3 +216,9 @@ def test_the_table_has_a_row_per_measure_and_no_empty_cell_when_the_result_is_co
     assert len(rows) == 2 + 2 + 5 + 6
     assert all(l.count("&") == 4 and ca.DASH not in l for l in rows)
     assert "%" + "ROWS%" not in tex and f"{r['k3']['conditional_confirmed']} questions keep one" in tex
+
+
+@pytest.mark.parametrize("vs, want", [(["condition"] * 2 + ["neither"], "confirmed"), (["neither"] * 2 + ["answer"], "dropped"),
+                                      (["condition", "neither", "answer"], "answer")])
+def test_with_three_annotators_two_confirm_and_two_saying_neither_drop_the_line(vs, want):
+    assert ca.status(vs, 2, 2) == want

@@ -335,3 +335,8 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    generators (each question's loss averaged over them), judged by the same rule; and every value on
    confirmed conditions is reported beside the collection's labels on the same questions, so that a claim
    that fails for want of questions can be told from one that fails on the labels.
+   *Added 2026-12-26, after the four sheets came back and the annotators' agreement with each other was
+   computed, before any comparison with the collection's labels and before any measure:* A and B give the
+   same label to 94% of the lines (Cohen's kappa 0.91; every other pair 0.19 to 0.45), so a further
+   sensitivity counts them once: B's sheet left out, a condition is confirmed when at least two of A, C and
+   D label it so and leaves the gold when at least two label it `neither`.
