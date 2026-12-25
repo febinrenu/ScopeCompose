@@ -340,3 +340,7 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    same label to 94% of the lines (Cohen's kappa 0.91; every other pair 0.19 to 0.45), so a further
    sensitivity counts them once: B's sheet left out, a condition is confirmed when at least two of A, C and
    D label it so and leaves the gold when at least two label it `neither`.
+   *Correction, 2026-12-26:* the four annotators of this round are four people new to the study, all non-authors
+   from the field and not otherwise involved, none of whom labelled in round 1 (the design above planned to
+   ask round 1's three again). The guide asked each to work alone; none used an AI tool; for similar rows some
+   copied their own earlier note.

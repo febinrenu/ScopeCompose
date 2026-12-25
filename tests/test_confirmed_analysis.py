@@ -210,12 +210,13 @@ def test_the_table_has_a_row_per_measure_and_no_empty_cell_when_the_result_is_co
     labs = _labs(key, lambda a, x: "answer" if (x["benchmark"] == "condition" and a in "AB"
                                                 and int(x["item"][1:]) % 3 == 0) else x["benchmark"])
     r = ca.analyse_labels(key, labs)
-    tex = ca.table(r)
-    body = tex.split(r"\midrule")[1].split(r"\bottomrule")[0]
-    rows = [l for l in body.splitlines() if l.startswith(r"\quad")]
-    assert len(rows) == 2 + 2 + 5 + 6
-    assert all(l.count("&") == 4 and ca.DASH not in l for l in rows)
-    assert "%" + "ROWS%" not in tex and f"{r['k3']['conditional_confirmed']} questions keep one" in tex
+    md = ca.letter_tables(r)
+    stage, c2 = md["confirmed_stages"], md["confirmed_c2"]
+    rows = [l for l in stage.splitlines()[2:] if not l.startswith("| *")]
+    assert len(rows) == 2 + 2 + 5 + 6 and all(l.count("|") == 6 for l in rows)
+    assert all(ca.DASH not in l for l in rows)
+    c2_rows = c2.splitlines()[2:]
+    assert len(c2_rows) == len(ca.RULES) * 6 and all(l.endswith(("yes |", "no |")) for l in c2_rows)
 
 
 @pytest.mark.parametrize("vs, want", [(["condition"] * 2 + ["neither"], "confirmed"), (["neither"] * 2 + ["answer"], "dropped"),

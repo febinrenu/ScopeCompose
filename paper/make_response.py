@@ -3,6 +3,7 @@
 The template (paper/response_template.md) writes a number as ``{{macroName}}``, the same macro the
 manuscript uses, so the letter cannot disagree with the paper. Rendering fails on a macro that is
 missing or still unfilled (``??``) unless ``--allow-pending`` is given, which marks it [pending].
+``{{include:NAME}}`` inserts a Markdown table the report wrote to ``paper/tables/NAME.md``.
 
     python paper/make_response.py                 # paper/response_TCSST-26-797.md and the .docx
     python paper/make_response.py --allow-pending
@@ -80,6 +81,9 @@ def render(allow_pending: bool, template: Path = TEMPLATE) -> tuple[str, list[st
         return plain(raw)
 
     text = re.sub(r"\{\{([A-Za-z]+)\}\}", sub, template.read_text(encoding="utf-8"))
+    # {{include:NAME}}: a Markdown table the report generated (paper/tables/NAME.md), never typed by hand
+    text = re.sub(r"\{\{include:([A-Za-z0-9_]+)\}\}",
+                  lambda m: (HERE / "tables" / f"{m.group(1)}.md").read_text(encoding="utf-8").strip(), text)
     if missing and not allow_pending:
         raise SystemExit(f"unfilled values: {', '.join(sorted(set(missing)))}")
     return text, missing
@@ -135,7 +139,9 @@ def to_docx(md: str, path: Path) -> None:
                     p = t.cell(r, c).paragraphs[0]
                     _runs(p, f"**{cell}**" if r == 0 else cell)
             continue
-        if ln.startswith("## "):
+        if ln.startswith("### "):
+            doc.add_heading(ln[4:], level=2)
+        elif ln.startswith("## "):
             doc.add_heading(ln[3:], level=1)
         elif ln.startswith("# "):
             doc.add_heading(ln[2:], level=0)

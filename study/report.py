@@ -644,6 +644,9 @@ SECTIONS.update(_round8.SECTIONS)
 from study.domains import agreement as _agreement  # noqa: E402  (second round: agreement on every collection)
 
 SECTIONS["domain_agreement"] = _agreement.summary
+from study.domains import confirmed_analysis as _confirmed  # noqa: E402  (conditions confirmed by four annotators)
+
+SECTIONS["confirmed_conditions"] = _confirmed.analyse
 SECTIONS["agreement_design"] = lambda: {"lines_per_collection": sum(_agreement.N_LINES.values()),
                                         "pairs_per_collection": _agreement.N_PAIRS,
                                         "stage": len(_agreement.STAGE), "transfer": len(_agreement.TRANSFER)}
@@ -1497,6 +1500,70 @@ for _c, _cn in (("conditionalqa", "Cqa"), ("housingqa", "Hq"), ("trials", "Tr"),
                    f"ag{_cn}PairMax": (f"{_b}.kappa_pair_max", _K2)})   # the closest pair of annotators
     if _c in ("conditionalqa", "housingqa", "trials", "doc2dial"):
         MACROS[f"ag{_cn}Confirmed"] = (f"{_b}.benchmark_conditions_confirmed", pct)
+# Conditions confirmed by four annotators (analysis plan deviation 10): study/domains/confirmed_analysis.py, Table 13
+_CF = "confirmed_conditions"
+
+
+def _pctci(d: dict) -> str:
+    """A share with its interval, in percent."""
+    return f"{pct(d['value'])}\\% (95\\% CI {pct(d['low'])} to {pct(d['high'])})"
+
+
+def _ptsci(d: dict) -> str:
+    """A difference with its interval, in points."""
+    return f"{_pts(d['value'])} points (95\\% CI {_pts(d['low'])} to {_pts(d['high'])})"
+
+
+def _cf_share(d: dict) -> str:
+    return f"{pct(d['share'])}\\% (95\\% CI {pct(d['low'])} to {pct(d['high'])})"
+
+
+def _recall_diffs(gen: dict) -> list[float]:
+    return [g["recall"]["diff"]["value"] for g in gen.values()]
+
+
+MACROS.update({
+    "cfItems": (f"{_CF}.design.items", integer), "cfRepeats": (f"{_CF}.design.repeats", integer),
+    "cfQuestions": (f"{_CF}.k3.questions", integer), "cfKept": (f"{_CF}.k3.conditional_confirmed", integer),
+    "cfKeptTwo": (f"{_CF}.k2.conditional_confirmed", integer),
+    "cfShown": (f"{_CF}.k3.conditions.shown", integer), "cfConfirmed": (f"{_CF}.k3.conditions.confirmed", integer),
+    "cfDropped": (f"{_CF}.k3.conditions.dropped", integer),
+    "cfCqaFleiss": (f"{_CF}.agreement.conditionalqa.fleiss", _K2),
+    "cfCqaFleissLo": (f"{_CF}.agreement.conditionalqa.fleiss_lo", _K2),
+    "cfCqaFleissHi": (f"{_CF}.agreement.conditionalqa.fleiss_hi", _K2),
+    "cfCqaBinFleiss": (f"{_CF}.agreement.conditionalqa.binary_fleiss", _K2),
+    "cfPairAB": (f"{_CF}.agreement.conditionalqa.pairs.AB", _K2),
+    "cfPairMin": (f"{_CF}.agreement.conditionalqa.pairs", lambda d: _K2(min(v for k, v in d.items() if k != "AB"))),
+    "cfPairMax": (f"{_CF}.agreement.conditionalqa.pairs", lambda d: _K2(max(v for k, v in d.items() if k != "AB"))),
+    "cfSelfMin": (f"{_CF}.self", lambda d: pct(min(v["same"] for v in d.values()), 0)),
+    "cfCqaConf": (f"{_CF}.agreement.conditionalqa.confirmed_3", _cf_share),
+    "cfCqaConfPct": (f"{_CF}.agreement.conditionalqa.confirmed_3.share", lambda x: pct(x, 0)),
+    "cfOtherLines": (f"{_CF}.design.lines", lambda d: integer(sum(v for k, v in d.items() if k.startswith("trials/")))),
+    "cfCqaConfTwo": (f"{_CF}.agreement.conditionalqa.confirmed_2.share", pct),
+    "cfCqaConfN": (f"{_CF}.agreement.conditionalqa.confirmed_3.confirmed", integer),
+    "cfTrConf": (f"{_CF}.agreement.trials.confirmed_3.share", lambda x: pct(x, 0)),
+    "cfDdConf": (f"{_CF}.agreement.doc2dial.confirmed_3.share", lambda x: pct(x, 0)),
+    "cfHqConf": (f"{_CF}.agreement.housingqa.confirmed_3.share", lambda x: pct(x, 0)),
+    "cfDdConfTwo": (f"{_CF}.agreement.doc2dial.confirmed_2.share", lambda x: pct(x, 0)),
+    "cfHqConfTwo": (f"{_CF}.agreement.housingqa.confirmed_2.share", lambda x: pct(x, 0)),
+    "cfSepKept": (f"{_CF}.k3.separation.separated.confirmed.value", pct),
+    "cfCondOnlyLab": (f"{_CF}.k3.separation.condition_only.labels.value", pct),
+    "cfCondOnlyConf": (f"{_CF}.k3.separation.condition_only.confirmed.value", pct),
+    "cfRetGap": (f"{_CF}.k3.retrieval.gap.confirmed",
+                 lambda d: f"{_pts(d['value'])} points, 95\\% CI {_pts(d['low'])} to {_pts(d['high'])}"),
+    "cfMaxRecall": (f"{_CF}.k3.generation", lambda g: pct(max(x["recall"]["confirmed"]["value"] for x in g.values()))),
+    "cfMaxRecallLab": (f"{_CF}.k3.generation", lambda g: pct(max(x["recall"]["labels"]["value"] for x in g.values()))),
+    "cfRecallDiffMin": (f"{_CF}.k3.generation", lambda g: _pts(min(_recall_diffs(g)))),
+    "cfRecallDiffMax": (f"{_CF}.k3.generation", lambda g: _pts(max(_recall_diffs(g)))),
+    "cfRecallDiffMinTwo": (f"{_CF}.k2.generation", lambda g: _pts(min(_recall_diffs(g)))),
+    "cfRecallDiffMaxTwo": (f"{_CF}.k2.generation", lambda g: _pts(max(_recall_diffs(g)))),
+    "cfCtwoPopLab": (f"{_CF}.k3.c2.population_labels", integer), "cfCtwoPop": (f"{_CF}.k3.c2.population_confirmed", integer),
+    "cfCtwoPopTwo": (f"{_CF}.k2.c2.population_confirmed", integer),
+    "cfCtwoPopNoB": (f"{_CF}.without_B.c2.population_confirmed", integer),
+    "cfCtwoLab": (f"{_CF}.k3.c2.pooled.labels_all", _ptsci), "cfCtwoSame": (f"{_CF}.k3.c2.pooled.labels", _ptsci),
+    "cfCtwoConf": (f"{_CF}.k3.c2.pooled.confirmed", _ptsci), "cfCtwoConfTwo": (f"{_CF}.k2.c2.pooled.confirmed", _ptsci),
+    "cfCtwoConfNoB": (f"{_CF}.without_B.c2.pooled.confirmed", _ptsci),
+})
 for _m in ("qwen7b", "llama8b"):
     for _s, _sn in (("top8", "Top"), ("gold", "Gold")):
         _b, _mn = f"adaptive_end_to_end.{_m}.{_s}", _GEN[_m]
@@ -1568,7 +1635,7 @@ TUNING_TABLE = "\n".join([
     r"\textbf{Table 3.} Generator wording on the tuning set with the gold chunks in context: F1 with conditions (\%) "
     r"on conditional (C) and unconditional (U) questions, and the share of unconditional answers that name any "
     r"condition. Qwen3.8-27B on a fixed 60-question sample of the tuning set.\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\begin{tabular}{L{1.15cm}L{4.05cm}P{1.45cm}P{1.0cm}P{1.45cm}P{1.0cm}P{1.45cm}P{1.0cm}}",
     r"\toprule",
     r" & & \multicolumn{2}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{2}{c}{\textbf{Llama-3.1-8B}} "
@@ -1648,7 +1715,7 @@ E2E_TABLE = "\n".join([
     r"\begin{table}[!htbp]\centering",
     r"\textbf{Table 6.} End-to-end results on the evaluation set (\%). $^\dagger$\,Exploratory; "
     r"$^\ddagger$\,clean threshold protocol, primary for completion.\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\begin{tabular}{L{4.6cm}P{1.35cm}P{1.35cm}P{1.35cm}P{1.35cm}P{1.35cm}P{1.35cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{3}{c}{\textbf{Llama-3.1-8B}} \\",
@@ -1703,7 +1770,7 @@ CONFIRM_TABLE = "\n".join([
     r"\textbf{Table 7.} Confirmatory comparisons: difference in F1 with conditions (points) with 95\% interval, "
     r"and Holm-adjusted $p$ or, for the non-inferiority tests C8 and C8$^{\mathrm{p}}$, whether the margin of "
     r"$-2$ points is met. C$_{\mathrm{o}}$: conditional questions with a condition-only gold chunk.\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\begin{tabular}{L{0.6cm}L{3.95cm}P{0.85cm}P{2.65cm}P{1.05cm}P{2.65cm}P{1.05cm}}",
     r"\toprule",
     r" & & & \multicolumn{2}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{2}{c}{\textbf{Llama-3.1-8B}} \\",
@@ -1751,7 +1818,7 @@ HOSTED_TABLE = "\n".join([
     r"\hCondOnlyN{} conditional questions with a condition-only gold chunk (C$_{\mathrm{o}}$). Completion of gpt-oss-20b and "
     r"Gemma-4-31B ran on Groq and the Gemini API and is tested against their top 8 there."
     r"\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\begin{tabular}{L{5.05cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}P{0.69cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{gpt-oss-20b}} & \multicolumn{3}{c}{\textbf{Gemma-4-31B}} "
@@ -1788,7 +1855,7 @@ RAM_TABLE = "\n".join([
     r"\begin{table}[!htbp]\centering",
     r"\textbf{Table 10.} The same operators on RAMDocs: strict accuracy (\%) on all questions and on those with "
     r"misinformation (MI), and MI answers that state a wrong answer (\%).\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\begin{tabular}{L{4.0cm}P{1.45cm}P{1.45cm}P{1.45cm}P{1.45cm}P{1.45cm}P{1.45cm}}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{Qwen2.5-7B}} & \multicolumn{3}{c}{\textbf{Llama-3.1-8B}} \\",
@@ -1832,7 +1899,7 @@ DEC_TABLE = "\n".join([
     r"gold chunks, the condition recall), only as evidence (Ev.) or not at all (None); its spurious conditions (Spur.; "
     r"Ans.: stating the answer), answer F1, exact match with conditions (EM$_c$) and unconditional answers naming a "
     r"condition (FC) (\%; local generators on the evaluation set, hosted ones on the subsample).\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3.8pt}",
+    r"{\fontsize{9}{10.5}\selectfont\setlength{\tabcolsep}{3.8pt}",
     r"\begin{tabular}{L{2.7cm}" + r"P{0.84cm}" * 11 + "}",
     r"\toprule",
     r" & \multicolumn{3}{c}{\textbf{gold}} & \multicolumn{3}{c}{\textbf{top-8}} & \multicolumn{5}{c}{\textbf{gold}} \\",
@@ -1888,7 +1955,7 @@ PROMPT_TABLE = "\n".join([
     r"\begin{table}[!htbp]\centering",
     r"\textbf{Table 4.} Generation strategies with the gold chunks in context (hosted subsample, \%): condition "
     r"recall (Rec.), unconditional answers naming a condition (on U) and F1 with conditions (F1c).\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",
     r"\begin{tabular}{L{4.9cm}P{0.62cm}P{0.62cm}P{1.7cm}P{0.62cm}P{0.62cm}P{1.7cm}P{0.62cm}P{0.62cm}P{1.7cm}}",
     r"\toprule",
@@ -1943,7 +2010,7 @@ DEMO_TABLE = "\n".join([
     r"condition; questions given identical conditions by every set (Same); the largest F1c C difference between two sets "
     r"[95\% CI]. Set 1 is published; sets 2 and 3 share two of four examples, 4 and 5 none. $^{\ast}$Gemini API."
     r"\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",
     r"\begin{tabular}{L{2.85cm}P{0.55cm}P{1.5cm}P{1.5cm}P{1.5cm}P{1.5cm}P{1.5cm}P{0.85cm}P{2.55cm}}",
     r"\toprule",
@@ -1983,10 +2050,10 @@ def agreement_rows(results: dict) -> str:
 AGREEMENT_TABLE = "\n".join([
     r"% Generated by study/report.py. Do not edit by hand.",
     r"\begin{table}[!htbp]\centering",
-    r"\textbf{Table 12.} Label sources and agreement: who made each collection's labels (used unchanged) and the "
-    r"agreement its sources report; Fleiss' $\kappa$ among this study's three annotators, blind to those labels "
-    r"(95\% interval over items) and Cohen's $\kappa$ of their majority with that label.\\\vspace{5pt}",
-    r"{\fontsize{9}{11}\selectfont",
+    r"\textbf{Table 12.} Who made each collection's labels (used unchanged) and the agreement its sources report; "
+    r"Fleiss' $\kappa$ of this study's first three annotators, blind to the labels (95\% interval over items), and "
+    r"Cohen's $\kappa$ of their majority with the label.\\\vspace{5pt}",
+    r"{\fontsize{9}{10.5}\selectfont",
     r"\setlength{\tabcolsep}{2.5pt}",
     r"\begin{tabular}{L{2.35cm}L{4.0cm}L{4.3cm}P{2.6cm}P{1.75cm}}",
     r"\toprule",
@@ -2010,6 +2077,9 @@ def write_tables(results: dict) -> None:
                                  ("ramdocs", RAM_TABLE, ram_rows), ("decomposition", DEC_TABLE, dec_rows),
                                  ("agreement", AGREEMENT_TABLE, agreement_rows)):
         (TABLES / f"{name}.tex").write_text(template.replace("%ROWS%", rows(results)), encoding="utf-8")
+    if _CF in results:                    # the round-2 annotation tables, for the response letter
+        for name, md in _confirmed.letter_tables(results[_CF]).items():
+            (TABLES / f"{name}.md").write_text(md, encoding="utf-8")
 
 
 def main() -> int:

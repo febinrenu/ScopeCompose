@@ -100,8 +100,8 @@ def biographies(tex: str) -> str:
     for m in re.finditer(r"\\bio\{(author\d)\}", tex):
         text, _ = braced(tex, m.end())
         img = (PAPER / "figures" / "authors" / f"{m.group(1)}.jpg").as_posix()
-        rows.append(f"\\includegraphics[width=1.8cm]{{{img}}} & {text} \\\\")
-    return ("\\section*{Authors' biographies}\n\n\\begin{tabular}{p{2.1cm}p{13.9cm}}\n"
+        rows.append(f"\\includegraphics[width=1.3cm]{{{img}}} & {text} \\\\")
+    return ("\\section*{Authors' biographies}\n\n\\begin{tabular}{p{1.7cm}p{14.3cm}}\n"
             + "\n".join(rows) + "\n\\end{tabular}\n")
 
 
@@ -327,6 +327,16 @@ def postprocess(path: Path) -> None:
             p.paragraph_format.space_after = Pt(6)
         if t.startswith("Keywords:"):
             p.runs[0].font.bold = True
+        if re.fullmatch(r"Authors.? biographies", t.strip()):  # the heading sits close to the last reference, as in the PDF
+            p.paragraph_format.space_before = Pt(4)
+    # Word needs a paragraph after the closing biography table and adds a full-height one if none is there;
+    # add it here, 1 pt high, so it cannot take a page of its own
+    blocks = [el for el in doc.element.body if el.tag in (qn("w:p"), qn("w:tbl"))]
+    if blocks and blocks[-1].tag == qn("w:tbl"):
+        last = doc.add_paragraph()
+        last.paragraph_format.space_before = last.paragraph_format.space_after = Pt(0)
+        last.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+        last.paragraph_format.line_spacing = Pt(1)
     # centred page number in the footer, as in the template
     footer = doc.sections[0].footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -346,13 +356,13 @@ def postprocess(path: Path) -> None:
             for cell in row.cells:
                 for p in cell.paragraphs:
                     p.paragraph_format.space_after = Pt(0)
-                    p.paragraph_format.line_spacing = 1.0  # biographies: 11 on 13 pt, as in the PDF
+                    p.paragraph_format.line_spacing = 1.0  # biographies: 9 pt, single, as in the PDF
                     if not bio:
                         # numbers, signs, ticks and math-only cells (pandoc turns $\circ$ into an equation)
                         num = p.text[:1].isdigit() or p.text[:1] in "+−-–✓" or p.text in ("--", "")
                         p.alignment = WD_ALIGN_PARAGRAPH.CENTER if num else WD_ALIGN_PARAGRAPH.LEFT
                     for r in p.runs:
-                        r.font.size = Pt(9 if not bio else 11)
+                        r.font.size = Pt(9)
         if bio:  # no borders on the biography layout table
             tblPr = tbl._tbl.tblPr
             for b in tblPr.findall(qn("w:tblBorders")):

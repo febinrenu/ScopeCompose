@@ -8,7 +8,7 @@ title: "Response to Reviewers — Manuscript TCSST-26-797 (second round)"
 
 Dear Editor and Reviewers,
 
-We thank the editor and the reviewers for the second report. Each of its three comments has been answered with new evidence in the manuscript, not only with new wording. All changes since the previous submission are highlighted in yellow in the accompanying highlighted copy (PDF and Word); the clean manuscript stays within 25 pages, and the references follow the Chicago format. To make room for the new tables within the page limit, some earlier passages were shortened without changing what they report, and a few sentences that repeated another section were removed; shortened sentences are highlighted like the new ones.
+We thank the editor and the reviewers for the second report. Each of its three comments has been answered with new evidence in the manuscript, not only with new wording. All changes since the previous submission are highlighted in yellow in the accompanying highlighted copy (PDF and Word); the clean manuscript stays within 25 pages, and the references follow the Chicago format. To make room for the new material within the page limit, some earlier passages were shortened, a few sentences that repeated another section or a table were removed, and two minor details (the share of doc2dial conditions already named in the user's turns, and the count of answers cut off by the output budget) are now reported only in the released results; shortened sentences are highlighted like the new ones.
 
 As before, every number in the paper and in this letter is produced by script from the released outputs (`study/report.py` writes `paper/numbers.tex`, from which this letter is rendered), and the analyses added here are exploratory and recorded as dated deviations in the analysis plan (`study/ANALYSIS_PLAN.md`).
 
@@ -18,7 +18,9 @@ As before, every number in the paper and in this letter is produced by script fr
 
 **Comment.** *Although three additional collections are evaluated, the authors should explicitly distinguish independently annotated benchmark labels from annotations newly validated in this study. Inter-annotator agreement is not consistently established across all domains. Additional demonstration sets and their corresponding performance results are provided. However, a more explicit summary of variability across demonstration configurations would improve the analysis. Additional domain-specific datasets and independent annotation sources are incorporated. Nevertheless, the study does not establish consistent inter-annotator agreement across all the cross-domain collections.*
 
-**Response.** The manuscript now separates, for every collection, the labels its own annotators made from the agreement measured in this study, in a new Table 12 (Section 4.10).
+**Response.** The manuscript now separates, for every collection, the labels its own annotators made from the agreement measured in this study, in a new Table 12 (Section 4.10). Because that first check confirmed only part of ConditionalQA's condition labels, a second and larger annotation round, by four further annotators, tested those labels directly and re-measured the main findings on the conditions they confirm. Its result changes one claim of the paper, and the manuscript now says so.
+
+### First round: agreement on every collection
 
 - **The collections' own labels, used unchanged.** Table 12 lists who made each collection's labels and the agreement its sources report for them. Reading the source papers showed that none of the four collections used for the stage measurements reports a chance-corrected agreement for these labels: ConditionalQA reports the performance of people answering a sample of questions, HousingQA's source database reports raw coder divergence, TrialGPT reports each physician's accuracy against the majority label, and doc2dial's labels are derived automatically, with crowd workers reviewing only dialogue flows. Of the four transfer collections, Defeasible NLI, ShARC and the microtexts report agreement and CONFLICTS does not. Table 9 now points to Table 12 instead of repeating this.
 - **Agreement measured here, the same way on all eight collections.** The three annotators who validated exact condition matching (none of them an author) labelled, under one written guide and blind to the collection's label, a stratified sample of every collection: 30 lines from each stage collection as answer, condition or neither, and 20 candidate pairs from each transfer collection as qualifying the anchor or not (Sections 3.7 and 4.10).
@@ -26,11 +28,77 @@ As before, every number in the paper and in this letter is produced by script fr
   - **TrialGPT:** substantial agreement (kappa 0.69), and the annotators' majority confirms 100.0% of the collection's conditions.
   - **ConditionalQA:** kappa 0.28; the majority confirms 41.7% of the benchmark's conditions as open conditions and labels most of the others as part of the answer, since a line often states both.
   - **doc2dial and HousingQA:** kappa 0.12 and 0.08; the majority confirms only 8.3% of doc2dial's and 0.0% of HousingQA's conditions. The annotators' notes give the reasons: doc2dial's preconditions have mostly been settled earlier in the dialogue, and HousingQA's caveat provisions mostly address a different point of law from the question.
-  - **Transfer collections:** kappa 0.47 to 0.68. The majority agrees with the labels of Defeasible NLI, ShARC and the microtexts (Cohen's kappa 0.70, 0.50 and 0.50) but rejects every CONFLICTS pair labelled as qualifying (kappa −0.30).
-  - **The annotators themselves:** on ConditionalQA and doc2dial most of the disagreement comes from one annotator, who labels few lines as "neither"; the other two agree with kappa 0.79 and 0.80. All three annotators are reported, as planned; the majority label, which the comparisons with the collections' labels use, rests mostly on the two who agree.
-- **What changed in the manuscript as a result.** Section 4.10 reports these findings. The Limitations now state that independent annotators confirm only part of ConditionalQA's conditions, and that on HousingQA and doc2dial the stage pattern concerns labelled lines that the annotators seldom judge to be open conditions. The abstract, the introduction and the conclusion now say that the other collections' condition labels are confirmed only for the clinical one. Section 4.10 also notes that Table 9's CONFLICTS result does not test qualification, because the annotators do not read that collection's labels as qualification.
+  - **Transfer collections:** kappa 0.47 to 0.68. The majority agrees with the labels of Defeasible NLI, ShARC and the microtexts (Cohen's kappa 0.70, 0.50 and 0.50) but rejects every CONFLICTS pair labelled as qualifying (kappa −0.30), so Table 9 does not test qualification on CONFLICTS; Section 4.10 says so.
+  - **The annotators themselves:** on ConditionalQA and doc2dial most of the disagreement comes from one annotator, who labels few lines as "neither"; the other two agree with kappa 0.79 and 0.80. All three annotators are reported, as planned.
 
-The labels validated in this study are thus of two kinds, both made by the same three non-author annotators: the 151 ConditionalQA pairs that validate exact condition matching (Section 3.7), and the 30 lines per stage collection and 20 pairs per transfer collection above. Every label used in a measurement is still the collection's own; the new check shows how far each can be trusted.
+### Second round: are the benchmark's conditions confirmed, and do the findings hold on those that are?
+
+- **Design, fixed before any sheet was sent** (analysis plan, deviation 10; repository commits 3aba6c8 and 2ddcfef). Four further annotators from the study's field, none an author and none involved in the first round or otherwise in the study, each labelled 486 lines as answer, condition or neither, blind to the labels, under a guide that asked them to work alone and not to discuss items until every sheet was finished: every condition line of 80 random conditional questions of the hosted subsample (173 lines), as many other lines from the same gold chunks, 40 new lines from each of TrialGPT, HousingQA and doc2dial, and 20 repeated lines to measure self-agreement. A condition counts as confirmed when at least three of the four call it one. The sample, this rule and the analysis code were committed before the sheets went out; the key linking lines to labels stayed out of the repository until the sheets were back, and its SHA-256 fingerprint, recorded in the plan beforehand, is checked by the tests.
+- **Agreement.** On ConditionalQA, Fleiss' kappa is 0.32 (95% interval 0.28 to 0.37), and 0.18 for condition against not a condition. Two annotators agree far more closely with each other (kappa 0.90) than any other pair (0.08 to 0.40). Each annotator gave the same label to 100% of their own repeated lines. None used an AI tool; for similar lines some reused their own earlier wording in the free-text notes, which no measure uses. Whatever the reason for the close pair's agreement, a sensitivity analysis that counts them once (one of the pair left out, and two of the remaining three confirming) was added to the plan, dated and committed (ebecb88) after agreement was computed and before any measure was compared with the labels.
+- **Few of ConditionalQA's condition labels are confirmed.** Three of four confirm 16.8% (95% CI 11.9 to 23.0) of the 173 labelled conditions, call 35 neither, and call most of the rest part of the answer; two of four confirm 48.0%, in line with the first round's majority of three (41.7%). Elsewhere three of four confirm 95% of TrialGPT's conditions, 15% of doc2dial's (35% with two of four) and 0% of HousingQA's (15%). The cross-collection claims now rest on TrialGPT alone.
+- **Re-measured on the confirmed conditions** (Table R1; Section 4.10). On the 25 questions that keep a confirmed condition:
+  - chunking separates the gold as often as on the labels (64.0% either way), and a condition sits in a chunk of its own for 20.0% of questions instead of 32.0%;
+  - retrieval is still not biased against conditions: the condition–answer gap (−7.2 points, 95% CI −23.2 to +0.7) includes zero;
+  - the generators state more of the confirmed conditions than of the labelled ones (by +3.5 to +9.2 points, each interval including zero; +3.5 to +9.6 with two of four, each excluding zero), yet at most 40.5%, so the generation deficit holds.
+- **The cost of losing condition-only chunks (C2) is not confirmed.** On the labels, removing condition-only chunks from the gold costs +10.5 points (95% CI +4.0 to +20.0) of F1 with conditions, averaged over the five generators on the 28 sampled questions with such a chunk. Only 7 of them keep a condition-only chunk whose condition three of four confirm; there the cost is +3.8 points (95% CI −5.6 to +14.4), against +4.7 points (95% CI +0.1 to +16.6) on the same questions' labels. With two of four (14 questions) it is +7.1 points (95% CI +0.5 to +16.6); counting the close pair once (12 questions), +3.9 points (95% CI −2.2 to +11.1). No single generator's cost is confirmed under the primary rule (Table R2). The estimates stay positive, but too few questions remain to confirm the cost, and the manuscript now states the C2 finding as a finding on the benchmark's labels.
+
+**Table R1.** Stage measures on the 80 sampled ConditionalQA questions with the collection's labels, and on the 25 keeping a condition that three of four annotators confirm, with the labels and with the confirmed conditions (%, or points for C2; 95% intervals over pages).
+
+| Measure | Labels, all 80 questions | Labels, 25 kept | Confirmed | Difference |
+|---|---|---|---|---|
+| *Chunking (fixed 150 words)* |  |  |  |  |
+| gold in more than one chunk | 67.5 [56.8, 76.9] | 64.0 [40.0, 76.0] | 64.0 [40.0, 76.0] | 0.0 [0.0, 0.0] |
+| a condition-only chunk | 35.0 [24.4, 45.9] | 32.0 [12.0, 48.0] | 20.0 [4.0, 36.0] | −12.0 [−32.0, −4.0] |
+| *Retrieval (hybrid, top 8): chunks found* |  |  |  |  |
+| condition chunks | 72.1 [61.5, 80.7] | 68.0 [46.0, 80.0] | 64.0 [40.0, 76.0] | −4.0 [−16.0, −2.0] |
+| answer chunks | 70.3 [60.6, 79.2] | 66.7 [44.9, 81.2] | 68.1 [48.6, 82.6] | 1.4 [−1.4, 8.7] |
+| *Generation, gold chunks: condition recall* |  |  |  |  |
+| Qwen2.5-7B | 20.4 [11.9, 33.1] | 28.9 [11.1, 50.0] | 32.4 [13.6, 56.4] | 3.5 [−16.1, 16.7] |
+| Llama-3.1-8B | 12.7 [7.5, 20.4] | 13.3 [5.3, 30.6] | 18.9 [8.7, 35.5] | 5.7 [−1.8, 14.5] |
+| gpt-oss-20b | 17.7 [11.6, 25.7] | 24.1 [12.9, 40.0] | 29.7 [17.1, 45.7] | 5.6 [−2.9, 17.8] |
+| Gemma-4-31B | 18.2 [11.0, 27.0] | 24.1 [13.2, 41.7] | 32.4 [18.6, 51.4] | 8.3 [−0.3, 20.6] |
+| Nemotron-3-Ultra | 21.5 [13.1, 34.7] | 31.3 [15.5, 56.0] | 40.5 [21.4, 64.7] | 9.2 [−1.1, 25.2] |
+| *Loss without condition-only chunks (C2), points of F1 with conditions* |  |  |  |  |
+| Qwen2.5-7B | 6.7 [1.7, 18.4] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| Llama-3.1-8B | 12.2 [2.0, 25.2] | 2.4 [−14.3, 16.7] | 13.9 [−0.9, 28.6] | 11.5 [0.0, 25.8] |
+| gpt-oss-20b | 12.4 [3.5, 24.5] | 8.7 [0.0, 14.6] | 8.6 [0.0, 14.3] | −0.1 [−0.5, 0.0] |
+| Gemma-4-31B | 7.2 [−0.6, 20.1] | 3.6 [0.0, 7.1] | −3.6 [−28.6, 3.6] | −7.1 [−35.7, −7.1] |
+| Nemotron-3-Ultra | 13.9 [3.0, 27.5] | 9.1 [0.0, 25.4] | 0.2 [−21.0, 21.6] | −8.9 [−35.7, −1.8] |
+| mean of the five | 10.5 [4.0, 20.0] | 4.7 [0.1, 16.6] | 3.8 [−5.6, 14.4] | −0.9 [−11.4, 3.4] |
+
+**Table R2.** The C2 loss per generator under each rule, on the questions that keep a confirmed condition-only chunk (points of F1 with conditions; 95% intervals over pages). "Stands" applies the rule fixed in the plan: the confirmed estimate has the labels' direction and, where the labels' interval excludes zero, its own interval excludes zero on the same side. With 7 to 14 questions the page bootstrap has few distinct resamples, so some intervals are coarse.
+
+| Rule | Generator | Questions | Labels, same questions | Confirmed | Stands |
+|---|---|---|---|---|---|
+| three of four (primary) | Qwen2.5-7B | 7 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | no |
+|  | Llama-3.1-8B | 7 | 2.4 [−14.3, 16.7] | 13.9 [−0.9, 28.6] | no |
+|  | gpt-oss-20b | 7 | 8.7 [0.0, 14.6] | 8.6 [0.0, 14.3] | no |
+|  | Gemma-4-31B | 7 | 3.6 [0.0, 7.1] | −3.6 [−28.6, 3.6] | no |
+|  | Nemotron-3-Ultra | 7 | 9.1 [0.0, 25.4] | 0.2 [−21.0, 21.6] | no |
+|  | mean of the five | 7 | 4.7 [0.1, 16.6] | 3.8 [−5.6, 14.4] | no |
+| two of four | Qwen2.5-7B | 14 | 0.4 [0.0, 1.2] | 0.0 [0.0, 0.0] | no |
+|  | Llama-3.1-8B | 14 | 6.0 [−4.8, 21.4] | 9.5 [−2.4, 23.8] | no |
+|  | gpt-oss-20b | 14 | 7.9 [2.9, 18.7] | 7.9 [2.9, 18.7] | yes |
+|  | Gemma-4-31B | 14 | 8.9 [0.0, 30.4] | 5.4 [−7.1, 25.0] | yes |
+|  | Nemotron-3-Ultra | 14 | 16.5 [3.6, 36.9] | 12.9 [−3.6, 33.9] | no |
+|  | mean of the five | 14 | 7.9 [2.5, 17.4] | 7.1 [0.5, 16.6] | yes |
+| two of A, C and D | Qwen2.5-7B | 12 | 0.5 [0.0, 1.4] | 0.0 [0.0, 0.0] | no |
+|  | Llama-3.1-8B | 12 | 1.4 [−8.3, 12.5] | 8.1 [−0.5, 20.8] | no |
+|  | gpt-oss-20b | 12 | 5.1 [1.7, 10.2] | 5.0 [0.0, 8.3] | no |
+|  | Gemma-4-31B | 12 | 2.1 [0.0, 6.2] | −2.1 [−18.8, 2.1] | no |
+|  | Nemotron-3-Ultra | 12 | 13.7 [1.2, 38.7] | 8.5 [−8.1, 33.5] | no |
+|  | mean of the five | 12 | 4.5 [0.7, 13.0] | 3.9 [−2.2, 11.1] | no |
+
+The manuscript gives these values in its text rather than as a table, to stay within 25 pages. The four sheets, the key, the analysis code and its output are in the repository (`paper/annotation/confirm_items_annotator_A.xlsx` to `_D.xlsx`, `study/artifacts/human_eval/confirm_key.json`, `study/domains/confirmed_analysis.py`, `study/artifacts/human_eval/confirm_results.json`).
+
+### What changed in the manuscript
+
+- **Section 4.10** reports both rounds: Table 12 with the first round's agreement, and a new paragraph, "Conditions confirmed by four further annotators", with the second round's agreement, the confirmed shares and the re-measured findings.
+- **The C2 finding is stated on the benchmark's labels** in the abstract, the introduction, Section 4.10, the Limitations and the conclusion, each adding that too few independently confirmed conditions remain to test it. The first sentence of the Limitations now gives the confirmed share.
+- **The abstract, the introduction and the conclusion** say that the pattern recurs on clinical-trial eligibility, the only other collection whose condition labels the annotators confirm, and the introduction adds that on the housing and service pages the labels mark lines that annotators seldom judge open conditions.
+- **The ethical statement and the contributions** now count seven non-author annotators.
+
+The labels made in this study are thus of three kinds, by seven annotators, none an author: the 151 ConditionalQA pairs that validate exact condition matching (Section 3.7) and the 30 lines per stage collection and 20 pairs per transfer collection of the first round, all by the same three annotators, and the 486 lines each of the second round's four. Every label used in a measurement is still the collection's own; the two checks show how far each can be trusted, and where the evidence does not reach, as for the C2 cost, the manuscript now says so.
 
 The part of this comment on demonstration configurations is answered under Comment 3.
 

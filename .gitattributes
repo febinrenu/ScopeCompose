@@ -3,3 +3,5 @@ site/public/data/* -text
 *.bat text eol=crlf
 *.sh text eol=lf
 *.command text eol=lf
+# the round-2 key is published by its SHA-256 over these exact bytes (Windows line ends): store them as they are
+study/artifacts/human_eval/confirm_key.json -text

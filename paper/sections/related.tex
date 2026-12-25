@@ -6,11 +6,11 @@
 
 \textbf{Chunking and retrieval granularity.} Dense~X \cite{chen2024densex} shows that the retrieval unit (passage, sentence or proposition) affects retrieval and answers, and DAPR \cite{wang2024dapr} benchmarks passages that need their document's context to be retrieved, ConditionalQA among them. On legal texts, fixed-size chunking separates rules from their exceptions \cite{prior2026chunking}, but how often and at what cost is not measured.
 
-\textbf{Position of this study.} Table~1 compares the closest work by method. Three of its measurements need what none of these studies has. The cost of losing a separately chunked condition while everything else the answer needs is present (C2) needs condition-level gold inside a chunked pipeline: ConditionalQA readers and Chain of Condition receive whole gold passages, and chunking studies have no condition labels. Whether evidence reducers delete valid conditions needs their decisions scored against such gold where removal is wrong; conflict-handling methods are evaluated where removal is right. Separating a weak scorer from a generation ceiling needs an oracle that adds exactly the missing condition chunks.
+\textbf{Position of this study.} Table~1 compares the closest work by method. Three of its measurements need what none of these studies has: the cost of losing a separately chunked condition (C2) needs condition-level gold inside a chunked pipeline, whereas ConditionalQA readers and Chain of Condition receive whole gold passages and chunking studies have no condition labels; testing whether evidence reducers delete valid conditions needs their decisions scored where removal is wrong, whereas conflict-handling methods are evaluated where it is right; and separating a weak scorer from a generation ceiling needs an oracle that adds exactly the missing condition chunks.
 
 \begin{table}[!htbp]\centering
 \textbf{Table 1.} Methodological comparison with the closest work (\checkmark{} yes, $\circ$ partly, -- no).\\\vspace{5pt}
-{\fontsize{9}{11}\selectfont
+{\fontsize{9}{10.5}\selectfont
 \setlength{\tabcolsep}{3pt}\begin{tabular}{L{5.3cm}P{1.75cm}P{1.75cm}P{1.95cm}P{2.05cm}P{1.75cm}}
 \toprule
 \textbf{Work} & \textbf{Condition-\linebreak level gold} & \textbf{Chunked open retrieval} & \textbf{Stages measured without an LLM} & \textbf{Reduction tested where removal can be wrong} & \textbf{Generation scored on conditions} \\
