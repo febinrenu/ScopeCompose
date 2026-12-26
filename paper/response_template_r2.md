@@ -42,7 +42,7 @@ As before, every number in the paper and in this letter is produced by script fr
   - the generators state more of the confirmed conditions than of the labelled ones (by {{cfRecallDiffMin}} to {{cfRecallDiffMax}} points, each interval including zero; {{cfRecallDiffMinTwo}} to {{cfRecallDiffMaxTwo}} with two of four, each excluding zero), yet at most {{cfMaxRecall}}%, so the generation deficit holds.
 - **The cost of losing condition-only chunks (C2) is not confirmed.** On the labels, removing condition-only chunks from the gold costs {{cfCtwoLab}} of F1 with conditions, averaged over the five generators on the {{cfCtwoPopLab}} sampled questions with such a chunk. Only {{cfCtwoPop}} of them keep a condition-only chunk whose condition three of four confirm; there the cost is {{cfCtwoConf}}, against {{cfCtwoSame}} on the same questions' labels. With two of four ({{cfCtwoPopTwo}} questions) it is {{cfCtwoConfTwo}}; counting the close pair once ({{cfCtwoPopNoB}} questions), {{cfCtwoConfNoB}}. No single generator's cost is confirmed under the primary rule (Table R2). The estimates stay positive, but too few questions remain to confirm the cost, and the manuscript now states the C2 finding as a finding on the benchmark's labels.
 
-**Table R1.** Stage measures on the {{cfQuestions}} sampled ConditionalQA questions with the collection's labels, and on the {{cfKept}} keeping a condition that three of four annotators confirm, with the labels and with the confirmed conditions (%, or points for C2; 95% intervals over pages).
+**Table R1.** Stage measures on the {{cfQuestions}} sampled ConditionalQA questions with the collection's labels, and on the {{cfKept}} keeping a condition that three of four annotators confirm, with the labels and with the confirmed conditions (%, or points for C2, whose rows cover the {{cfCtwoPopLab}} questions with a condition-only chunk and the {{cfCtwoPop}} keeping a confirmed one; 95% intervals over pages, coarse where questions are few).
 
 {{include:confirmed_stages}}
 
@@ -55,7 +55,7 @@ The manuscript gives these values in its text rather than as a table, to stay wi
 ### What changed in the manuscript
 
 - **Section 4.10** reports both rounds: Table 12 with the first round's agreement, and a new paragraph, "Conditions confirmed by four further annotators", with the second round's agreement, the confirmed shares and the re-measured findings.
-- **The C2 finding is stated on the benchmark's labels** in the abstract, the introduction, Section 4.10, the Limitations and the conclusion, each adding that too few independently confirmed conditions remain to test it. The first sentence of the Limitations now gives the confirmed share.
+- **The C2 finding is stated on the benchmark's labels** in the abstract, the introduction, Section 4.10, the Limitations and the conclusion, each adding that too few independently confirmed conditions remain to confirm it. The first sentence of the Limitations now gives the confirmed share.
 - **The abstract, the introduction and the conclusion** say that the pattern recurs on clinical-trial eligibility, the only other collection whose condition labels the annotators confirm, and the introduction adds that on the housing and service pages the labels mark lines that annotators seldom judge open conditions.
 - **The ethical statement and the contributions** now count seven non-author annotators.
 

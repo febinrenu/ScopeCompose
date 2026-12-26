@@ -1160,7 +1160,7 @@ for _d, _dn in (("top8", "Top"), ("top8_section", "Section"), ("sentwin", "Sentw
     MACROS[f"blRecall{_dn}"] = (f"baselines.recall.{_d}.cond_recall", pct)
     MACROS[f"blAnsRecall{_dn}"] = (f"baselines.recall.{_d}.answer_recall", pct)
     MACROS[f"blComplete{_dn}"] = (f"baselines.recall.{_d}.complete", pct)
-    MACROS[f"blWords{_dn}"] = (f"baselines.recall.{_d}.words", lambda x: f"{x:.0f}")
+    MACROS[f"blWords{_dn}"] = (f"baselines.recall.{_d}.words", lambda x: f"{x:,.0f}".replace(",", "{,}"))
 
 
 # --------------------------------------------------------------------------- #
@@ -1174,7 +1174,7 @@ def _signed_pts(x: float) -> str:
     return "0.0" if v == 0 else f"{v:+.1f}".replace("-", "$-$")
 
 
-_W0 = lambda x: f"{x:.0f}"  # noqa: E731
+_W0 = lambda x: f"{x:,.0f}".replace(",", "{,}")  # noqa: E731
 _NUM = {3: "Three", 4: "Four", 5: "Five", 7: "Seven", 8: "Eight", 9: "Nine", 12: "Twelve", 16: "Sixteen",
         24: "TwentyFour", 1: "One", 2: "Two"}
 _GEN = {"qwen7b": "Qwen", "llama8b": "Llama", "oss20b": "Oss", "gemma31b": "Gemma", "nemotron": "Nemo"}
