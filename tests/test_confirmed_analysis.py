@@ -1,6 +1,7 @@
 """The analysis of the second annotation round (``study.domains.confirmed_analysis``), on simulated sheets."""
 import hashlib
 import math
+import re
 import random
 
 import pytest
@@ -217,6 +218,12 @@ def test_the_table_has_a_row_per_measure_and_no_empty_cell_when_the_result_is_co
     assert all(ca.DASH not in l for l in rows)
     c2_rows = c2.splitlines()[2:]
     assert len(c2_rows) == len(ca.RULES) * 6 and all(l.endswith(("yes |", "no |")) for l in c2_rows)
+    tex = ca.paper_table(r)                                   # Table 13 of the manuscript
+    rows = [l for l in tex.splitlines() if l.endswith("\\\\")]
+    assert len(rows) == 2 + 2 + 6 and all(l.count("&") == 4 for l in rows)
+    assert "nan" not in tex and "Table 13." in tex
+    widths = [float(w) for w in re.findall(r"[LP]\{([\d.]+)cm\}", tex)]
+    assert len(widths) == 5 and sum(widths) <= 15.0           # the text block is 15.92 cm, less the column gaps
 
 
 @pytest.mark.parametrize("vs, want", [(["condition"] * 2 + ["neither"], "confirmed"), (["neither"] * 2 + ["answer"], "dropped"),

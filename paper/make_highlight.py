@@ -22,7 +22,7 @@ REPO = PAPER.parent
 OUT = PAPER / "highlighted"
 BASE_TAG = "submitted-v2"
 SECTIONS = ["abstract", "introduction", "related", "method", "results", "conclusion", "statements"]
-TABLES = ["systems", "prompts", "demos", "endtoend", "confirm", "decomposition", "hosted", "ramdocs", "agreement"]
+TABLES = ["systems", "prompts", "demos", "endtoend", "confirm", "decomposition", "hosted", "ramdocs", "agreement", "confirmed"]
 
 #: environments whose body is never highlighted (only a caption line inside them is)
 BLOCKS = ("table", "figure", "equation", "tabular", "thebibliography")

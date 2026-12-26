@@ -342,5 +342,5 @@ subsample; `gold_nocondchk` on its 150 conditional questions.
    D label it so and leaves the gold when at least two label it `neither`.
    *Correction, 2026-12-26:* the four annotators of this round are four people new to the study, all non-authors
    from the field and not otherwise involved, none of whom labelled in round 1 (the design above planned to
-   ask round 1's three again). The guide asked each to work alone; none used an AI tool; for similar rows some
-   copied their own earlier note.
+   ask round 1's three again). Each worked independently, as the guide asked, and none used an AI tool; for
+   similar rows some copied their own earlier note.
